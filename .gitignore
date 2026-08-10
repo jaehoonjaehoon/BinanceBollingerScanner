@@ -1,0 +1,47 @@
+# Build output
+bin/
+obj/
+**/bin/
+**/obj/
+.vs/
+
+# User/local IDE files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Runtime caches and generated scan data
+**/candle-cache/
+**/scan-result-cache/
+**/result-history/
+**/ResultHistory/
+cache-cleanup-reports/
+
+# Local Codex / agent metadata
+.codex/
+.agents/
+
+# Temporary build/test folders
+build-check/
+build-verify/
+screen_check.png
+
+# Accidental analysis-output folders
+Body=([/
+C15Br=([/
+C15Gap=([/
+CPos=([/
+Cur15Rsi=([/
+D1/
+ExtMA5=(/
+H1/
+H4/
+P15Avg=([/
+Trend15=BandCnt=(/
+VolX=([/
+
+# Logs and large generated exports
+*.log
+*.tmp
+*.cache

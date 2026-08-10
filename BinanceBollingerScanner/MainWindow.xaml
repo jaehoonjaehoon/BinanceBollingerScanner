@@ -1,0 +1,979 @@
+﻿<Window x:Class="BinanceBollingerScanner.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Binance Bollinger Worst-Return Scanner" Height="820" Width="1500"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="8"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Padding="10" CornerRadius="10" Background="#FFF5F5F5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="1.4*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Orientation="Vertical">
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="?ㅼ틪 ?듭뀡"/>
+
+                    <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock VerticalAlignment="Center" Text="?곹뭹:" Margin="0,0,8,0"/>
+                        <ComboBox Width="160" ItemsSource="{Binding ProductTypes}" SelectedItem="{Binding SelectedProductType}"/>
+                        <TextBlock VerticalAlignment="Center" Text="寃?ы븷 醫낅ぉ ??" Margin="16,0,8,0"/>
+                        <TextBox Width="80" Text="{Binding SymbolLimitText}"/>
+                        <TextBlock VerticalAlignment="Center" Text=" (0=?꾩껜)" Margin="8,0,0,0"/>
+                    </WrapPanel>
+
+                    <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock VerticalAlignment="Center" Text="蹂쇰┛? 湲곌컙:" Margin="0,0,8,0"/>
+                        <TextBox Width="60" Text="{Binding BbPeriodText}"/>
+                        <TextBlock VerticalAlignment="Center" Text="?쒖??몄감 K:" Margin="16,0,8,0"/>
+                        <TextBox Width="60" Text="{Binding BbKText}"/>
+                        <TextBlock VerticalAlignment="Center" Text="{Binding CurrentSearchBreakLabel}" Margin="16,0,8,0"/>
+                        <TextBox Width="70" Text="{Binding MinBandBreakPctText}"/>
+                        <TextBlock VerticalAlignment="Center" Text="怨좎젙 吏꾩엯 ?댄깉%:" Margin="16,0,8,0"/>
+                        <TextBox Width="70" Text="{Binding UpperEntryPctText}"/>
+                        <TextBlock VerticalAlignment="Center" Text=" (寃??湲곗?怨?吏꾩엯媛 湲곗?? 蹂꾨룄)" Margin="8,0,0,0" Foreground="#FF666666"/>
+                    </WrapPanel>
+
+                    <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock VerticalAlignment="Center" Text="紐⑺몴 ?듭젅瑜?:" Margin="0,0,8,0"/>
+                        <TextBox Width="70" Text="{Binding TargetProfitPctText, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock VerticalAlignment="Center" Text=" ?뺥솗??Die ?쒓컙???먯젙? ??媛믪쓣 諛붽씔 ???ъ뒪罹뷀븯硫?諛섏쁺?⑸땲??" Margin="8,0,0,0" Foreground="#FF666666"/>
+                    </WrapPanel>
+
+                    <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock VerticalAlignment="Center" Text="吏꾩엯媛 湲곗?:" Margin="0,0,8,0"/>
+                        <RadioButton Content="怨좎젙 ?댄깉瑜?吏꾩엯" ToolTip="蹂쇰┛? ?곷떒 + 怨좎젙 吏꾩엯 ?댄깉% 媛寃⑹뿉 ?꾨떖?덈떎怨?媛?뺥븯怨?吏꾩엯?⑸땲??" IsChecked="{Binding IsUpperNEntryMode}" Margin="0,0,12,0"/>
+                        <RadioButton Content="?ㅼ쟾 1遺꾨큺 議곌굔 吏꾩엯" ToolTip="1遺꾨큺/15遺꾨큺 議곌굔???숈떆??留뚯”??1遺꾨큺 醫낃?瑜??ㅼ젣 吏꾩엯媛濡??ъ슜?⑸땲??" IsChecked="{Binding IsLiveConditionEntryMode}" Margin="0,0,16,0"/>
+                        <TextBlock VerticalAlignment="Center" Text="15遺??댄깉 理쒖냼%:" Margin="0,0,6,0"/>
+                        <TextBox Width="55" Text="{Binding LiveTriggerPctText}"/>
+                        <TextBlock VerticalAlignment="Center" Text="1遺??곷떒 ?댄깉 理쒖냼%:" Margin="14,0,6,0"/>
+                        <TextBox Width="55" Text="{Binding LiveOneMinBreakPctText}"/>
+                        <TextBlock VerticalAlignment="Center" Text="15遺?RSI 珥덇낵:" Margin="14,0,6,0"/>
+                        <TextBox Width="45" Text="{Binding LiveRsi15MinText}"/>
+                        <TextBlock VerticalAlignment="Center" Text="1遺?RSI 誘몃쭔:" Margin="14,0,6,0"/>
+                        <TextBox Width="45" Text="{Binding LiveRsi1MaxText}"/>
+                        <TextBlock VerticalAlignment="Center" Text=" (RSI 媛?0=?대떦 RSI 議곌굔 ??" Margin="8,0,0,0" Foreground="#FF666666"/>
+                    </WrapPanel>
+                    <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock VerticalAlignment="Center" Text="議고쉶 ?쒖옉??KST):" Margin="0,0,8,0"/>
+                        <DatePicker Width="140" SelectedDate="{Binding StartDate, Mode=TwoWay}"/>
+                        <TextBlock VerticalAlignment="Center" Text="議고쉶 醫낅즺??KST):" Margin="16,0,8,0"/>
+                        <DatePicker Width="140" SelectedDate="{Binding EndDate, Mode=TwoWay}"/>
+                        <TextBlock VerticalAlignment="Center" Text=" 鍮꾩슦硫??꾩껜" Margin="8,0,0,0" Foreground="#FF666666"/>
+                        <CheckBox Content="15m ?곗꽑 鍮좊Ⅸ ?ㅼ틪" IsChecked="{Binding UseFifteenFirstH4Scan}" Margin="18,0,0,0"
+                                  ToolTip="H4 ?????ㅼ틪?먯꽌 15遺꾨큺 ?댄깉 ?꾨낫瑜?癒쇱? 李얠? ???대떦 H4留?寃곌낵 ?됱쑝濡?留뚮벊?덈떎."/>
+                    </WrapPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Vertical" Margin="0,14,10,0">
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="紐⑤뱶"/>
+                    <RadioButton Margin="0,10,0,0" Content="?? 蹂쇰┛? ?곷떒 ?댄깉 ???섎씫 湲곕?" IsChecked="{Binding IsUpperMode}"/>
+                    <RadioButton Margin="0,8,0,0" Content="濡? 蹂쇰┛? ?섎떒 ?댄깉 ??諛섎벑 湲곕?" IsChecked="{Binding IsLowerMode}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Vertical" Margin="10,14,10,0">
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="?ㅽ뻾"/>
+                    <Button Height="40" Margin="0,10,0,0" Content="?꾩옱 ???ㅼ틪 ?쒖옉" Command="{Binding ScanCurrentTabCommand}"/>
+                    <Button Height="32" Margin="0,8,0,0" Content="痍⑥냼" Command="{Binding CancelCommand}"/>
+                    <Button Height="32" Margin="0,8,0,0" Content="寃곌낵異붿텧" Command="{Binding ExtractResultsCommand}"/>
+                    <Button Height="32" Margin="0,8,0,0" Content="罹먯떆 ?뺣━" Command="{Binding CleanupCacheCommand}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Vertical" Margin="10,14,0,0">
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="?곹깭"/>
+                    <TextBlock Margin="0,10,0,0" Text="{Binding StatusText}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="2" SelectedIndex="{Binding SelectedTabIndex}">
+            <TabItem Header="1遺꾨큺">
+                <DataGrid ItemsSource="{Binding Tab1m.Rows}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          EnableRowVirtualization="True"
+                          EnableColumnVirtualization="True"
+                          ScrollViewer.CanContentScroll="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Visible">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Binding="{Binding RankInSymbol}" Width="60">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC21C;&#xC704;" ToolTip="?대떦 ?щ낵 ?덉뿉??WorstReturn???섏걶 ?쒖꽌?낅땲?? 1??媛??洹밸떒?곸씤 耳?댁뒪?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Symbol}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2EC;&#xBCFC;" ToolTip="鍮꾪듃寃??щ낵紐낆엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstReturnPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC218;&#xC775;&#xB960;(%)" ToolTip="蹂쇰┛? 湲곗? 吏꾩엯媛 ?鍮?醫낃? 湲곗? ?먯씡瑜좎엯?덈떎. ??紐⑤뱶??Upper?먯꽌 留ㅻ룄 ??Close?먯꽌 留ㅼ닔?덉쓣 ?뚯쓽 ?섏씡瑜좎씠硫??뚯닔?쇱닔濡??곷떒 ?댄깉???쎈땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding BandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xC774;&#xD0C8;&#xB960;(%)" ToolTip="??紐⑤뱶: Close媛 Upper蹂대떎 ?꾩뿉 ?덈뒗 鍮꾩쑉?낅땲?? 濡?紐⑤뱶: Close媛 Lower蹂대떎 ?꾨옒???덈뒗 鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding FifteenMinBandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="15&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="4?쒓컙遊??꾨낫 罹붾뱾 ?덉쓽 15遺꾨큺 以?怨좉?媛 15遺꾨큺 蹂쇰┛? Upper瑜?媛???ш쾶 ?곷떒 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OneMinBandBreakPctAtFifteenMinBreak, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 蹂쇰┛? 諛대뱶瑜?媛???ш쾶 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding OneMinRsiMinAtFifteenMinBreak, StringFormat={}{0:F2}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;RSI&#xCD5C;&#xC800;" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 RSI(14)??理쒖?媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaePctAtUpperNEntry, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="MAE(%)" ToolTip="Upper+N% ??吏꾩엯媛 ?鍮? ?ъ쭊???듭젅 ?쒖젏源뚯? 媛??遺덈━?섍쾶 ?곸듅??理쒕? ??엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Die}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Die" ToolTip="?쒕뱶/50, ?덈쾭由ъ? 10諛?湲곗??쇰줈 吏꾩엯 ??MAE媛 500% ?댁긽?대㈃ O, ?꾨땲硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding ProfitPctAtReEnterLow, StringFormat={}{0:F4}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC608;&#xC0C1;&#xC218;&#xC775;&#xB960;(%)" ToolTip="Upper+N 吏꾩엯媛?먯꽌 蹂듦?遊??媛濡??듭젅?덉쓣 ?뚯쓽 ?덉긽 ?섏씡瑜좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TargetTpOk}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="TP OK" ToolTip="Target TP% 湲곗??쇰줈 紐⑺몴 ?듭젅瑜좎쓣 梨꾩슱 ???덉쑝硫?O, 遺議깊븯嫄곕굹 Die硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding WorstTimeKst, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(KST)" ToolTip="?뚯뒪??罹붾뱾???쒓뎅?쒓컙 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OpenAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CloseAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextOpen, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextClose, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToHighDiv10}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACE0;&#xAC00;/10 &#xB3C4;&#xB2EC;&#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾??怨좉?瑜?10?쇰줈 ?섎늿 媛寃⑷퉴吏 ?댄썑 Low媛 ?꾨떖?섎뒗 ??嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaxHighAboveWorstHigh, StringFormat={}{0:F8}}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xACE0;&#xAC00; &#xCD08;&#xACFC;&#xCD5C;&#xACE0;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑???뚯뒪??怨좉?蹂대떎 ???믪? 怨좉?媛 ?덉쑝硫?洹몄쨷 理쒕? 怨좉??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowWorstOpen}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2DC;&#xAC00;&#xD558;&#xD68C; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?뚯뒪???쒓?蹂대떎 ?꾨옒濡??대젮媛????嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowLowerBand}" Width="125">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xBCF5;&#xADC0; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?대떦 ?쒖젏??蹂쇰┛?諛대뱶 Lower蹂대떎 ?꾨옒濡??대젮媛?泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎. 利? 誘몃옒 罹붾뱾 ?먭린 ?먯떊??Lower? 鍮꾧탳?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding LowAtBelowLowerBand, StringFormat={}{0:F8}}" Width="135">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBCF5;&#xADC0;&#xBD09; &#xAC00;&#xACA9;" ToolTip="Cnt BelowLower 議곌굔??泥섏쓬 留뚯”??罹붾뱾???媛?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                                                <DataGridTextColumn Binding="{Binding EntryPriceUpperNPct, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Upper+N% &#xC9C4;&#xC785;&#xAC00;" ToolTip="蹂쇰┛? Upper + N% 吏?먯뿉????吏꾩엯?덈떎怨?媛?뺥븳 吏꾩엯 媛寃⑹엯?덈떎. N? Upper N% 吏꾩엯 湲곗? ?낅젰媛믪쓣 ?ъ슜?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToReEnterUpper}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC7AC;&#xC9C4;&#xC785; &#xBD09;&#xC218;" ToolTip="Upper + N% ??吏꾩엯 ???ㅼ떆 蹂쇰┛? Upper ?대?濡??ㅼ뼱??泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TpLowAtReEnter, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC775;&#xC808; &#xC800;&#xAC00;" ToolTip="Upper ?대?濡??ъ쭊?낇븳 泥?罹붾뱾???媛?낅땲?? ???媛?먯꽌 ?듭젅?덈떎怨?媛?뺥빀?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+<DataGridTextColumn Binding="{Binding MidOcAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xC885;&#xD3C9;&#xADE0;" ToolTip="?뚯뒪??罹붾뱾???쒓?? 醫낃? ?됯퇏媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToBreak}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB3CC;&#xD30C;&#xC18C;&#xC694;&#xC77C;" ToolTip="?뚯뒪???댄썑 泥??뚰뙆源뚯? 嫄몃┛ 理쒖냼 ?쇱닔?낅땲?? ?륁? Low &lt; MidOC, 濡깆? High &gt; MidOC 湲곗??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToHitMinus5PctFromMinus10Entry}" Width="130">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Days(-10??5%)" ToolTip="WorstReturn??-10% 誘몃쭔??寃쎌슦, -10% 吏??吏꾩엯 ??吏꾩엯媛 ?鍮?-5% ?섎씫源뚯? 嫄몃┛ ?쇱닔?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstTimeUtc, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(UTC)" ToolTip="?뚯뒪??罹붾뱾??UTC 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Close, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACC4;&#xC0B0;&#xAE30;&#xC900;&#xAC00;" ToolTip="蹂쇰┛? 怨꾩궛???ъ슜???대떦 ?쒖젏 醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Upper, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC0C1;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?곷떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Lower, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xD558;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?섎떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Middle, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC911;&#xC2EC;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 以묒떖?좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="15遺꾨큺">
+                <DataGrid ItemsSource="{Binding Tab15m.Rows}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          EnableRowVirtualization="True"
+                          EnableColumnVirtualization="True"
+                          ScrollViewer.CanContentScroll="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Visible">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Binding="{Binding RankInSymbol}" Width="60">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC21C;&#xC704;" ToolTip="?대떦 ?щ낵 ?덉뿉??WorstReturn???섏걶 ?쒖꽌?낅땲?? 1??媛??洹밸떒?곸씤 耳?댁뒪?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Symbol}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2EC;&#xBCFC;" ToolTip="鍮꾪듃寃??щ낵紐낆엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstReturnPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC218;&#xC775;&#xB960;(%)" ToolTip="蹂쇰┛? 湲곗? 吏꾩엯媛 ?鍮?醫낃? 湲곗? ?먯씡瑜좎엯?덈떎. ??紐⑤뱶??Upper?먯꽌 留ㅻ룄 ??Close?먯꽌 留ㅼ닔?덉쓣 ?뚯쓽 ?섏씡瑜좎씠硫??뚯닔?쇱닔濡??곷떒 ?댄깉???쎈땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding BandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xC774;&#xD0C8;&#xB960;(%)" ToolTip="??紐⑤뱶: Close媛 Upper蹂대떎 ?꾩뿉 ?덈뒗 鍮꾩쑉?낅땲?? 濡?紐⑤뱶: Close媛 Lower蹂대떎 ?꾨옒???덈뒗 鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding FifteenMinBandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="15&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="4?쒓컙遊??꾨낫 罹붾뱾 ?덉쓽 15遺꾨큺 以?怨좉?媛 15遺꾨큺 蹂쇰┛? Upper瑜?媛???ш쾶 ?곷떒 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OneMinBandBreakPctAtFifteenMinBreak, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 蹂쇰┛? 諛대뱶瑜?媛???ш쾶 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding OneMinRsiMinAtFifteenMinBreak, StringFormat={}{0:F2}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;RSI&#xCD5C;&#xC800;" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 RSI(14)??理쒖?媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaePctAtUpperNEntry, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="MAE(%)" ToolTip="Upper+N% ??吏꾩엯媛 ?鍮? ?ъ쭊???듭젅 ?쒖젏源뚯? 媛??遺덈━?섍쾶 ?곸듅??理쒕? ??엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Die}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Die" ToolTip="?쒕뱶/50, ?덈쾭由ъ? 10諛?湲곗??쇰줈 吏꾩엯 ??MAE媛 500% ?댁긽?대㈃ O, ?꾨땲硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding ProfitPctAtReEnterLow, StringFormat={}{0:F4}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC608;&#xC0C1;&#xC218;&#xC775;&#xB960;(%)" ToolTip="Upper+N 吏꾩엯媛?먯꽌 蹂듦?遊??媛濡??듭젅?덉쓣 ?뚯쓽 ?덉긽 ?섏씡瑜좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TargetTpOk}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="TP OK" ToolTip="Target TP% 湲곗??쇰줈 紐⑺몴 ?듭젅瑜좎쓣 梨꾩슱 ???덉쑝硫?O, 遺議깊븯嫄곕굹 Die硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding WorstTimeKst, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(KST)" ToolTip="?뚯뒪??罹붾뱾???쒓뎅?쒓컙 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OpenAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CloseAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextOpen, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextClose, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToHighDiv10}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACE0;&#xAC00;/10 &#xB3C4;&#xB2EC;&#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾??怨좉?瑜?10?쇰줈 ?섎늿 媛寃⑷퉴吏 ?댄썑 Low媛 ?꾨떖?섎뒗 ??嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaxHighAboveWorstHigh, StringFormat={}{0:F8}}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xACE0;&#xAC00; &#xCD08;&#xACFC;&#xCD5C;&#xACE0;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑???뚯뒪??怨좉?蹂대떎 ???믪? 怨좉?媛 ?덉쑝硫?洹몄쨷 理쒕? 怨좉??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowWorstOpen}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2DC;&#xAC00;&#xD558;&#xD68C; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?뚯뒪???쒓?蹂대떎 ?꾨옒濡??대젮媛????嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowLowerBand}" Width="125">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xBCF5;&#xADC0; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?대떦 ?쒖젏??蹂쇰┛?諛대뱶 Lower蹂대떎 ?꾨옒濡??대젮媛?泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎. 利? 誘몃옒 罹붾뱾 ?먭린 ?먯떊??Lower? 鍮꾧탳?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding LowAtBelowLowerBand, StringFormat={}{0:F8}}" Width="135">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBCF5;&#xADC0;&#xBD09; &#xAC00;&#xACA9;" ToolTip="Cnt BelowLower 議곌굔??泥섏쓬 留뚯”??罹붾뱾???媛?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                                                <DataGridTextColumn Binding="{Binding EntryPriceUpperNPct, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Upper+N% &#xC9C4;&#xC785;&#xAC00;" ToolTip="蹂쇰┛? Upper + N% 吏?먯뿉????吏꾩엯?덈떎怨?媛?뺥븳 吏꾩엯 媛寃⑹엯?덈떎. N? Upper N% 吏꾩엯 湲곗? ?낅젰媛믪쓣 ?ъ슜?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToReEnterUpper}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC7AC;&#xC9C4;&#xC785; &#xBD09;&#xC218;" ToolTip="Upper + N% ??吏꾩엯 ???ㅼ떆 蹂쇰┛? Upper ?대?濡??ㅼ뼱??泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TpLowAtReEnter, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC775;&#xC808; &#xC800;&#xAC00;" ToolTip="Upper ?대?濡??ъ쭊?낇븳 泥?罹붾뱾???媛?낅땲?? ???媛?먯꽌 ?듭젅?덈떎怨?媛?뺥빀?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+<DataGridTextColumn Binding="{Binding MidOcAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xC885;&#xD3C9;&#xADE0;" ToolTip="?뚯뒪??罹붾뱾???쒓?? 醫낃? ?됯퇏媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToBreak}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB3CC;&#xD30C;&#xC18C;&#xC694;&#xC77C;" ToolTip="?뚯뒪???댄썑 泥??뚰뙆源뚯? 嫄몃┛ 理쒖냼 ?쇱닔?낅땲?? ?륁? Low &lt; MidOC, 濡깆? High &gt; MidOC 湲곗??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToHitMinus5PctFromMinus10Entry}" Width="130">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Days(-10??5%)" ToolTip="WorstReturn??-10% 誘몃쭔??寃쎌슦, -10% 吏??吏꾩엯 ??吏꾩엯媛 ?鍮?-5% ?섎씫源뚯? 嫄몃┛ ?쇱닔?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstTimeUtc, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(UTC)" ToolTip="?뚯뒪??罹붾뱾??UTC 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Close, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACC4;&#xC0B0;&#xAE30;&#xC900;&#xAC00;" ToolTip="蹂쇰┛? 怨꾩궛???ъ슜???대떦 ?쒖젏 醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Upper, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC0C1;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?곷떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Lower, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xD558;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?섎떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Middle, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC911;&#xC2EC;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 以묒떖?좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="1?쒓컙">
+                <DataGrid ItemsSource="{Binding Tab1h.Rows}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          EnableRowVirtualization="True"
+                          EnableColumnVirtualization="True"
+                          ScrollViewer.CanContentScroll="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Visible">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Binding="{Binding RankInSymbol}" Width="60">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC21C;&#xC704;" ToolTip="?대떦 ?щ낵 ?덉뿉??WorstReturn???섏걶 ?쒖꽌?낅땲?? 1??媛??洹밸떒?곸씤 耳?댁뒪?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Symbol}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2EC;&#xBCFC;" ToolTip="鍮꾪듃寃??щ낵紐낆엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstReturnPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC218;&#xC775;&#xB960;(%)" ToolTip="蹂쇰┛? 湲곗? 吏꾩엯媛 ?鍮?醫낃? 湲곗? ?먯씡瑜좎엯?덈떎. ??紐⑤뱶??Upper?먯꽌 留ㅻ룄 ??Close?먯꽌 留ㅼ닔?덉쓣 ?뚯쓽 ?섏씡瑜좎씠硫??뚯닔?쇱닔濡??곷떒 ?댄깉???쎈땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding BandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xC774;&#xD0C8;&#xB960;(%)" ToolTip="??紐⑤뱶: Close媛 Upper蹂대떎 ?꾩뿉 ?덈뒗 鍮꾩쑉?낅땲?? 濡?紐⑤뱶: Close媛 Lower蹂대떎 ?꾨옒???덈뒗 鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding FifteenMinBandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="15&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="4?쒓컙遊??꾨낫 罹붾뱾 ?덉쓽 15遺꾨큺 以?怨좉?媛 15遺꾨큺 蹂쇰┛? Upper瑜?媛???ш쾶 ?곷떒 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OneMinBandBreakPctAtFifteenMinBreak, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 蹂쇰┛? 諛대뱶瑜?媛???ш쾶 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding OneMinRsiMinAtFifteenMinBreak, StringFormat={}{0:F2}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;RSI&#xCD5C;&#xC800;" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 RSI(14)??理쒖?媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaePctAtUpperNEntry, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="MAE(%)" ToolTip="Upper+N% ??吏꾩엯媛 ?鍮? ?ъ쭊???듭젅 ?쒖젏源뚯? 媛??遺덈━?섍쾶 ?곸듅??理쒕? ??엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Die}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Die" ToolTip="?쒕뱶/50, ?덈쾭由ъ? 10諛?湲곗??쇰줈 吏꾩엯 ??MAE媛 500% ?댁긽?대㈃ O, ?꾨땲硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding ProfitPctAtReEnterLow, StringFormat={}{0:F4}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC608;&#xC0C1;&#xC218;&#xC775;&#xB960;(%)" ToolTip="Upper+N 吏꾩엯媛?먯꽌 蹂듦?遊??媛濡??듭젅?덉쓣 ?뚯쓽 ?덉긽 ?섏씡瑜좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TargetTpOk}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="TP OK" ToolTip="Target TP% 湲곗??쇰줈 紐⑺몴 ?듭젅瑜좎쓣 梨꾩슱 ???덉쑝硫?O, 遺議깊븯嫄곕굹 Die硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding WorstTimeKst, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(KST)" ToolTip="?뚯뒪??罹붾뱾???쒓뎅?쒓컙 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OpenAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CloseAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextOpen, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextClose, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToHighDiv10}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACE0;&#xAC00;/10 &#xB3C4;&#xB2EC;&#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾??怨좉?瑜?10?쇰줈 ?섎늿 媛寃⑷퉴吏 ?댄썑 Low媛 ?꾨떖?섎뒗 ??嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaxHighAboveWorstHigh, StringFormat={}{0:F8}}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xACE0;&#xAC00; &#xCD08;&#xACFC;&#xCD5C;&#xACE0;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑???뚯뒪??怨좉?蹂대떎 ???믪? 怨좉?媛 ?덉쑝硫?洹몄쨷 理쒕? 怨좉??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowWorstOpen}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2DC;&#xAC00;&#xD558;&#xD68C; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?뚯뒪???쒓?蹂대떎 ?꾨옒濡??대젮媛????嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowLowerBand}" Width="125">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xBCF5;&#xADC0; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?대떦 ?쒖젏??蹂쇰┛?諛대뱶 Lower蹂대떎 ?꾨옒濡??대젮媛?泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎. 利? 誘몃옒 罹붾뱾 ?먭린 ?먯떊??Lower? 鍮꾧탳?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding LowAtBelowLowerBand, StringFormat={}{0:F8}}" Width="135">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBCF5;&#xADC0;&#xBD09; &#xAC00;&#xACA9;" ToolTip="Cnt BelowLower 議곌굔??泥섏쓬 留뚯”??罹붾뱾???媛?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                                                <DataGridTextColumn Binding="{Binding EntryPriceUpperNPct, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Upper+N% &#xC9C4;&#xC785;&#xAC00;" ToolTip="蹂쇰┛? Upper + N% 吏?먯뿉????吏꾩엯?덈떎怨?媛?뺥븳 吏꾩엯 媛寃⑹엯?덈떎. N? Upper N% 吏꾩엯 湲곗? ?낅젰媛믪쓣 ?ъ슜?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToReEnterUpper}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC7AC;&#xC9C4;&#xC785; &#xBD09;&#xC218;" ToolTip="Upper + N% ??吏꾩엯 ???ㅼ떆 蹂쇰┛? Upper ?대?濡??ㅼ뼱??泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TpLowAtReEnter, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC775;&#xC808; &#xC800;&#xAC00;" ToolTip="Upper ?대?濡??ъ쭊?낇븳 泥?罹붾뱾???媛?낅땲?? ???媛?먯꽌 ?듭젅?덈떎怨?媛?뺥빀?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+<DataGridTextColumn Binding="{Binding MidOcAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xC885;&#xD3C9;&#xADE0;" ToolTip="?뚯뒪??罹붾뱾???쒓?? 醫낃? ?됯퇏媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToBreak}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB3CC;&#xD30C;&#xC18C;&#xC694;&#xC77C;" ToolTip="?뚯뒪???댄썑 泥??뚰뙆源뚯? 嫄몃┛ 理쒖냼 ?쇱닔?낅땲?? ?륁? Low &lt; MidOC, 濡깆? High &gt; MidOC 湲곗??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToHitMinus5PctFromMinus10Entry}" Width="130">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Days(-10??5%)" ToolTip="WorstReturn??-10% 誘몃쭔??寃쎌슦, -10% 吏??吏꾩엯 ??吏꾩엯媛 ?鍮?-5% ?섎씫源뚯? 嫄몃┛ ?쇱닔?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstTimeUtc, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(UTC)" ToolTip="?뚯뒪??罹붾뱾??UTC 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Close, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACC4;&#xC0B0;&#xAE30;&#xC900;&#xAC00;" ToolTip="蹂쇰┛? 怨꾩궛???ъ슜???대떦 ?쒖젏 醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Upper, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC0C1;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?곷떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Lower, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xD558;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?섎떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Middle, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC911;&#xC2EC;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 以묒떖?좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="4?쒓컙">
+                <DataGrid ItemsSource="{Binding Tab4h.Rows}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          EnableRowVirtualization="True"
+                          EnableColumnVirtualization="True"
+                          ScrollViewer.CanContentScroll="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Visible">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Binding="{Binding RankInSymbol}" Width="60">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC21C;&#xC704;" ToolTip="?대떦 ?щ낵 ?덉뿉??WorstReturn???섏걶 ?쒖꽌?낅땲?? 1??媛??洹밸떒?곸씤 耳?댁뒪?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Symbol}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2EC;&#xBCFC;" ToolTip="鍮꾪듃寃??щ낵紐낆엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstReturnPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC218;&#xC775;&#xB960;(%)" ToolTip="蹂쇰┛? 湲곗? 吏꾩엯媛 ?鍮?醫낃? 湲곗? ?먯씡瑜좎엯?덈떎. ??紐⑤뱶??Upper?먯꽌 留ㅻ룄 ??Close?먯꽌 留ㅼ닔?덉쓣 ?뚯쓽 ?섏씡瑜좎씠硫??뚯닔?쇱닔濡??곷떒 ?댄깉???쎈땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding BandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xC774;&#xD0C8;&#xB960;(%)" ToolTip="??紐⑤뱶: Close媛 Upper蹂대떎 ?꾩뿉 ?덈뒗 鍮꾩쑉?낅땲?? 濡?紐⑤뱶: Close媛 Lower蹂대떎 ?꾨옒???덈뒗 鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding FifteenMinBandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="15&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="4?쒓컙遊??꾨낫 罹붾뱾 ?덉쓽 15遺꾨큺 以?怨좉?媛 15遺꾨큺 蹂쇰┛? Upper瑜?媛???ш쾶 ?곷떒 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OneMinBandBreakPctAtFifteenMinBreak, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 蹂쇰┛? 諛대뱶瑜?媛???ш쾶 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding OneMinRsiMinAtFifteenMinBreak, StringFormat={}{0:F2}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;RSI&#xCD5C;&#xC800;" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 RSI(14)??理쒖?媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaePctAtUpperNEntry, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="MAE(%)" ToolTip="Upper+N% ??吏꾩엯媛 ?鍮? ?ъ쭊???듭젅 ?쒖젏源뚯? 媛??遺덈━?섍쾶 ?곸듅??理쒕? ??엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Die}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Die" ToolTip="?쒕뱶/50, ?덈쾭由ъ? 10諛?湲곗??쇰줈 吏꾩엯 ??MAE媛 500% ?댁긽?대㈃ O, ?꾨땲硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding ProfitPctAtReEnterLow, StringFormat={}{0:F4}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC608;&#xC0C1;&#xC218;&#xC775;&#xB960;(%)" ToolTip="Upper+N 吏꾩엯媛?먯꽌 蹂듦?遊??媛濡??듭젅?덉쓣 ?뚯쓽 ?덉긽 ?섏씡瑜좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TargetTpOk}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="TP OK" ToolTip="Target TP% 湲곗??쇰줈 紐⑺몴 ?듭젅瑜좎쓣 梨꾩슱 ???덉쑝硫?O, 遺議깊븯嫄곕굹 Die硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding WorstTimeKst, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(KST)" ToolTip="?뚯뒪??罹붾뱾???쒓뎅?쒓컙 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OpenAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CloseAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextOpen, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextClose, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToHighDiv10}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACE0;&#xAC00;/10 &#xB3C4;&#xB2EC;&#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾??怨좉?瑜?10?쇰줈 ?섎늿 媛寃⑷퉴吏 ?댄썑 Low媛 ?꾨떖?섎뒗 ??嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaxHighAboveWorstHigh, StringFormat={}{0:F8}}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xACE0;&#xAC00; &#xCD08;&#xACFC;&#xCD5C;&#xACE0;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑???뚯뒪??怨좉?蹂대떎 ???믪? 怨좉?媛 ?덉쑝硫?洹몄쨷 理쒕? 怨좉??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowWorstOpen}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2DC;&#xAC00;&#xD558;&#xD68C; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?뚯뒪???쒓?蹂대떎 ?꾨옒濡??대젮媛????嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowLowerBand}" Width="125">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xBCF5;&#xADC0; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?대떦 ?쒖젏??蹂쇰┛?諛대뱶 Lower蹂대떎 ?꾨옒濡??대젮媛?泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎. 利? 誘몃옒 罹붾뱾 ?먭린 ?먯떊??Lower? 鍮꾧탳?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding LowAtBelowLowerBand, StringFormat={}{0:F8}}" Width="135">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBCF5;&#xADC0;&#xBD09; &#xAC00;&#xACA9;" ToolTip="Cnt BelowLower 議곌굔??泥섏쓬 留뚯”??罹붾뱾???媛?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                                                <DataGridTextColumn Binding="{Binding EntryPriceUpperNPct, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Upper+N% &#xC9C4;&#xC785;&#xAC00;" ToolTip="蹂쇰┛? Upper + N% 吏?먯뿉????吏꾩엯?덈떎怨?媛?뺥븳 吏꾩엯 媛寃⑹엯?덈떎. N? Upper N% 吏꾩엯 湲곗? ?낅젰媛믪쓣 ?ъ슜?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToReEnterUpper}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC7AC;&#xC9C4;&#xC785; &#xBD09;&#xC218;" ToolTip="Upper + N% ??吏꾩엯 ???ㅼ떆 蹂쇰┛? Upper ?대?濡??ㅼ뼱??泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TpLowAtReEnter, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC775;&#xC808; &#xC800;&#xAC00;" ToolTip="Upper ?대?濡??ъ쭊?낇븳 泥?罹붾뱾???媛?낅땲?? ???媛?먯꽌 ?듭젅?덈떎怨?媛?뺥빀?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+<DataGridTextColumn Binding="{Binding MidOcAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xC885;&#xD3C9;&#xADE0;" ToolTip="?뚯뒪??罹붾뱾???쒓?? 醫낃? ?됯퇏媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToBreak}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB3CC;&#xD30C;&#xC18C;&#xC694;&#xC77C;" ToolTip="?뚯뒪???댄썑 泥??뚰뙆源뚯? 嫄몃┛ 理쒖냼 ?쇱닔?낅땲?? ?륁? Low &lt; MidOC, 濡깆? High &gt; MidOC 湲곗??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToHitMinus5PctFromMinus10Entry}" Width="130">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Days(-10??5%)" ToolTip="WorstReturn??-10% 誘몃쭔??寃쎌슦, -10% 吏??吏꾩엯 ??吏꾩엯媛 ?鍮?-5% ?섎씫源뚯? 嫄몃┛ ?쇱닔?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstTimeUtc, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(UTC)" ToolTip="?뚯뒪??罹붾뱾??UTC 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Close, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACC4;&#xC0B0;&#xAE30;&#xC900;&#xAC00;" ToolTip="蹂쇰┛? 怨꾩궛???ъ슜???대떦 ?쒖젏 醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Upper, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC0C1;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?곷떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Lower, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xD558;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?섎떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Middle, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC911;&#xC2EC;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 以묒떖?좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="?쇰큺">
+                <DataGrid ItemsSource="{Binding Tab1d.Rows}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          EnableRowVirtualization="True"
+                          EnableColumnVirtualization="True"
+                          ScrollViewer.CanContentScroll="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Visible">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Binding="{Binding RankInSymbol}" Width="60">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC21C;&#xC704;" ToolTip="?대떦 ?щ낵 ?덉뿉??WorstReturn???섏걶 ?쒖꽌?낅땲?? 1??媛??洹밸떒?곸씤 耳?댁뒪?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Symbol}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2EC;&#xBCFC;" ToolTip="鍮꾪듃寃??щ낵紐낆엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstReturnPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC218;&#xC775;&#xB960;(%)" ToolTip="蹂쇰┛? 湲곗? 吏꾩엯媛 ?鍮?醫낃? 湲곗? ?먯씡瑜좎엯?덈떎. ??紐⑤뱶??Upper?먯꽌 留ㅻ룄 ??Close?먯꽌 留ㅼ닔?덉쓣 ?뚯쓽 ?섏씡瑜좎씠硫??뚯닔?쇱닔濡??곷떒 ?댄깉???쎈땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding BandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xC774;&#xD0C8;&#xB960;(%)" ToolTip="??紐⑤뱶: Close媛 Upper蹂대떎 ?꾩뿉 ?덈뒗 鍮꾩쑉?낅땲?? 濡?紐⑤뱶: Close媛 Lower蹂대떎 ?꾨옒???덈뒗 鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding FifteenMinBandBreakPct, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="15&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="4?쒓컙遊??꾨낫 罹붾뱾 ?덉쓽 15遺꾨큺 以?怨좉?媛 15遺꾨큺 蹂쇰┛? Upper瑜?媛???ш쾶 ?곷떒 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OneMinBandBreakPctAtFifteenMinBreak, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;&#xC774;&#xD0C8;&#xC728;(%)" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 蹂쇰┛? 諛대뱶瑜?媛???ш쾶 ?댄깉??鍮꾩쑉?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding OneMinRsiMinAtFifteenMinBreak, StringFormat={}{0:F2}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="1&#xBD84;RSI&#xCD5C;&#xC800;" ToolTip="15遺꾩씠?덈쪧??理쒕???15遺?罹붾뱾 援ш컙 ?덉뿉??1遺꾨큺 RSI(14)??理쒖?媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaePctAtUpperNEntry, StringFormat={}{0:F4}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="MAE(%)" ToolTip="Upper+N% ??吏꾩엯媛 ?鍮? ?ъ쭊???듭젅 ?쒖젏源뚯? 媛??遺덈━?섍쾶 ?곸듅??理쒕? ??엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Die}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Die" ToolTip="?쒕뱶/50, ?덈쾭由ъ? 10諛?湲곗??쇰줈 吏꾩엯 ??MAE媛 500% ?댁긽?대㈃ O, ?꾨땲硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding ProfitPctAtReEnterLow, StringFormat={}{0:F4}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC608;&#xC0C1;&#xC218;&#xC775;&#xB960;(%)" ToolTip="Upper+N 吏꾩엯媛?먯꽌 蹂듦?遊??媛濡??듭젅?덉쓣 ?뚯쓽 ?덉긽 ?섏씡瑜좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TargetTpOk}" Width="70">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="TP OK" ToolTip="Target TP% 湲곗??쇰줈 紐⑺몴 ?듭젅瑜좎쓣 梨꾩슱 ???덉쑝硫?O, 遺議깊븯嫄곕굹 Die硫?X?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>                        <DataGridTextColumn Binding="{Binding WorstTimeKst, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(KST)" ToolTip="?뚯뒪??罹붾뱾???쒓뎅?쒓컙 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding OpenAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CloseAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextOpen, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC2DC;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾???쒓??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding NextClose, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB2E4;&#xC74C;&#xBD09; &#xC885;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 諛붾줈 ?ㅼ쓬 罹붾뱾??醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToHighDiv10}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACE0;&#xAC00;/10 &#xB3C4;&#xB2EC;&#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾??怨좉?瑜?10?쇰줈 ?섎늿 媛寃⑷퉴吏 ?댄썑 Low媛 ?꾨떖?섎뒗 ??嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding MaxHighAboveWorstHigh, StringFormat={}{0:F8}}" Width="150">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xACE0;&#xAC00; &#xCD08;&#xACFC;&#xCD5C;&#xACE0;&#xAC00;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑???뚯뒪??怨좉?蹂대떎 ???믪? 怨좉?媛 ?덉쑝硫?洹몄쨷 理쒕? 怨좉??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowWorstOpen}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC2DC;&#xAC00;&#xD558;&#xD68C; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?뚯뒪???쒓?蹂대떎 ?꾨옒濡??대젮媛????嫄몃┛ 罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToBelowLowerBand}" Width="125">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBC34;&#xB4DC;&#xBCF5;&#xADC0; &#xBD09;&#xC218;" ToolTip="?뚯뒪??罹붾뱾 ?댄썑 Low媛 ?대떦 ?쒖젏??蹂쇰┛?諛대뱶 Lower蹂대떎 ?꾨옒濡??대젮媛?泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎. 利? 誘몃옒 罹붾뱾 ?먭린 ?먯떊??Lower? 鍮꾧탳?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding LowAtBelowLowerBand, StringFormat={}{0:F8}}" Width="135">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xBCF5;&#xADC0;&#xBD09; &#xAC00;&#xACA9;" ToolTip="Cnt BelowLower 議곌굔??泥섏쓬 留뚯”??罹붾뱾???媛?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                                                <DataGridTextColumn Binding="{Binding EntryPriceUpperNPct, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Upper+N% &#xC9C4;&#xC785;&#xAC00;" ToolTip="蹂쇰┛? Upper + N% 吏?먯뿉????吏꾩엯?덈떎怨?媛?뺥븳 吏꾩엯 媛寃⑹엯?덈떎. N? Upper N% 吏꾩엯 湲곗? ?낅젰媛믪쓣 ?ъ슜?⑸땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding CandlesToReEnterUpper}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC7AC;&#xC9C4;&#xC785; &#xBD09;&#xC218;" ToolTip="Upper + N% ??吏꾩엯 ???ㅼ떆 蹂쇰┛? Upper ?대?濡??ㅼ뼱??泥?罹붾뱾源뚯???罹붾뱾 ?섏엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding TpLowAtReEnter, StringFormat={}{0:F8}}" Width="140">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC775;&#xC808; &#xC800;&#xAC00;" ToolTip="Upper ?대?濡??ъ쭊?낇븳 泥?罹붾뱾???媛?낅땲?? ???媛?먯꽌 ?듭젅?덈떎怨?媛?뺥빀?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+<DataGridTextColumn Binding="{Binding MidOcAtWorst, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xBD09; &#xC2DC;&#xC885;&#xD3C9;&#xADE0;" ToolTip="?뚯뒪??罹붾뱾???쒓?? 醫낃? ?됯퇏媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToBreak}" Width="110">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xB3CC;&#xD30C;&#xC18C;&#xC694;&#xC77C;" ToolTip="?뚯뒪???댄썑 泥??뚰뙆源뚯? 嫄몃┛ 理쒖냼 ?쇱닔?낅땲?? ?륁? Low &lt; MidOC, 濡깆? High &gt; MidOC 湲곗??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding DaysToHitMinus5PctFromMinus10Entry}" Width="130">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="Days(-10??5%)" ToolTip="WorstReturn??-10% 誘몃쭔??寃쎌슦, -10% 吏??吏꾩엯 ??吏꾩엯媛 ?鍮?-5% ?섎씫源뚯? 嫄몃┛ ?쇱닔?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding WorstTimeUtc, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="170">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xCD5C;&#xC545;&#xC2DC;&#xAC01;(UTC)" ToolTip="?뚯뒪??罹붾뱾??UTC 湲곗? ?앹꽦?쒓컙?낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Close, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xACC4;&#xC0B0;&#xAE30;&#xC900;&#xAC00;" ToolTip="蹂쇰┛? 怨꾩궛???ъ슜???대떦 ?쒖젏 醫낃??낅땲??"/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Upper, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC0C1;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?곷떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Lower, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xD558;&#xB2E8;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 ?섎떒媛믪엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Binding="{Binding Middle, StringFormat={}{0:F8}}" Width="120">
+                            <DataGridTextColumn.Header>
+                                <TextBlock Text="&#xC911;&#xC2EC;&#xC120;" ToolTip="?대떦 ?쒖젏 蹂쇰┛?諛대뱶 以묒떖?좎엯?덈떎."/>
+                            </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+
+        <TextBlock Grid.Row="3" Margin="2,10,2,0" Foreground="#FF666666" TextWrapping="Wrap">
+            * 媛濡??ㅽ겕濡ㅼ씠 ?꾩슂??而щ읆 援ъ“?낅땲?? 媛???쓽 ???섎떒?먯꽌 醫뚯슦濡??대룞?????덉뒿?덈떎.
+            | 議고쉶 ?쒖옉??醫낅즺?쇱? KST ?좎쭨 湲곗??대ŉ, 鍮꾩썙?먮㈃ ?꾩껜 湲곌컙???ㅼ틪?⑸땲??
+            | BandBreak(%): ??紐⑤뱶?먯꽌??Close媛 Upper蹂대떎 ?꾩뿉 ?덈뒗 鍮꾩쑉, 濡?紐⑤뱶?먯꽌??Close媛 Lower蹂대떎 ?꾨옒???덈뒗 鍮꾩쑉.
+            | NextOpen/NextClose: WorstTime ?ㅼ쓬 罹붾뱾???쒓?/醫낃?.
+            | Cnt High/10: ?뚯뒪??怨좉? / 10 媛寃⑷퉴吏 ?꾨떖?섎뒗 ??嫄몃┛ 罹붾뱾 ??
+            | MaxHigh&gt;WorstHigh: ?뚯뒪???댄썑 ?뚯뒪??怨좉?蹂대떎 ?믪? 理쒕? 怨좉?.
+            | Cnt BelowOpen: ?뚯뒪???쒓?蹂대떎 ?꾨옒濡??대젮媛????嫄몃┛ 罹붾뱾 ??
+            | Upper N% 吏꾩엯 湲곗?: Upper + N% 媛寃⑹뿉????吏꾩엯?덈떎怨?媛?뺥빀?덈떎.
+            | Entry@UpperN/Cnt ReEnter/TP Low/Profit(%): Upper+N% ??吏꾩엯 ??Upper ?대? ?ъ쭊??罹붾뱾??Low ?듭젅 湲곗? 寃곌낵?낅땲??
+            | Cnt BelowLower/Low@BelowLower: Worst ?댄썑 Low媛 ?대떦 誘몃옒 罹붾뱾 ?먯떊??Bollinger Lower ?꾨옒濡?泥섏쓬 ?대젮媛?罹붾뱾 ?섏? ?대떦 罹붾뱾???媛.
+            | DaysToBreak: WorstTime ?댄썑 泥??뚰뙆源뚯? 理쒖냼 ?쇱닔.
+            | Days(-10??5%): WorstReturn&lt;-10 ??耳?댁뒪?먯꽌 -10 吏꾩엯 媛????-5% ?섎씫 ?꾨떖 ?쇱닔.
+        </TextBlock>
+    </Grid>
+</Window>
+
