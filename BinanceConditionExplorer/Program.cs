@@ -1653,158 +1653,41 @@ internal sealed class CandleCache
 
 internal sealed class BinanceMarketApi : IDisposable
 {
-    private readonly HttpClient _http = new()
+    private readonly BinanceBollingerScanner.BinanceApi _api = new();
+    public void Dispose() => _api.Dispose();
+
+    public async Task<List<Candle>> GetCandlesRangeAsync(ProductType productType, string symbol,
+        Granularity granularity, DateTime startUtc, DateTime endUtc, CancellationToken ct)
     {
-        BaseAddress = new Uri("https://fapi.binance.com"),
-        Timeout = TimeSpan.FromSeconds(30)
-    };
-
-    public void Dispose() => _http.Dispose();
-
-    public async Task<List<Candle>> GetCandlesRangeAsync(
-        ProductType productType,
-        string symbol,
-        Granularity granularity,
-        DateTime startUtc,
-        DateTime endUtc,
-        CancellationToken ct)
-    {
-        const int limit = 1500;
-        var map = new Dictionary<long, Candle>();
-        long startMs = ToUnixMs(startUtc);
-        long endMs = ToUnixMs(endUtc);
-        long cursorStartMs = startMs;
-        long stepMs = IntervalMs(granularity);
-
-        while (cursorStartMs < endMs)
+        var pt = productType switch
         {
-            ct.ThrowIfCancellationRequested();
-
-            var batch = await GetHistoryCandlesAsync(productType, symbol, granularity, cursorStartMs, endMs, limit, ct);
-            if (batch.Count == 0)
-                break;
-
-            foreach (var candle in batch)
-            {
-                long key = ToUnixMs(candle.TimeUtc);
-                if (key >= startMs && key < endMs)
-                    map[key] = candle;
-            }
-
-            long newestMs = ToUnixMs(batch[^1].TimeUtc);
-            long nextStartMs = newestMs + stepMs;
-            if (nextStartMs <= cursorStartMs)
-                break;
-
-            cursorStartMs = nextStartMs;
-            await Task.Delay(80, ct);
+            ProductType.USDT_FUTURES => BinanceBollingerScanner.ProductType.USDT_FUTURES,
+            ProductType.USDC_FUTURES => BinanceBollingerScanner.ProductType.USDC_FUTURES,
+            _ => throw new NotSupportedException("COIN-M is not supported by the linear scanner.")
+        };
+        var frame = granularity switch
+        {
+            Granularity.M1 => BinanceBollingerScanner.Granularity.m1,
+            Granularity.M15 => BinanceBollingerScanner.Granularity.m15,
+            Granularity.H1 => BinanceBollingerScanner.Granularity.H1,
+            Granularity.H4 => BinanceBollingerScanner.Granularity.H4,
+            Granularity.D1 => BinanceBollingerScanner.Granularity.D1,
+            _ => throw new ArgumentOutOfRangeException(nameof(granularity))
+        };
+        var map = new Dictionary<DateTime, Candle>();
+        long cursor = new DateTimeOffset(DateTime.SpecifyKind(startUtc, DateTimeKind.Utc)).ToUnixTimeMilliseconds();
+        long endMs = new DateTimeOffset(DateTime.SpecifyKind(endUtc, DateTimeKind.Utc)).ToUnixTimeMilliseconds();
+        while (cursor < endMs)
+        {
+            var batch = await _api.GetHistoryCandlesAsync(pt, symbol, frame, cursor, endMs - 1, 499, ct);
+            if (batch.Count == 0) break;
+            foreach (var c in batch)
+                map[c.TimeUtc] = new Candle { TimeUtc = c.TimeUtc, Open = c.Open, High = c.High, Low = c.Low, Close = c.Close, Volume = c.Volume };
+            long next = new DateTimeOffset(batch[^1].TimeUtc).ToUnixTimeMilliseconds() + 1;
+            if (next <= cursor) throw new InvalidOperationException("Binance pagination did not advance.");
+            cursor = next;
         }
-
         return map.Values.OrderBy(c => c.TimeUtc).ToList();
-    }
-
-    private async Task<List<Candle>> GetHistoryCandlesAsync(
-        ProductType productType,
-        string symbol,
-        Granularity granularity,
-        long startTimeMs,
-        long endTimeMs,
-        int limit,
-        CancellationToken ct)
-    {
-        string url =
-            "/fapi/v1/klines" +
-            $"?symbol={Uri.EscapeDataString(symbol)}" +
-            $"&interval={GranularityToApi(granularity)}" +
-            $"&startTime={startTimeMs}" +
-            $"&endTime={endTimeMs}" +
-            $"&limit={Math.Clamp(limit, 1, 1500)}";
-
-        using var response = await GetWithRetryAsync(url, ct);
-
-        await using var stream = await response.Content.ReadAsStreamAsync(ct);
-        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-        var root = doc.RootElement;
-        var list = new List<Candle>(root.GetArrayLength());
-
-        foreach (var row in root.EnumerateArray())
-        {
-            if (row.ValueKind != JsonValueKind.Array)
-                continue;
-
-            var values = row.EnumerateArray().ToArray();
-            if (values.Length < 6)
-                continue;
-
-            list.Add(new Candle
-            {
-                TimeUtc = DateTimeOffset.FromUnixTimeMilliseconds(ParseLong(values[0])).UtcDateTime,
-                Open = ParseDecimal(values[1]),
-                High = ParseDecimal(values[2]),
-                Low = ParseDecimal(values[3]),
-                Close = ParseDecimal(values[4]),
-                Volume = ParseDecimal(values[5])
-            });
-        }
-
-        return list.OrderBy(c => c.TimeUtc).ToList();
-    }
-
-    private static string GranularityToApi(Granularity granularity) => granularity switch
-    {
-        Granularity.M1 => "1m",
-        Granularity.M15 => "15m",
-        Granularity.H1 => "1h",
-        Granularity.H4 => "4h",
-        Granularity.D1 => "1d",
-        _ => "15m"
-    };
-
-    private static long IntervalMs(Granularity granularity) => granularity switch
-    {
-        Granularity.M1 => 60_000L,
-        Granularity.M15 => 15L * 60_000L,
-        Granularity.H1 => 60L * 60_000L,
-        Granularity.H4 => 4L * 60L * 60_000L,
-        Granularity.D1 => 24L * 60L * 60_000L,
-        _ => 15L * 60_000L
-    };
-
-    private static long ToUnixMs(DateTime utc) =>
-        new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)).ToUnixTimeMilliseconds();
-
-    private static long ParseLong(JsonElement element) =>
-        element.ValueKind == JsonValueKind.Number
-            ? element.GetInt64()
-            : long.Parse(element.GetString() ?? "0", CultureInfo.InvariantCulture);
-
-    private static decimal ParseDecimal(JsonElement element) =>
-        element.ValueKind == JsonValueKind.Number
-            ? element.GetDecimal()
-            : decimal.Parse(element.GetString() ?? "0", CultureInfo.InvariantCulture);
-
-    private async Task<HttpResponseMessage> GetWithRetryAsync(string url, CancellationToken ct)
-    {
-        for (int attempt = 1; attempt <= 8; attempt++)
-        {
-            var response = await _http.GetAsync(url, ct);
-            if ((int)response.StatusCode != 418 && response.StatusCode != HttpStatusCode.TooManyRequests)
-            {
-                response.EnsureSuccessStatusCode();
-                return response;
-            }
-
-            TimeSpan delay = response.Headers.RetryAfter?.Delta
-                ?? TimeSpan.FromSeconds(Math.Min(30, 2 * attempt));
-            response.Dispose();
-
-            Console.WriteLine($"Rate limited by Binance. Waiting {delay.TotalSeconds:0.#}s before retry {attempt}/8...");
-            await Task.Delay(delay, ct);
-        }
-
-        var finalResponse = await _http.GetAsync(url, ct);
-        finalResponse.EnsureSuccessStatusCode();
-        return finalResponse;
     }
 }
 internal static class DisplayExtensions

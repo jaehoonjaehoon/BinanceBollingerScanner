@@ -7,4 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Include="../BinanceBollingerScanner/BinanceApi.cs" Link="BinanceApi.cs" />
+    <Compile Include="../BinanceBollingerScanner/BinanceRequestBudget.cs" Link="BinanceRequestBudget.cs" />
+    <Compile Include="../BinanceBollingerScanner/Models.cs" Link="ScannerModels.cs" />
+  </ItemGroup>
 </Project>

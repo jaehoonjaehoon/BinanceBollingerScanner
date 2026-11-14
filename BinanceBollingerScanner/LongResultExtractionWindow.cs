@@ -1,4 +1,4 @@
-using System.Globalization;
+ï»¿using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
@@ -70,25 +70,25 @@ public sealed class LongResultExtractionWindow : Window
     private readonly ComboBox _oneMinFilterModeCombo = new() { Width = 220 };
     private readonly ComboBox _oneMinRsiDirectionCombo = new() { Width = 150 };
     private readonly CheckBox _allowMaxReEntryCheck = new() { Content = "MAX re-entry", IsChecked = true };
-    private readonly CheckBox _lossCooldownCheck = new() { Content = "¼ÕÀıÁ¾¸ñ ÁøÀÔ±İÁö", IsChecked = false };
-    private readonly CheckBox _globalLossCooldownCheck = new() { Content = "¼ÕÀıÈÄ ÀüÃ¼ ÁßÁö", IsChecked = false };
-    private readonly CheckBox _useD1BreakFilterCheck = new() { Content = "ÀÏºÀ ÀÌÅ» ÇÊÅÍ", IsChecked = true };
-    private readonly CheckBox _useD1HighBreakBlockCheck = new() { Content = "D1 Àú°¡ °»½Å ±İÁö", IsChecked = false };
-    private readonly CheckBox _useD1HighNearBlockCheck = new() { Content = "D1 Àú°¡ ±ÙÁ¢ ±İÁö", IsChecked = false };
-    private readonly CheckBox _skipStoredBreakPrefilterCheck = new() { Content = "H4/15 ÀúÀå°ª »çÀüÇÊÅÍ »ı·«", IsChecked = false };
-    private readonly CheckBox _ignoreH4InMaxCheck = new() { Content = "MAX °è»ê¿¡¼­ 4½Ã°£ Á¦¿Ü", IsChecked = false };
-    private readonly CheckBox _useStopLossCheck = new() { Content = "¼ÕÀı »ç¿ë", IsChecked = true };
-    private readonly CheckBox _useWeeklyRiskFifteenAdjustCheck = new() { Content = "ÁÖºÀ 15ºĞ º¸Á¤", IsChecked = true };
-    private readonly CheckBox _useH4NotCrossedFifteenAdjustCheck = new() { Content = "H4 ¹Ìµ¹ÆÄ 15ºĞ º¸Á¤", IsChecked = false };
-    private readonly CheckBox _useH4MiddleFifteenAdjustCheck = new() { Content = "H4 Áß´Ü 15ºĞ º¸Á¤", IsChecked = false };
-    private readonly CheckBox _useFifteenBodyFilterCheck = new() { Content = "15ºĞ Body ÇÊÅÍ", IsChecked = true };
-    private readonly CheckBox _useH1BodyFilterCheck = new() { Content = "1½Ã°£ Body ÇÊÅÍ", IsChecked = false };
-    private readonly CheckBox _useH4BodyFilterCheck = new() { Content = "4½Ã°£ Body ÇÊÅÍ", IsChecked = false };
-    private readonly CheckBox _useEarlyFifteenStopCheck = new() { Content = "15ºĞ Á¶±â¼ÕÀı", IsChecked = true };
-    private readonly CheckBox _stopOnDieCheck = new() { Content = "Die ¹ß»ı ½Ã Á¾·á", IsChecked = true };
-    private readonly Button _calcButton = new() { Content = "°è»ê", Width = 90, Height = 30, Margin = new Thickness(16, 0, 0, 0) };
-    private readonly Button _cancelButton = new() { Content = "°è»ê Ãë¼Ò", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
-    private readonly Button _toggleLogSizeButton = new() { Content = "·Î±× Å©°Ô", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0) };
+    private readonly CheckBox _lossCooldownCheck = new() { Content = "ì†ì ˆì¢…ëª© ì§„ì…ê¸ˆì§€", IsChecked = false };
+    private readonly CheckBox _globalLossCooldownCheck = new() { Content = "ì†ì ˆí›„ ì „ì²´ ì¤‘ì§€", IsChecked = false };
+    private readonly CheckBox _useD1BreakFilterCheck = new() { Content = "ì¼ë´‰ ì´íƒˆ í•„í„°", IsChecked = true };
+    private readonly CheckBox _useD1HighBreakBlockCheck = new() { Content = "D1 ì €ê°€ ê°±ì‹  ê¸ˆì§€", IsChecked = false };
+    private readonly CheckBox _useD1HighNearBlockCheck = new() { Content = "D1 ì €ê°€ ê·¼ì ‘ ê¸ˆì§€", IsChecked = false };
+    private readonly CheckBox _skipStoredBreakPrefilterCheck = new() { Content = "H4/15 ì €ì¥ê°’ ì‚¬ì „í•„í„° ìƒëµ", IsChecked = false };
+    private readonly CheckBox _ignoreH4InMaxCheck = new() { Content = "MAX ê³„ì‚°ì—ì„œ 4ì‹œê°„ ì œì™¸", IsChecked = false };
+    private readonly CheckBox _useStopLossCheck = new() { Content = "ì†ì ˆ ì‚¬ìš©", IsChecked = true };
+    private readonly CheckBox _useWeeklyRiskFifteenAdjustCheck = new() { Content = "ì£¼ë´‰ 15ë¶„ ë³´ì •", IsChecked = true };
+    private readonly CheckBox _useH4NotCrossedFifteenAdjustCheck = new() { Content = "H4 ë¯¸ëŒíŒŒ 15ë¶„ ë³´ì •", IsChecked = false };
+    private readonly CheckBox _useH4MiddleFifteenAdjustCheck = new() { Content = "H4 ì¤‘ë‹¨ 15ë¶„ ë³´ì •", IsChecked = false };
+    private readonly CheckBox _useFifteenBodyFilterCheck = new() { Content = "15ë¶„ Body í•„í„°", IsChecked = true };
+    private readonly CheckBox _useH1BodyFilterCheck = new() { Content = "1ì‹œê°„ Body í•„í„°", IsChecked = false };
+    private readonly CheckBox _useH4BodyFilterCheck = new() { Content = "4ì‹œê°„ Body í•„í„°", IsChecked = false };
+    private readonly CheckBox _useEarlyFifteenStopCheck = new() { Content = "15ë¶„ ì¡°ê¸°ì†ì ˆ", IsChecked = true };
+    private readonly CheckBox _stopOnDieCheck = new() { Content = "Die ë°œìƒ ì‹œ ì¢…ë£Œ", IsChecked = true };
+    private readonly Button _calcButton = new() { Content = "ê³„ì‚°", Width = 90, Height = 30, Margin = new Thickness(16, 0, 0, 0) };
+    private readonly Button _cancelButton = new() { Content = "ê³„ì‚° ì·¨ì†Œ", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
+    private readonly Button _toggleLogSizeButton = new() { Content = "ë¡œê·¸ í¬ê²Œ", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0) };
     private CancellationTokenSource? _calcCts;
     private readonly TextBox _resultText = new()
     {
@@ -117,45 +117,45 @@ public sealed class LongResultExtractionWindow : Window
                 _extractStartDatePicker.SelectedDate = minDate;
         }
 
-        Title = "°á°úÃßÃâ";
+        Title = "ê²°ê³¼ì¶”ì¶œ";
         Width = 1320;
         Height = 820;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        _interestModeCombo.Items.Add("º¹¸®: ¼öÀÍÀ» ´ÙÀ½ ÅõÀÚ±İ¿¡ ¹İ¿µ");
-        _interestModeCombo.Items.Add("´Ü¸®: ÃÊ±âÅõÀÚ±İ ±âÁØ °íÁ¤");
+        _interestModeCombo.Items.Add("ë³µë¦¬: ìˆ˜ìµì„ ë‹¤ìŒ íˆ¬ìê¸ˆì— ë°˜ì˜");
+        _interestModeCombo.Items.Add("ë‹¨ë¦¬: ì´ˆê¸°íˆ¬ìê¸ˆ ê¸°ì¤€ ê³ ì •");
         _interestModeCombo.SelectedIndex = 0;
 
-        _exitModeCombo.Items.Add("°íÁ¤ TP");
-        _exitModeCombo.Items.Add("ÃÖ¼ÒÀÍÀı + Æ®·¹ÀÏ¸µ + 1ºĞ MA");
+        _exitModeCombo.Items.Add("ê³ ì • TP");
+        _exitModeCombo.Items.Add("ìµœì†Œìµì ˆ + íŠ¸ë ˆì¼ë§ + 1ë¶„ MA");
         _exitModeCombo.SelectedIndex = 1;
 
-        _trailMaConditionCombo.Items.Add("MA Á¶°Ç ¾øÀ½");
-        _trailMaConditionCombo.Items.Add("MA20 À§");
-        _trailMaConditionCombo.Items.Add("MA20 ¾Æ·¡");
+        _trailMaConditionCombo.Items.Add("MA ì¡°ê±´ ì—†ìŒ");
+        _trailMaConditionCombo.Items.Add("MA20 ìœ„");
+        _trailMaConditionCombo.Items.Add("MA20 ì•„ë˜");
         _trailMaConditionCombo.SelectedIndex = 1;
 
-        _duplicateModeCombo.Items.Add("µ¿½Ã ½ÅÈ£ ¸ğµÎ ÁøÀÔ");
-        _duplicateModeCombo.Items.Add("°°Àº ½Ã°¢¿£ 1Á¾¸ñ¸¸ ÁøÀÔ");
+        _duplicateModeCombo.Items.Add("ë™ì‹œ ì‹ í˜¸ ëª¨ë‘ ì§„ì…");
+        _duplicateModeCombo.Items.Add("ê°™ì€ ì‹œê°ì—” 1ì¢…ëª©ë§Œ ì§„ì…");
         _duplicateModeCombo.SelectedIndex = 0;
 
-        _oneMinFilterModeCombo.Items.Add("1ºĞºÀ ÀÌÅ»·ü Á¶°Ç¸¸ »ç¿ë");
-        _oneMinFilterModeCombo.Items.Add("1ºĞºÀ RSI Á¶°Ç¸¸ »ç¿ë");
-        _oneMinFilterModeCombo.Items.Add("1ºĞºÀ ÀÌÅ»·ü°ú RSI µÑ ´Ù ¸¸Á·");
-        _oneMinFilterModeCombo.Items.Add("1ºĞºÀ ÀÌÅ»·ü ¶Ç´Â RSI ÇÏ³ª¸¸ ¸¸Á·");
-        _oneMinFilterModeCombo.Items.Add("1ºĞºÀ RSI <= ÇÏÇÑ ¶Ç´Â >= »óÇÑ");
-        _oneMinFilterModeCombo.Items.Add("1ºĞºÀ ÀÌÅ»·ü ¶Ç´Â RSI ¹üÀ§¹Û");
-        _oneMinFilterModeCombo.Items.Add("1ºĞºÀ ÀÌÅ»·ü°ú RSI ¹üÀ§¹Û");
+        _oneMinFilterModeCombo.Items.Add("1ë¶„ë´‰ ì´íƒˆë¥  ì¡°ê±´ë§Œ ì‚¬ìš©");
+        _oneMinFilterModeCombo.Items.Add("1ë¶„ë´‰ RSI ì¡°ê±´ë§Œ ì‚¬ìš©");
+        _oneMinFilterModeCombo.Items.Add("1ë¶„ë´‰ ì´íƒˆë¥ ê³¼ RSI ë‘˜ ë‹¤ ë§Œì¡±");
+        _oneMinFilterModeCombo.Items.Add("1ë¶„ë´‰ ì´íƒˆë¥  ë˜ëŠ” RSI í•˜ë‚˜ë§Œ ë§Œì¡±");
+        _oneMinFilterModeCombo.Items.Add("1ë¶„ë´‰ RSI <= í•˜í•œ ë˜ëŠ” >= ìƒí•œ");
+        _oneMinFilterModeCombo.Items.Add("1ë¶„ë´‰ ì´íƒˆë¥  ë˜ëŠ” RSI ë²”ìœ„ë°–");
+        _oneMinFilterModeCombo.Items.Add("1ë¶„ë´‰ ì´íƒˆë¥ ê³¼ RSI ë²”ìœ„ë°–");
         _oneMinFilterModeCombo.SelectedIndex = 1;
 
-        _entryPriceModeCombo.Items.Add("4½Ã°£ »ó´Ü + 4½Ã°£ ÁøÀÔÀÌÅ»%");
-        _entryPriceModeCombo.Items.Add("½ÇÀü 1ºĞºÀ ½ÅÈ£°¡");
+        _entryPriceModeCombo.Items.Add("4ì‹œê°„ ìƒë‹¨ + 4ì‹œê°„ ì§„ì…ì´íƒˆ%");
+        _entryPriceModeCombo.Items.Add("ì‹¤ì „ 1ë¶„ë´‰ ì‹ í˜¸ê°€");
         _entryPriceModeCombo.SelectedIndex = 0;
 
-        _entryTimingModeCombo.Items.Add("±âÁ¸ MAX ¹æ½Ä");
-        _entryTimingModeCombo.Items.Add("»ç¿ëÀÚÁ¤ÀÇ 15m/1m Á¶°Ç");
-        _entryTimingModeCombo.Items.Add("»ç¿ëÀÚÁ¤ÀÇ2 15m/1m Á¶°Ç");
-        _entryTimingModeCombo.Items.Add("Á÷Àü15 Upper + ÇöÀç15 Close");
+        _entryTimingModeCombo.Items.Add("ê¸°ì¡´ MAX ë°©ì‹");
+        _entryTimingModeCombo.Items.Add("ì‚¬ìš©ìì •ì˜ 15m/1m ì¡°ê±´");
+        _entryTimingModeCombo.Items.Add("ì‚¬ìš©ìì •ì˜2 15m/1m ì¡°ê±´");
+        _entryTimingModeCombo.Items.Add("ì§ì „15 Upper + í˜„ì¬15 Close");
         _entryTimingModeCombo.SelectedIndex = 0;
 
         _oneMinRsiDirectionCombo.Items.Add("RSI <= N");
@@ -163,17 +163,17 @@ public sealed class LongResultExtractionWindow : Window
         _oneMinRsiDirectionCombo.Items.Add("RSI <= Low OR >= High");
         _oneMinRsiDirectionCombo.SelectedIndex = 1;
 
-        _useStopLossCheck.Content = "¼ÕÀı »ç¿ë";
+        _useStopLossCheck.Content = "ì†ì ˆ ì‚¬ìš©";
         _useStopLossCheck.IsChecked = true;
 
-        _prevH4LowMiddleCombo.Items.Add("»ç¿ë ¾È ÇÔ");
-        _prevH4LowMiddleCombo.Items.Add("Á÷Àü 4½Ã°£ Àú°¡ > Áß´Ü");
-        _prevH4LowMiddleCombo.Items.Add("Á÷Àü 4½Ã°£ Àú°¡ < Áß´Ü");
+        _prevH4LowMiddleCombo.Items.Add("ì‚¬ìš© ì•ˆ í•¨");
+        _prevH4LowMiddleCombo.Items.Add("ì§ì „ 4ì‹œê°„ ì €ê°€ > ì¤‘ë‹¨");
+        _prevH4LowMiddleCombo.Items.Add("ì§ì „ 4ì‹œê°„ ì €ê°€ < ì¤‘ë‹¨");
         _prevH4LowMiddleCombo.SelectedIndex = 0;
 
-        _currentH4LowMiddleCombo.Items.Add("»ç¿ë ¾È ÇÔ");
-        _currentH4LowMiddleCombo.Items.Add("ÇöÀç 4½Ã°£ Àú°¡ > Áß´Ü");
-        _currentH4LowMiddleCombo.Items.Add("ÇöÀç 4½Ã°£ Àú°¡ < Áß´Ü");
+        _currentH4LowMiddleCombo.Items.Add("ì‚¬ìš© ì•ˆ í•¨");
+        _currentH4LowMiddleCombo.Items.Add("í˜„ì¬ 4ì‹œê°„ ì €ê°€ > ì¤‘ë‹¨");
+        _currentH4LowMiddleCombo.Items.Add("í˜„ì¬ 4ì‹œê°„ ì €ê°€ < ì¤‘ë‹¨");
         _currentH4LowMiddleCombo.SelectedIndex = 0;
 
         _calcButton.Click += async (_, _) => await CalculateAsync();
@@ -198,99 +198,99 @@ public sealed class LongResultExtractionWindow : Window
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
 
-        panel.Children.Add(Section("ÀÚ±İ / º¸À¯",
+        panel.Children.Add(Section("ìê¸ˆ / ë³´ìœ ",
             Row(
-            Labeled("ÃÊ±â ÅõÀÚ±İ", _initialCapitalText),
-            Labeled("¼öÀÍ ¹İ¿µ ¹æ½Ä", _interestModeCombo),
-            Labeled("¸ñÇ¥ ÀÍÀı·ü%", _targetTpText),
-            Labeled("½Ãµå ºĞÇÒ°ª", _entryDivisorText),
-            Labeled("·¹¹ö¸®Áö ¹è¼ö", _leverageText),
-            Labeled("ÃÖ´ë µ¿½Ãº¸À¯", _maxConcurrentPositionsText),
-            Labeled("µ¿ÀÏÁ¾¸ñ ÀçÁøÀÔ ´ë±â(h)", _cooldownHoursText),
-            Labeled("µ¿½Ã ½ÅÈ£ Ã³¸®", _duplicateModeCombo))));
+            Labeled("ì´ˆê¸° íˆ¬ìê¸ˆ", _initialCapitalText),
+            Labeled("ìˆ˜ìµ ë°˜ì˜ ë°©ì‹", _interestModeCombo),
+            Labeled("ëª©í‘œ ìµì ˆë¥ %", _targetTpText),
+            Labeled("ì‹œë“œ ë¶„í• ê°’", _entryDivisorText),
+            Labeled("ë ˆë²„ë¦¬ì§€ ë°°ìˆ˜", _leverageText),
+            Labeled("ìµœëŒ€ ë™ì‹œë³´ìœ ", _maxConcurrentPositionsText),
+            Labeled("ë™ì¼ì¢…ëª© ì¬ì§„ì… ëŒ€ê¸°(h)", _cooldownHoursText),
+            Labeled("ë™ì‹œ ì‹ í˜¸ ì²˜ë¦¬", _duplicateModeCombo))));
 
-        panel.Children.Add(Section("4½Ã°£ Á¶°Ç",
+        panel.Children.Add(Section("4ì‹œê°„ ì¡°ê±´",
             Row(
-            Labeled("4½Ã°£ ÃÖ¼Ò ÀÌÅ»%", _minBandBreakText),
-            Labeled("4½Ã°£ ÃÖ´ë ÀÌÅ»%", _maxH4BreakText),
-            Labeled("4½Ã°£ ÁøÀÔ ÀÌÅ»%", _entryBreakText),
-            Labeled("ÁøÀÔ°¡ ±âÁØ", _entryPriceModeCombo),
+            Labeled("4ì‹œê°„ ìµœì†Œ ì´íƒˆ%", _minBandBreakText),
+            Labeled("4ì‹œê°„ ìµœëŒ€ ì´íƒˆ%", _maxH4BreakText),
+            Labeled("4ì‹œê°„ ì§„ì… ì´íƒˆ%", _entryBreakText),
+            Labeled("ì§„ì…ê°€ ê¸°ì¤€", _entryPriceModeCombo),
             _skipStoredBreakPrefilterCheck),
             Row(
-            Labeled("Á÷Àü 4½Ã°£ Àú°¡/Áß´Ü", _prevH4LowMiddleCombo),
-            Labeled("ÇöÀç 4½Ã°£ Àú°¡/Áß´Ü", _currentH4LowMiddleCombo),
+            Labeled("ì§ì „ 4ì‹œê°„ ì €ê°€/ì¤‘ë‹¨", _prevH4LowMiddleCombo),
+            Labeled("í˜„ì¬ 4ì‹œê°„ ì €ê°€/ì¤‘ë‹¨", _currentH4LowMiddleCombo),
             _useH4BodyFilterCheck,
-            Labeled("4½Ã°£ Body ÃÖ´ë%", _maxH4BodyText),
+            Labeled("4ì‹œê°„ Body ìµœëŒ€%", _maxH4BodyText),
             _ignoreH4InMaxCheck,
             _useH4NotCrossedFifteenAdjustCheck,
-            Labeled("H4 ¹Ìµ¹ÆÄ½Ã 15ºĞ%", _h4NotCrossedFifteenBreakText),
+            Labeled("H4 ë¯¸ëŒíŒŒì‹œ 15ë¶„%", _h4NotCrossedFifteenBreakText),
             _useH4MiddleFifteenAdjustCheck,
-            Labeled("H4 Áß´Ü¾Æ·¡½Ã 15ºĞ%", _h4MiddleBelowFifteenBreakText))));
+            Labeled("H4 ì¤‘ë‹¨ì•„ë˜ì‹œ 15ë¶„%", _h4MiddleBelowFifteenBreakText))));
 
-        panel.Children.Add(Section("15ºĞ / 1ºĞ Á¶°Ç",
+        panel.Children.Add(Section("15ë¶„ / 1ë¶„ ì¡°ê±´",
             Row(
-            Labeled("15ºĞ ÃÖ¼Ò ÀÌÅ»%", _minFifteenBreakText),
-            Labeled("Á÷Àü15ºĞ RSI ÃÖ¼Ò", _minPrevFifteenRsiText),
+            Labeled("15ë¶„ ìµœì†Œ ì´íƒˆ%", _minFifteenBreakText),
+            Labeled("ì§ì „15ë¶„ RSI ìµœì†Œ", _minPrevFifteenRsiText),
             _useFifteenBodyFilterCheck,
-            Labeled("15ºĞ Body ÃÖ´ë%", _maxFifteenBodyText),
+            Labeled("15ë¶„ Body ìµœëŒ€%", _maxFifteenBodyText),
             _useH1BodyFilterCheck,
-            Labeled("1½Ã°£ Body ÃÖ´ë%", _maxH1BodyText),
+            Labeled("1ì‹œê°„ Body ìµœëŒ€%", _maxH1BodyText),
             _useWeeklyRiskFifteenAdjustCheck,
-            Labeled("ÁÖºÀ ¾øÀ½½Ã 15ºĞ%", _weeklyNoBollingerFifteenBreakText),
-            Labeled("ÁÖºÀ ÇÏ´Ü½Ã 15ºĞ%", _weeklyLowerBreakFifteenBreakText)),
+            Labeled("ì£¼ë´‰ ì—†ìŒì‹œ 15ë¶„%", _weeklyNoBollingerFifteenBreakText),
+            Labeled("ì£¼ë´‰ í•˜ë‹¨ì‹œ 15ë¶„%", _weeklyLowerBreakFifteenBreakText)),
             Row(
-            Labeled("1ºĞ Á¶°Ç ¹æ½Ä", _oneMinFilterModeCombo),
-            Labeled("1ºĞ ÃÖ¼Ò ÀÌÅ»%", _minOneMinBreakText),
-            Labeled("1ºĞ RSI ÇÏÇÑ", _maxRsiText),
-            Labeled("1ºĞ RSI Á¶°Ç", _oneMinRsiDirectionCombo),
-            Labeled("1ºĞ RSI »óÇÑ", _upperRsiText))));
+            Labeled("1ë¶„ ì¡°ê±´ ë°©ì‹", _oneMinFilterModeCombo),
+            Labeled("1ë¶„ ìµœì†Œ ì´íƒˆ%", _minOneMinBreakText),
+            Labeled("1ë¶„ RSI í•˜í•œ", _maxRsiText),
+            Labeled("1ë¶„ RSI ì¡°ê±´", _oneMinRsiDirectionCombo),
+            Labeled("1ë¶„ RSI ìƒí•œ", _upperRsiText))));
 
-        panel.Children.Add(Section("ÀÏºÀ Á¶°Ç",
+        panel.Children.Add(Section("ì¼ë´‰ ì¡°ê±´",
             Row(
             _useD1BreakFilterCheck,
-            Labeled("ÀÏºÀ ÃÖ¼Ò ÀÌÅ»%", _minD1BreakText),
+            Labeled("ì¼ë´‰ ìµœì†Œ ì´íƒˆ%", _minD1BreakText),
             _useD1HighBreakBlockCheck,
-            Labeled("ÃÖ±Ù NÀÏ", _d1HighLookbackText),
+            Labeled("ìµœê·¼ Nì¼", _d1HighLookbackText),
             _useD1HighNearBlockCheck,
-            Labeled("°í°¡ ±ÙÁ¢%", _d1HighNearPctText))));
+            Labeled("ê³ ê°€ ê·¼ì ‘%", _d1HighNearPctText))));
 
-        panel.Children.Add(Section("ÀÍÀı / ¼ÕÀı",
+        panel.Children.Add(Section("ìµì ˆ / ì†ì ˆ",
             Row(
-            Labeled("ÀÍÀı ¹æ½Ä", _exitModeCombo),
-            Labeled("ÃÖ¼ÒÀÍÀı%", _trailMinProfitText),
-            Labeled("Æ®·¹ÀÏ¸µ%", _trailStopText),
-            Labeled("1ºĞ MA", _trailMaPeriodText),
-            Labeled("MA Á¶°Ç", _trailMaConditionCombo)),
+            Labeled("ìµì ˆ ë°©ì‹", _exitModeCombo),
+            Labeled("ìµœì†Œìµì ˆ%", _trailMinProfitText),
+            Labeled("íŠ¸ë ˆì¼ë§%", _trailStopText),
+            Labeled("1ë¶„ MA", _trailMaPeriodText),
+            Labeled("MA ì¡°ê±´", _trailMaConditionCombo)),
             Row(
             _useStopLossCheck,
-            Labeled("¼ÕÀı·ü%", _stopLossPctText),
-            Labeled("º¸À¯ÀÏ¼ö ¼ÕÀı", _maxHoldingDaysText),
+            Labeled("ì†ì ˆë¥ %", _stopLossPctText),
+            Labeled("ë³´ìœ ì¼ìˆ˜ ì†ì ˆ", _maxHoldingDaysText),
             _useEarlyFifteenStopCheck,
-            Labeled("Á¶±â¼ÕÀı 15ºĞ ÀÌÅ»%", _earlyFifteenStopBreakText),
-            Labeled("Á¶±â¼ÕÀı Body%", _earlyFifteenStopBodyText),
-            Labeled("Á¶±â¼ÕÀı ¼Õ½Ç·ü%", _earlyFifteenStopProfitText),
-            Labeled("Á¶±â¼ÕÀı H4ÀÌÅ»%", _earlyFifteenStopH4BreakText),
-            Labeled("Á¶±â¼ÕÀı CPos", _earlyFifteenStopCposText),
+            Labeled("ì¡°ê¸°ì†ì ˆ 15ë¶„ ì´íƒˆ%", _earlyFifteenStopBreakText),
+            Labeled("ì¡°ê¸°ì†ì ˆ Body%", _earlyFifteenStopBodyText),
+            Labeled("ì¡°ê¸°ì†ì ˆ ì†ì‹¤ë¥ %", _earlyFifteenStopProfitText),
+            Labeled("ì¡°ê¸°ì†ì ˆ H4ì´íƒˆ%", _earlyFifteenStopH4BreakText),
+            Labeled("ì¡°ê¸°ì†ì ˆ CPos", _earlyFifteenStopCposText),
             _stopOnDieCheck)));
 
-        panel.Children.Add(Section("Å¸Á¡ / ±â°£ / ÁßÁö",
+        panel.Children.Add(Section("íƒ€ì  / ê¸°ê°„ / ì¤‘ì§€",
             Row(
-            Labeled("Å¸Á¡ Á¶°Ç", _entryTimingModeCombo),
-            Labeled("°á°ú ½ÃÀÛÀÏ(KST)", _extractStartDatePicker),
-            Labeled("°á°ú Á¾·áÀÏ(KST)", _extractEndDatePicker)),
+            Labeled("íƒ€ì  ì¡°ê±´", _entryTimingModeCombo),
+            Labeled("ê²°ê³¼ ì‹œì‘ì¼(KST)", _extractStartDatePicker),
+            Labeled("ê²°ê³¼ ì¢…ë£Œì¼(KST)", _extractEndDatePicker)),
             Row(
             _allowMaxReEntryCheck,
             _lossCooldownCheck,
-            Labeled("¼ÕÀıÁ¾¸ñ ±İÁöÀÏ", _lossCooldownDaysText),
+            Labeled("ì†ì ˆì¢…ëª© ê¸ˆì§€ì¼", _lossCooldownDaysText),
             _globalLossCooldownCheck,
-            Labeled("ÀüÃ¼ÁßÁöÀÏ", _globalLossCooldownDaysText))));
+            Labeled("ì „ì²´ì¤‘ì§€ì¼", _globalLossCooldownDaysText))));
 
         var buttonRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 10) };
         buttonRow.Children.Add(_calcButton);
         buttonRow.Children.Add(_cancelButton);
         buttonRow.Children.Add(_toggleLogSizeButton);
 
-        var closeButton = new Button { Content = "´İ±â", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0) };
+        var closeButton = new Button { Content = "ë‹«ê¸°", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0) };
         closeButton.Click += (_, _) => Close();
         buttonRow.Children.Add(closeButton);
 
@@ -300,7 +300,7 @@ public sealed class LongResultExtractionWindow : Window
         {
             logExpanded = !logExpanded;
             optionsHost.MaxHeight = logExpanded ? 260 : 520;
-            _toggleLogSizeButton.Content = logExpanded ? "·Î±× ±âº»" : "·Î±× Å©°Ô";
+            _toggleLogSizeButton.Content = logExpanded ? "ë¡œê·¸ ê¸°ë³¸" : "ë¡œê·¸ í¬ê²Œ";
         };
 
         Grid.SetRow(optionsHost, 0);
@@ -424,13 +424,13 @@ public sealed class LongResultExtractionWindow : Window
 
             if (!useTrailingExit && targetTpPct <= 0m)
             {
-                _resultText.Text = "¸ñÇ¥ ÀÍÀı·ü%°¡ 0ÀÌ¸é WIN / DIE¸¦ °è»êÇÒ ¼ö ¾ø½À´Ï´Ù.\r\n0º¸´Ù Å« TP¸¦ ÀÔ·ÂÇØ ÁÖ¼¼¿ä.";
+                _resultText.Text = "ëª©í‘œ ìµì ˆë¥ %ê°€ 0ì´ë©´ WIN / DIEë¥¼ ê³„ì‚°í•  ìˆ˜ ì—†ìŠµë‹ˆë‹¤.\r\n0ë³´ë‹¤ í° TPë¥¼ ì…ë ¥í•´ ì£¼ì„¸ìš”.";
                 return;
             }
 
             if (useTrailingExit && trailStopPct <= 0m)
             {
-                _resultText.Text = "Æ®·¹ÀÏ¸µ ¹æ½ÄÀº Æ®·¹ÀÏ¸µ%°¡ 0º¸´Ù Ä¿¾ß ÇÕ´Ï´Ù.";
+                _resultText.Text = "íŠ¸ë ˆì¼ë§ ë°©ì‹ì€ íŠ¸ë ˆì¼ë§%ê°€ 0ë³´ë‹¤ ì»¤ì•¼ í•©ë‹ˆë‹¤.";
                 return;
             }
 
@@ -481,7 +481,7 @@ public sealed class LongResultExtractionWindow : Window
             {
                 if (_granularity != Granularity.H4)
                 {
-                    _resultText.Text = "Á÷Àü/ÇöÀç H4 Àú°¡ Á¶°ÇÀº H4 ÅÇ °á°úÃßÃâ¿¡¼­¸¸ »ç¿ëÇÒ ¼ö ÀÖ½À´Ï´Ù.";
+                    _resultText.Text = "ì§ì „/í˜„ì¬ H4 ì €ê°€ ì¡°ê±´ì€ H4 íƒ­ ê²°ê³¼ì¶”ì¶œì—ì„œë§Œ ì‚¬ìš©í•  ìˆ˜ ìˆìŠµë‹ˆë‹¤.";
                     return;
                 }
 
@@ -527,8 +527,8 @@ public sealed class LongResultExtractionWindow : Window
             var weeklyRiskOneMinuteCache = new Dictionary<string, IReadOnlyList<Candle>>(StringComparer.Ordinal);
 
             string liveLogHeader =
-                $"°á°úÃßÃâ °è»ê ½ÃÀÛ... ´ë»ó {_granularity}, Á¶°Ç Åë°ú {filtered.Count}Çà\r\n" +
-                "°Å·¡ ·Î±×\r\n" +
+                $"ê²°ê³¼ì¶”ì¶œ ê³„ì‚° ì‹œì‘... ëŒ€ìƒ {_granularity}, ì¡°ê±´ í†µê³¼ {filtered.Count}í–‰\r\n" +
+                "ê±°ë˜ ë¡œê·¸\r\n" +
                 "------------------------------------------------------------\r\n";
             _resultText.Text = liveLogHeader;
             DateTime lastLiveRenderUtc = DateTime.MinValue;
@@ -550,12 +550,12 @@ public sealed class LongResultExtractionWindow : Window
                 _resultText.ScrollToEnd();
             }
 
-            RenderLiveLog("°á°úÃßÃâ °è»ê ½ÃÀÛ...", force: true);
+            RenderLiveLog("ê²°ê³¼ì¶”ì¶œ ê³„ì‚° ì‹œì‘...", force: true);
 
             void AddTradeLine(string line)
             {
                 tradeLines.Add(line);
-                RenderLiveLog($"ÁøÇàÁß... {rechecked}/{filtered.Count} ¿Ï·á");
+                RenderLiveLog($"ì§„í–‰ì¤‘... {rechecked}/{filtered.Count} ì™„ë£Œ");
             }
 
             void SettleDue(DateTime upToUtc)
@@ -722,10 +722,10 @@ public sealed class LongResultExtractionWindow : Window
             {
                 ct.ThrowIfCancellationRequested();
                 var row = filtered[i];
-                RenderLiveLog($"ÁøÀÔ½Ã°¢ °è»êÁß... {i + 1}/{filtered.Count} {row.Symbol} {GetTradeEntryTimeKst(row, entryPriceMode):yyyy-MM-dd HH:mm}");
+                RenderLiveLog($"ì§„ì…ì‹œê° ê³„ì‚°ì¤‘... {i + 1}/{filtered.Count} {row.Symbol} {GetTradeEntryTimeKst(row, entryPriceMode):yyyy-MM-dd HH:mm}");
 
                 void EntryResolveProgress(DateTime cursorUtc) =>
-                    RenderLiveLog($"ÁøÀÔ½Ã°¢ °è»êÁß... {i + 1}/{filtered.Count} {row.Symbol} / 1ºĞºÀ {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
+                    RenderLiveLog($"ì§„ì…ì‹œê° ê³„ì‚°ì¤‘... {i + 1}/{filtered.Count} {row.Symbol} / 1ë¶„ë´‰ {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
 
                 var entry = await ResolveTradeEntryAsync(
                     api,
@@ -827,7 +827,7 @@ public sealed class LongResultExtractionWindow : Window
                 activePositions.RemoveAll(position => position.EndUtc <= entryTimeUtc);
 
                 void Progress(DateTime cursorUtc) =>
-                    RenderLiveLog($"ÁøÇàÁß... {i + 1}/{resolvedCandidates.Count} Á¶È¸Áß: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm} / 1ºĞºÀ {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
+                    RenderLiveLog($"ì§„í–‰ì¤‘... {i + 1}/{resolvedCandidates.Count} ì¡°íšŒì¤‘: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm} / 1ë¶„ë´‰ {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
 
                 if (entryPrice.HasValue &&
                     useGlobalLossCooldown &&
@@ -947,11 +947,11 @@ public sealed class LongResultExtractionWindow : Window
                     continue;
                 }
 
-                _resultText.Text = $"°á°úÃßÃâ Àç°è»ê Áß... {i + 1}/{resolvedCandidates.Count}\r\n" +
-                                   $"ÇöÀç: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm}\r\n" +
-                                   "¸ñÇ¥ ÀÍÀı·üÀ» ±âÁØÀ¸·Î TP / Die ½ÃÁ¡À» ´Ù½Ã Á¶È¸ÇÏ°í ÀÖ½À´Ï´Ù.";
+                _resultText.Text = $"ê²°ê³¼ì¶”ì¶œ ì¬ê³„ì‚° ì¤‘... {i + 1}/{resolvedCandidates.Count}\r\n" +
+                                   $"í˜„ì¬: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm}\r\n" +
+                                   "ëª©í‘œ ìµì ˆë¥ ì„ ê¸°ì¤€ìœ¼ë¡œ TP / Die ì‹œì ì„ ë‹¤ì‹œ ì¡°íšŒí•˜ê³  ìˆìŠµë‹ˆë‹¤.";
 
-                RenderLiveLog($"ÁøÇàÁß... {i + 1}/{resolvedCandidates.Count} Á¶È¸Áß: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm}");
+                RenderLiveLog($"ì§„í–‰ì¤‘... {i + 1}/{resolvedCandidates.Count} ì¡°íšŒì¤‘: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm}");
 
                 var tradeCheck = !entryPrice.HasValue
                     ? new TradeCheckResult(TradeOutcome.NoEntry, null, null, null, null)
@@ -1038,7 +1038,7 @@ public sealed class LongResultExtractionWindow : Window
                     if (nextSearchStartUtc < rowWindowEndUtc)
                     {
                         void ReEntryResolveProgress(DateTime cursorUtc) =>
-                            RenderLiveLog($"REENTRY Å½»öÁß... {row.Symbol} / 1ºĞºÀ {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
+                            RenderLiveLog($"REENTRY íƒìƒ‰ì¤‘... {row.Symbol} / 1ë¶„ë´‰ {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
 
                         var nextEntry = await ResolveTradeEntryAsync(
                             api,
@@ -1101,92 +1101,92 @@ public sealed class LongResultExtractionWindow : Window
                 balance = initialCapital + simpleProfit;
 
             var sb = new StringBuilder();
-            sb.AppendLine($"´ë»ó ÅÇ: {_granularity}");
-            sb.AppendLine($"¿øº» °á°ú Çà: {_sourceRows.Count}");
-            sb.AppendLine($"°á°úÃßÃâ ±â°£ ÇÊÅÍ Çà: {dateFilteredRows.Count}");
-            sb.AppendLine($"Á¶°Ç Åë°ú Çà: {filtered.Count}");
-            sb.AppendLine($"TP Àç°è»ê Çà: {rechecked}");
-            sb.AppendLine($"D1 °è»ê ¹æ½Ä: {FormatD1CalculationMode()}");
+            sb.AppendLine($"ëŒ€ìƒ íƒ­: {_granularity}");
+            sb.AppendLine($"ì›ë³¸ ê²°ê³¼ í–‰: {_sourceRows.Count}");
+            sb.AppendLine($"ê²°ê³¼ì¶”ì¶œ ê¸°ê°„ í•„í„° í–‰: {dateFilteredRows.Count}");
+            sb.AppendLine($"ì¡°ê±´ í†µê³¼ í–‰: {filtered.Count}");
+            sb.AppendLine($"TP ì¬ê³„ì‚° í–‰: {rechecked}");
+            sb.AppendLine($"D1 ê³„ì‚° ë°©ì‹: {FormatD1CalculationMode()}");
 
             if (resolvedCandidates.Count > 0)
             {
-                sb.AppendLine($"ÃÖÀú±â°£: {resolvedCandidates.Min(c => c.Entry.TimeUtc).AddHours(9):yyyy-MM-dd HH:mm}");
-                sb.AppendLine($"ÃÖ´ë±â°£: {resolvedCandidates.Max(c => c.Entry.TimeUtc).AddHours(9):yyyy-MM-dd HH:mm}");
+                sb.AppendLine($"ìµœì €ê¸°ê°„: {resolvedCandidates.Min(c => c.Entry.TimeUtc).AddHours(9):yyyy-MM-dd HH:mm}");
+                sb.AppendLine($"ìµœëŒ€ê¸°ê°„: {resolvedCandidates.Max(c => c.Entry.TimeUtc).AddHours(9):yyyy-MM-dd HH:mm}");
             }
             else
             {
-                sb.AppendLine("ÃÖÀú±â°£: -");
-                sb.AppendLine("ÃÖ´ë±â°£: -");
+                sb.AppendLine("ìµœì €ê¸°ê°„: -");
+                sb.AppendLine("ìµœëŒ€ê¸°ê°„: -");
             }
 
             sb.AppendLine();
-            sb.AppendLine($"ÃÊ±âÅõÀÚ±İ: {initialCapital:0.####}");
-            sb.AppendLine($"ÃÖÁ¾±İ¾×: {balance:0.####}");
-            sb.AppendLine($"ÃÑ¼öÀÍ: {balance - initialCapital:0.####}");
-            sb.AppendLine($"ÃÑ¼öÀÍ·ü: {Percent(balance, initialCapital):0.####}%");
-            sb.AppendLine($"°è»ê¹æ½Ä: {(compound ? "º¹¸®" : "´Ü¸®")}");
+            sb.AppendLine($"ì´ˆê¸°íˆ¬ìê¸ˆ: {initialCapital:0.####}");
+            sb.AppendLine($"ìµœì¢…ê¸ˆì•¡: {balance:0.####}");
+            sb.AppendLine($"ì´ìˆ˜ìµ: {balance - initialCapital:0.####}");
+            sb.AppendLine($"ì´ìˆ˜ìµë¥ : {Percent(balance, initialCapital):0.####}%");
+            sb.AppendLine($"ê³„ì‚°ë°©ì‹: {(compound ? "ë³µë¦¬" : "ë‹¨ë¦¬")}");
             sb.AppendLine($"Target TP: {targetTpPct:0.####}%");
-            sb.AppendLine($"¼ÕÀı: {(useStopLoss ? $"»ç¿ë, {stopLossPct:0.####}%" : "¹Ì»ç¿ë")}");
-            sb.AppendLine($"º¸À¯ÀÏ¼ö ¼ÕÀı: {(maxHoldingDays > 0m ? $"{maxHoldingDays:0.####}ÀÏ" : "¹Ì»ç¿ë")}");
-            sb.AppendLine($"ÀÍÀı ¹æ½Ä: {(useTrailingExit ? $"ÃÖ¼ÒÀÍÀı {trailMinProfitPct:0.####}% + Æ®·¹ÀÏ¸µ {trailStopPct:0.####}% + 1ºĞ MA{trailMaPeriod} {_trailMaConditionCombo.SelectedItem}" : "°íÁ¤ TP")}");
+            sb.AppendLine($"ì†ì ˆ: {(useStopLoss ? $"ì‚¬ìš©, {stopLossPct:0.####}%" : "ë¯¸ì‚¬ìš©")}");
+            sb.AppendLine($"ë³´ìœ ì¼ìˆ˜ ì†ì ˆ: {(maxHoldingDays > 0m ? $"{maxHoldingDays:0.####}ì¼" : "ë¯¸ì‚¬ìš©")}");
+            sb.AppendLine($"ìµì ˆ ë°©ì‹: {(useTrailingExit ? $"ìµœì†Œìµì ˆ {trailMinProfitPct:0.####}% + íŠ¸ë ˆì¼ë§ {trailStopPct:0.####}% + 1ë¶„ MA{trailMaPeriod} {_trailMaConditionCombo.SelectedItem}" : "ê³ ì • TP")}");
             if (!useTrailingExit && targetTpPct != _scanTargetTpPct)
-                sb.AppendLine($"Âü°í: ½ºÄµ TP({_scanTargetTpPct:0.####}%)¿Í ´Ş¶ó¼­ °á°úÃßÃâ¿¡¼­ ¼±ÅÃÇÑ TP·Î ´Ù½Ã Á¶È¸ ¹× °è»êÇß½À´Ï´Ù.");
+                sb.AppendLine($"ì°¸ê³ : ìŠ¤ìº” TP({_scanTargetTpPct:0.####}%)ì™€ ë‹¬ë¼ì„œ ê²°ê³¼ì¶”ì¶œì—ì„œ ì„ íƒí•œ TPë¡œ ë‹¤ì‹œ ì¡°íšŒ ë° ê³„ì‚°í–ˆìŠµë‹ˆë‹¤.");
             int effectiveSummaryRsiDirection = oneMinFilterMode is 4 or 5 or 6 ? 2 : oneMinRsiDirection;
-            sb.AppendLine($"ÇÊÅÍ: ÅÇÀÌÅ»>={minBandBreak:0.####}%, 15mÀÌÅ»>={minFifteenBreak:0.####}%, Á÷Àü15mRSI>={minPrevFifteenRsi:0.####}, 1mÇÊÅÍ={_oneMinFilterModeCombo.SelectedItem}, 1mÀÌÅ»>={minOneMinBreak:0.####}%, {FormatRsiFilter(maxRsi, upperRsi, effectiveSummaryRsiDirection)}");
-            sb.AppendLine($"H4/15 ÀúÀå°ª »çÀüÇÊÅÍ: {(skipStoredBreakPrefilter ? "»ı·«, 1ºĞºÀ ÁøÀÔ½ÃÁ¡ Àç°è»ê¸¸ »ç¿ë" : "»ç¿ë")}");
-            sb.AppendLine($"H4 ÀÌÅ»·ü ÃÖ´ë ÇÊÅÍ: {(maxH4Break > 0m ? $"{maxH4Break:0.####}% ¹Ì¸¸" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"Á÷Àü H4 Àú°¡ Á¶°Ç: {_prevH4LowMiddleCombo.SelectedItem}");
-            sb.AppendLine($"ÇöÀç H4 Àú°¡ Á¶°Ç: {_currentH4LowMiddleCombo.SelectedItem}");
-            sb.AppendLine($"D1 ÀÌÅ»·ü ÇÊÅÍ: {(useD1BreakFilter ? $"{minD1Break:0.####}% ÀÌ»ó" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"D1 Àú°¡ °»½Å ±İÁö: {(useD1HighBreakBlock ? $"»ç¿ë, ÃÖ±Ù {d1HighLookback}ÀÏ" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"D1 Àú°¡ ±ÙÁ¢ ±İÁö: {(useD1HighNearBlock && d1HighNearPct > 0m ? $"»ç¿ë, {d1HighNearPct:0.####}% ÀÌ³»" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"15ºĞ Body ÇÊÅÍ: {(useFifteenBodyFilter && maxFifteenBodyPct > 0m ? $"{maxFifteenBodyPct:0.####}% ÀÌÇÏ" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"1½Ã°£ Body ÇÊÅÍ: {(useH1BodyFilter && maxH1BodyPct > 0m ? $"{maxH1BodyPct:0.####}% ÀÌÇÏ" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"4½Ã°£ Body ÇÊÅÍ: {(useH4BodyFilter && maxH4BodyPct > 0m ? $"{maxH4BodyPct:0.####}% ÀÌÇÏ" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"15ºĞ Á¶±â¼ÕÀı: {(useEarlyFifteenStop && earlyFifteenStopBreakPct > 0m && earlyFifteenStopBodyPct > 0m ? $"15ºĞÀÌÅ» {earlyFifteenStopBreakPct:0.####}% ÀÌ»ó + Body {earlyFifteenStopBodyPct:0.####}% ÀÌ»ó{(earlyFifteenStopProfitPct < 0m ? $" + ¼öÀÍ·ü {earlyFifteenStopProfitPct:0.####}% ÀÌÇÏ" : string.Empty)}{(earlyFifteenStopH4BreakPct > 0m ? $" + H4ÀÌÅ» {earlyFifteenStopH4BreakPct:0.####}% ÀÌ»ó" : string.Empty)}{(earlyFifteenStopCpos > 0m ? $" + CPos {earlyFifteenStopCpos:0.####} ÀÌ»ó" : string.Empty)}" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"ÁÖºÀ 15m º¸Á¤: {(useWeeklyRiskFifteenAdjust ? $"»ç¿ë, ÁÖºÀ¾øÀ½ {weeklyNoBollingerFifteenBreak:0.####}%, ÁÖºÀÇÏ´Ü {weeklyLowerBreakFifteenBreak:0.####}%" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"H4¹Ìµ¹ÆÄ 15m º¸Á¤: {(useH4NotCrossedFifteenAdjust ? $"»ç¿ë, {h4NotCrossedFifteenBreak:0.####}%" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"H4Áß´Ü 15m º¸Á¤: {(useH4MiddleFifteenAdjust ? $"»ç¿ë, Áß´Ü¾Æ·¡ {h4MiddleBelowFifteenBreak:0.####}%" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"ÁøÀÔºĞÇÒ/·¹¹ö¸®Áö: 1/{entryDivisor:0.####}, {leverage:0.####}x");
-            sb.AppendLine($"Å¸Á¡ Á¶°Ç: {_entryTimingModeCombo.SelectedItem}");
-            sb.AppendLine($"°á°úÃßÃâ ±â°£(KST): {FormatDateRange(extractStartKst, extractEndExclusiveKst)}");
-            sb.AppendLine($"Die MAE ±âÁØ: {dieMaePct:0.####}%");
-            sb.AppendLine($"µ¿½ÃÁøÀÔ: {(onePerTime ? "°°Àº ½Ã°¢ 1°³¸¸" : "ÀüºÎ ÁøÀÔ")}");
-            sb.AppendLine($"µ¿ÀÏÁ¾¸ñ Äğ´Ù¿î: {cooldownHours:0.####}h");
-            sb.AppendLine($"¼ÕÀıÁ¾¸ñ ÁøÀÔ±İÁö: {(useLossCooldown && lossCooldownDays > 0m ? $"{lossCooldownDays:0.####}ÀÏ" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"¼ÕÀıÈÄ ÀüÃ¼ ÁßÁö: {(useGlobalLossCooldown && globalLossCooldownDays > 0m ? $"{globalLossCooldownDays:0.####}ÀÏ" : "»ç¿ë ¾È ÇÔ")}");
-            sb.AppendLine($"ÃÖ´ë µ¿½Ãº¸À¯: {(maxConcurrentPositions > 0 ? maxConcurrentPositions.ToString(CultureInfo.InvariantCulture) : "Á¦ÇÑ ¾øÀ½")}");
-            sb.AppendLine($"ÀÍÀı ÈÄ ÀçÁøÀÔ: {(allowReEntryAfterWin ? "¿¹" : "¾Æ´Ï¿À")}");
-            sb.AppendLine($"Die ¹ß»ı ½Ã Á¾·á: {(stopOnDie ? "¿¹" : "¾Æ´Ï¿À")}");
+            sb.AppendLine($"í•„í„°: íƒ­ì´íƒˆ>={minBandBreak:0.####}%, 15mì´íƒˆ>={minFifteenBreak:0.####}%, ì§ì „15mRSI>={minPrevFifteenRsi:0.####}, 1mí•„í„°={_oneMinFilterModeCombo.SelectedItem}, 1mì´íƒˆ>={minOneMinBreak:0.####}%, {FormatRsiFilter(maxRsi, upperRsi, effectiveSummaryRsiDirection)}");
+            sb.AppendLine($"H4/15 ì €ì¥ê°’ ì‚¬ì „í•„í„°: {(skipStoredBreakPrefilter ? "ìƒëµ, 1ë¶„ë´‰ ì§„ì…ì‹œì  ì¬ê³„ì‚°ë§Œ ì‚¬ìš©" : "ì‚¬ìš©")}");
+            sb.AppendLine($"H4 ì´íƒˆë¥  ìµœëŒ€ í•„í„°: {(maxH4Break > 0m ? $"{maxH4Break:0.####}% ë¯¸ë§Œ" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"ì§ì „ H4 ì €ê°€ ì¡°ê±´: {_prevH4LowMiddleCombo.SelectedItem}");
+            sb.AppendLine($"í˜„ì¬ H4 ì €ê°€ ì¡°ê±´: {_currentH4LowMiddleCombo.SelectedItem}");
+            sb.AppendLine($"D1 ì´íƒˆë¥  í•„í„°: {(useD1BreakFilter ? $"{minD1Break:0.####}% ì´ìƒ" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"D1 ì €ê°€ ê°±ì‹  ê¸ˆì§€: {(useD1HighBreakBlock ? $"ì‚¬ìš©, ìµœê·¼ {d1HighLookback}ì¼" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"D1 ì €ê°€ ê·¼ì ‘ ê¸ˆì§€: {(useD1HighNearBlock && d1HighNearPct > 0m ? $"ì‚¬ìš©, {d1HighNearPct:0.####}% ì´ë‚´" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"15ë¶„ Body í•„í„°: {(useFifteenBodyFilter && maxFifteenBodyPct > 0m ? $"{maxFifteenBodyPct:0.####}% ì´í•˜" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"1ì‹œê°„ Body í•„í„°: {(useH1BodyFilter && maxH1BodyPct > 0m ? $"{maxH1BodyPct:0.####}% ì´í•˜" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"4ì‹œê°„ Body í•„í„°: {(useH4BodyFilter && maxH4BodyPct > 0m ? $"{maxH4BodyPct:0.####}% ì´í•˜" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"15ë¶„ ì¡°ê¸°ì†ì ˆ: {(useEarlyFifteenStop && earlyFifteenStopBreakPct > 0m && earlyFifteenStopBodyPct > 0m ? $"15ë¶„ì´íƒˆ {earlyFifteenStopBreakPct:0.####}% ì´ìƒ + Body {earlyFifteenStopBodyPct:0.####}% ì´ìƒ{(earlyFifteenStopProfitPct < 0m ? $" + ìˆ˜ìµë¥  {earlyFifteenStopProfitPct:0.####}% ì´í•˜" : string.Empty)}{(earlyFifteenStopH4BreakPct > 0m ? $" + H4ì´íƒˆ {earlyFifteenStopH4BreakPct:0.####}% ì´ìƒ" : string.Empty)}{(earlyFifteenStopCpos > 0m ? $" + CPos {earlyFifteenStopCpos:0.####} ì´ìƒ" : string.Empty)}" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"ì£¼ë´‰ 15m ë³´ì •: {(useWeeklyRiskFifteenAdjust ? $"ì‚¬ìš©, ì£¼ë´‰ì—†ìŒ {weeklyNoBollingerFifteenBreak:0.####}%, ì£¼ë´‰í•˜ë‹¨ {weeklyLowerBreakFifteenBreak:0.####}%" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"H4ë¯¸ëŒíŒŒ 15m ë³´ì •: {(useH4NotCrossedFifteenAdjust ? $"ì‚¬ìš©, {h4NotCrossedFifteenBreak:0.####}%" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"H4ì¤‘ë‹¨ 15m ë³´ì •: {(useH4MiddleFifteenAdjust ? $"ì‚¬ìš©, ì¤‘ë‹¨ì•„ë˜ {h4MiddleBelowFifteenBreak:0.####}%" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"ì§„ì…ë¶„í• /ë ˆë²„ë¦¬ì§€: 1/{entryDivisor:0.####}, {leverage:0.####}x");
+            sb.AppendLine($"íƒ€ì  ì¡°ê±´: {_entryTimingModeCombo.SelectedItem}");
+            sb.AppendLine($"ê²°ê³¼ì¶”ì¶œ ê¸°ê°„(KST): {FormatDateRange(extractStartKst, extractEndExclusiveKst)}");
+            sb.AppendLine($"Die MAE ê¸°ì¤€: {dieMaePct:0.####}%");
+            sb.AppendLine($"ë™ì‹œì§„ì…: {(onePerTime ? "ê°™ì€ ì‹œê° 1ê°œë§Œ" : "ì „ë¶€ ì§„ì…")}");
+            sb.AppendLine($"ë™ì¼ì¢…ëª© ì¿¨ë‹¤ìš´: {cooldownHours:0.####}h");
+            sb.AppendLine($"ì†ì ˆì¢…ëª© ì§„ì…ê¸ˆì§€: {(useLossCooldown && lossCooldownDays > 0m ? $"{lossCooldownDays:0.####}ì¼" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"ì†ì ˆí›„ ì „ì²´ ì¤‘ì§€: {(useGlobalLossCooldown && globalLossCooldownDays > 0m ? $"{globalLossCooldownDays:0.####}ì¼" : "ì‚¬ìš© ì•ˆ í•¨")}");
+            sb.AppendLine($"ìµœëŒ€ ë™ì‹œë³´ìœ : {(maxConcurrentPositions > 0 ? maxConcurrentPositions.ToString(CultureInfo.InvariantCulture) : "ì œí•œ ì—†ìŒ")}");
+            sb.AppendLine($"ìµì ˆ í›„ ì¬ì§„ì…: {(allowReEntryAfterWin ? "ì˜ˆ" : "ì•„ë‹ˆì˜¤")}");
+            sb.AppendLine($"Die ë°œìƒ ì‹œ ì¢…ë£Œ: {(stopOnDie ? "ì˜ˆ" : "ì•„ë‹ˆì˜¤")}");
             sb.AppendLine();
-            sb.AppendLine($"¼º°ø ÁøÀÔ: {wins}");
-            sb.AppendLine($"¼ÕÀı ¹ß»ı: {losses}");
-            sb.AppendLine($"  - ÀÏ¹İ ¼ÕÀı: {regularLosses}");
-            sb.AppendLine($"  - 15ºĞ Á¶±â¼ÕÀı: {earlyLosses}");
-            sb.AppendLine($"º¸À¯ÀÏ¼ö ¼ÕÀı: {timeStops}");
-            sb.AppendLine($"Die ¹ß»ı: {deaths}");
-            sb.AppendLine($"ÁøÀÔ ½ÇÆĞ Á¦¿Ü: {skippedNoEntry}");
-            sb.AppendLine($"TP ¹Ìµµ´Ş Á¦¿Ü: {skippedNoTp}");
-            sb.AppendLine($"µ¿½Ãº¸À¯ Á¦ÇÑ Á¦¿Ü: {skippedMaxConcurrent}");
-            sb.AppendLine($"µ¿ÀÏÁ¾¸ñ º¸À¯ Áß Á¦¿Ü: {skippedActiveSymbol}");
-            sb.AppendLine($"ÇöÀç H4 Àú°¡ Á¶°Ç Á¦¿Ü: {skippedCurrentH4LowMiddle}");
-            sb.AppendLine($"D1 ÀÌÅ»·ü ÇÊÅÍ Á¦¿Ü: {skippedD1Break}");
-            sb.AppendLine($"D1 Àú°¡ °»½Å Á¦¿Ü: {skippedD1HighBreak}");
-            sb.AppendLine($"D1 Àú°¡ ±ÙÁ¢ Á¦¿Ü: {skippedD1HighNear}");
-            sb.AppendLine($"¼ÕÀıÁ¾¸ñ ÁøÀÔ±İÁö Á¦¿Ü: {skippedLossCooldown}");
-            sb.AppendLine($"¼ÕÀıÈÄ ÀüÃ¼ ÁßÁö Á¦¿Ü: {skippedGlobalLossCooldown}");
-            sb.AppendLine($"ÀÍÀı ¼öÀÍ ÇÕ°è: {totalWinProfit:0.####}");
-            sb.AppendLine($"¼ÕÀı ¼Õ½Ç ÇÕ°è: -{totalStopLossLoss:0.####}");
-            sb.AppendLine($"  - ÀÏ¹İ ¼ÕÀı ¼Õ½Ç: -{totalRegularStopLossLoss:0.####}");
-            sb.AppendLine($"  - 15ºĞ Á¶±â¼ÕÀı ¼Õ½Ç: -{totalEarlyStopLossLoss:0.####}");
-            sb.AppendLine($"º¸À¯ÀÏ¼ö ¼ÕÀÍ ÇÕ°è: {totalTimeStopPnl:0.####}");
-            sb.AppendLine($"Die ¼Õ½Ç ÇÕ°è: -{totalDieLoss:0.####}");
-            sb.AppendLine($"¼ø¼ÕÀÍ ÇÕ°è: {totalWinProfit - totalStopLossLoss + totalTimeStopPnl - totalDieLoss:0.####}");
-            sb.AppendLine($"Áß´Ü ¿©ºÎ: {(stopped ? "Die·Î Áß´Ü" : "³¡±îÁö °è»ê")}");
+            sb.AppendLine($"ì„±ê³µ ì§„ì…: {wins}");
+            sb.AppendLine($"ì†ì ˆ ë°œìƒ: {losses}");
+            sb.AppendLine($"  - ì¼ë°˜ ì†ì ˆ: {regularLosses}");
+            sb.AppendLine($"  - 15ë¶„ ì¡°ê¸°ì†ì ˆ: {earlyLosses}");
+            sb.AppendLine($"ë³´ìœ ì¼ìˆ˜ ì†ì ˆ: {timeStops}");
+            sb.AppendLine($"Die ë°œìƒ: {deaths}");
+            sb.AppendLine($"ì§„ì… ì‹¤íŒ¨ ì œì™¸: {skippedNoEntry}");
+            sb.AppendLine($"TP ë¯¸ë„ë‹¬ ì œì™¸: {skippedNoTp}");
+            sb.AppendLine($"ë™ì‹œë³´ìœ  ì œí•œ ì œì™¸: {skippedMaxConcurrent}");
+            sb.AppendLine($"ë™ì¼ì¢…ëª© ë³´ìœ  ì¤‘ ì œì™¸: {skippedActiveSymbol}");
+            sb.AppendLine($"í˜„ì¬ H4 ì €ê°€ ì¡°ê±´ ì œì™¸: {skippedCurrentH4LowMiddle}");
+            sb.AppendLine($"D1 ì´íƒˆë¥  í•„í„° ì œì™¸: {skippedD1Break}");
+            sb.AppendLine($"D1 ì €ê°€ ê°±ì‹  ì œì™¸: {skippedD1HighBreak}");
+            sb.AppendLine($"D1 ì €ê°€ ê·¼ì ‘ ì œì™¸: {skippedD1HighNear}");
+            sb.AppendLine($"ì†ì ˆì¢…ëª© ì§„ì…ê¸ˆì§€ ì œì™¸: {skippedLossCooldown}");
+            sb.AppendLine($"ì†ì ˆí›„ ì „ì²´ ì¤‘ì§€ ì œì™¸: {skippedGlobalLossCooldown}");
+            sb.AppendLine($"ìµì ˆ ìˆ˜ìµ í•©ê³„: {totalWinProfit:0.####}");
+            sb.AppendLine($"ì†ì ˆ ì†ì‹¤ í•©ê³„: -{totalStopLossLoss:0.####}");
+            sb.AppendLine($"  - ì¼ë°˜ ì†ì ˆ ì†ì‹¤: -{totalRegularStopLossLoss:0.####}");
+            sb.AppendLine($"  - 15ë¶„ ì¡°ê¸°ì†ì ˆ ì†ì‹¤: -{totalEarlyStopLossLoss:0.####}");
+            sb.AppendLine($"ë³´ìœ ì¼ìˆ˜ ì†ìµ í•©ê³„: {totalTimeStopPnl:0.####}");
+            sb.AppendLine($"Die ì†ì‹¤ í•©ê³„: -{totalDieLoss:0.####}");
+            sb.AppendLine($"ìˆœì†ìµ í•©ê³„: {totalWinProfit - totalStopLossLoss + totalTimeStopPnl - totalDieLoss:0.####}");
+            sb.AppendLine($"ì¤‘ë‹¨ ì—¬ë¶€: {(stopped ? "Dieë¡œ ì¤‘ë‹¨" : "ëê¹Œì§€ ê³„ì‚°")}");
             sb.AppendLine();
             AppendTopSections(sb, tradeSummaries);
             sb.AppendLine();
-            sb.AppendLine("°Å·¡ ·Î±×");
+            sb.AppendLine("ê±°ë˜ ë¡œê·¸");
             sb.AppendLine("------------------------------------------------------------");
 
             foreach (var line in tradeLines)
@@ -1195,17 +1195,17 @@ public sealed class LongResultExtractionWindow : Window
             string resultText = sb.ToString();
             string? savedPath = SaveResultHistory(resultText, _granularity, Percent(balance, initialCapital));
             if (!string.IsNullOrWhiteSpace(savedPath))
-                resultText += $"\r\nÀúÀå ÆÄÀÏ: {savedPath}\r\n";
+                resultText += $"\r\nì €ì¥ íŒŒì¼: {savedPath}\r\n";
 
             _resultText.Text = resultText;
         }
         catch (OperationCanceledException)
         {
-            _resultText.Text += "\r\n°è»êÀÌ Ãë¼ÒµÇ¾ú½À´Ï´Ù.";
+            _resultText.Text += "\r\nê³„ì‚°ì´ ì·¨ì†Œë˜ì—ˆìŠµë‹ˆë‹¤.";
         }
         catch (Exception ex)
         {
-            _resultText.Text = $"°á°úÃßÃâ °è»ê ¿À·ù: {ex.Message}";
+            _resultText.Text = $"ê²°ê³¼ì¶”ì¶œ ê³„ì‚° ì˜¤ë¥˜: {ex.Message}";
         }
         finally
         {
@@ -1257,7 +1257,7 @@ public sealed class LongResultExtractionWindow : Window
         {
             ct.ThrowIfCancellationRequested();
             var row = rows[i];
-            _resultText.Text = $"Á÷Àü H4 Àú°¡ Á¶°Ç È®ÀÎ Áß... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"ì§ì „ H4 ì €ê°€ ì¡°ê±´ í™•ì¸ ì¤‘... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
 
             var key = (row.Symbol, row.WorstTimeUtc);
             if (!cache.TryGetValue(key, out bool ok))
@@ -1316,7 +1316,7 @@ public sealed class LongResultExtractionWindow : Window
         {
             ct.ThrowIfCancellationRequested();
             var row = rows[i];
-            _resultText.Text = $"ÇöÀç H4 Àú°¡ Á¶°Ç È®ÀÎ Áß... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"í˜„ì¬ H4 ì €ê°€ ì¡°ê±´ í™•ì¸ ì¤‘... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
 
             var key = (row.Symbol, row.WorstTimeUtc);
             if (!cache.TryGetValue(key, out bool ok))
@@ -1380,7 +1380,7 @@ public sealed class LongResultExtractionWindow : Window
             }
 
             DateTime entryTimeUtc = candidate.Entry.TimeUtc;
-            _resultText.Text = $"ÇöÀç H4 Àú°¡ Á¶°Ç È®ÀÎ Áß... {i + 1}/{candidates.Count} {candidate.Row.Symbol} {entryTimeUtc.AddHours(9):yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"í˜„ì¬ H4 ì €ê°€ ì¡°ê±´ í™•ì¸ ì¤‘... {i + 1}/{candidates.Count} {candidate.Row.Symbol} {entryTimeUtc.AddHours(9):yyyy-MM-dd HH:mm}";
 
             var key = (candidate.Row.Symbol, entryTimeUtc);
             if (!cache.TryGetValue(key, out bool ok))
@@ -1532,7 +1532,7 @@ public sealed class LongResultExtractionWindow : Window
         {
             ct.ThrowIfCancellationRequested();
             var row = rows[i];
-            _resultText.Text = $"H4 ÇÏ´Ü ¿¹¿Ü Á¶°Ç È®ÀÎ Áß... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"H4 í•˜ë‹¨ ì˜ˆì™¸ ì¡°ê±´ í™•ì¸ ì¤‘... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
 
             var key = (row.Symbol, row.WorstTimeUtc);
             if (!cache.TryGetValue(key, out bool ok))
@@ -1598,7 +1598,7 @@ public sealed class LongResultExtractionWindow : Window
         {
             ct.ThrowIfCancellationRequested();
             var row = rows[i];
-            _resultText.Text = $"Custom2 H4/D1 ÇÏ´Ü Á¶°Ç È®ÀÎ Áß... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"Custom2 H4/D1 í•˜ë‹¨ ì¡°ê±´ í™•ì¸ ì¤‘... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
 
             var key = (row.Symbol, row.WorstTimeUtc);
             if (!cache.TryGetValue(key, out bool ok))
@@ -2795,8 +2795,8 @@ public sealed class LongResultExtractionWindow : Window
         if (granularity != Granularity.D1)
             return FloorToMinutes(entryTimeUtc, (int)GetGranularityDuration(granularity).TotalMinutes);
 
-        // Bot/backtest D1 session is KST 09:00 to next-day 09:00, i.e. UTC 00:00.
-        return entryTimeUtc.Date;
+        // Binance daily candles start at UTC 00:00 (KST 09:00).
+        return FloorToBinanceDailyUtc(entryTimeUtc);
     }
 
     private static DateTime ResolveApiFrameStart(
@@ -2822,7 +2822,7 @@ public sealed class LongResultExtractionWindow : Window
         }
 
         return granularity == Granularity.D1
-            ? entryTimeUtc.Date
+            ? FloorToBinanceDailyUtc(entryTimeUtc)
             : FloorToMinutes(entryTimeUtc, (int)duration.TotalMinutes);
     }
 
@@ -4107,7 +4107,7 @@ public sealed class LongResultExtractionWindow : Window
                     bestProfitPct = profitPct;
             }
 
-            // °°Àº Äµµé ¾È¿¡¼­ TP¿Í Die°¡ ¸ğµÎ ´êÀ¸¸é º¸¼öÀûÀ¸·Î Die¸¦ ¸ÕÀú º»´Ù.
+            // ê°™ì€ ìº”ë“¤ ì•ˆì—ì„œ TPì™€ Dieê°€ ëª¨ë‘ ë‹¿ìœ¼ë©´ ë³´ìˆ˜ì ìœ¼ë¡œ Dieë¥¼ ë¨¼ì € ë³¸ë‹¤.
             if (IsStopTouched(candle, diePrice, _isLong))
                 return new TradeCheckResult(TradeOutcome.Die, CalcMaePct(entryPrice.Value, adverseExtreme, _isLong), bestProfitPct, candle.TimeUtc.AddHours(9), null);
 
@@ -4456,7 +4456,8 @@ public sealed class LongResultExtractionWindow : Window
                     return new CandleCacheResult(cached.ToList(), true);
             }
 
-            if (System.IO.File.Exists(path))
+            if (System.IO.File.Exists(path) && BinanceCandleCachePolicy.IsFinalSnapshot(
+                System.IO.File.GetLastWriteTimeUtc(path), endMs, GetGranularityDuration(granularity)))
             {
                 try
                 {
@@ -4482,12 +4483,15 @@ public sealed class LongResultExtractionWindow : Window
         {
             fresh = await api.GetHistoryCandlesAsync(_productType, symbol, granularity, startMs, endMs, limit, ct);
         }
-        catch (BinanceApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.BadRequest)
+        catch (BinanceApiException ex) when (ex.IsInvalidSymbol)
         {
             return new CandleCacheResult(new List<Candle>(), false);
         }
 
         fresh.Sort((a, b) => a.TimeUtc.CompareTo(b.TimeUtc));
+
+        if (!allowCache || !BinanceCandleCachePolicy.IsFinalSnapshot(DateTime.UtcNow, endMs, GetGranularityDuration(granularity)))
+            return new CandleCacheResult(fresh.ToList(), false);
 
         lock (CandleCacheLock)
             CandleMemoryCache[key] = fresh;
@@ -4549,6 +4553,8 @@ public sealed class LongResultExtractionWindow : Window
     private static TimeSpan GetGranularityDuration(Granularity granularity) => granularity switch
     {
         Granularity.m1 => TimeSpan.FromMinutes(1),
+        Granularity.m3 => TimeSpan.FromMinutes(3),
+        Granularity.m5 => TimeSpan.FromMinutes(5),
         Granularity.m15 => TimeSpan.FromMinutes(15),
         Granularity.H1 => TimeSpan.FromHours(1),
         Granularity.H4 => TimeSpan.FromHours(4),
@@ -4614,6 +4620,11 @@ public sealed class LongResultExtractionWindow : Window
         var date = time.Date;
         int daysFromMonday = ((int)date.DayOfWeek + 6) % 7;
         return date.AddDays(-daysFromMonday);
+    }
+
+    private static DateTime FloorToBinanceDailyUtc(DateTime time)
+    {
+        return time.Date;
     }
 
     private static decimal? CalcShortMaePct(decimal entryPrice, decimal? maxHigh)
@@ -4825,7 +4836,7 @@ public sealed class LongResultExtractionWindow : Window
 
     private static void AppendTopHold(StringBuilder sb, IReadOnlyList<TradeSummary> summaries)
     {
-        sb.AppendLine("ÃÖ´ëº¸À¯±â°£ TOP 5");
+        sb.AppendLine("ìµœëŒ€ë³´ìœ ê¸°ê°„ TOP 5");
         var rows = summaries
             .Where(s => s.HoldDuration.HasValue)
             .OrderByDescending(s => s.HoldDuration!.Value)
@@ -4946,8 +4957,8 @@ public sealed class LongResultExtractionWindow : Window
 
     private static string FormatDateRange(DateTime? startKst, DateTime? endExclusiveKst)
     {
-        string start = startKst.HasValue ? startKst.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "ÀüÃ¼";
-        string end = endExclusiveKst.HasValue ? endExclusiveKst.Value.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "ÀüÃ¼";
+        string start = startKst.HasValue ? startKst.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "ì „ì²´";
+        string end = endExclusiveKst.HasValue ? endExclusiveKst.Value.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "ì „ì²´";
         return $"{start} ~ {end}";
     }
 
@@ -5019,7 +5030,7 @@ public sealed class LongResultExtractionWindow : Window
         };
 
     private static string FormatD1CalculationMode() =>
-        "API 1D 19°³ + ÇöÀç D1 H4/1m Àç±¸¼º";
+        "API 1D ì„¸ì…˜ + í˜„ì¬ D1 H4/1m ì¬êµ¬ì„±";
 
     private static bool PassOneMinuteFilter(ScanResultRow row, decimal minOneMinBreak, decimal maxRsi, decimal upperRsi, int mode, int rsiDirection)
     {

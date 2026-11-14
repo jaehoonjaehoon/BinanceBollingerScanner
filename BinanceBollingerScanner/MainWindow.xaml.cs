@@ -19,14 +19,14 @@ public partial class MainWindow : Window
     }
 }
 
-public sealed class MainVm : INotifyPropertyChanged
+public sealed partial class MainVm : INotifyPropertyChanged
 {
     private static readonly object CandleCacheLock = new();
-    private static readonly Dictionary<string, List<Candle>> CandleMemoryCache = new(StringComparer.Ordinal);
+    private static readonly BoundedCandleCache CandleMemoryCache = new();
     private static readonly JsonSerializerOptions CandleCacheJsonOptions = new() { WriteIndented = false };
     private static readonly string CandleCacheDirectory = System.IO.Path.Combine(AppContext.BaseDirectory, "candle-cache");
-    private const string ScanResultCacheVersion = "scan-v11-symbol-candle-coverage";
-    private static readonly object ScanResultCacheLock = new();
+    private const string ScanResultCacheVersion = "binance-scan-v14-bybit-parity-20261112";
+    private static readonly SemaphoreSlim ScanResultCacheLock = new(1, 1);
     private static readonly JsonSerializerOptions ScanResultCacheJsonOptions = new() { WriteIndented = false };
     private static readonly string ScanResultCacheDirectory = System.IO.Path.Combine(AppContext.BaseDirectory, "scan-result-cache");
 
@@ -34,12 +34,14 @@ public sealed class MainVm : INotifyPropertyChanged
     private void OnPropertyChanged([CallerMemberName] string? n = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
 
     public UiTabState Tab1m { get; } = new(Granularity.m1);
+    public UiTabState Tab3m { get; } = new(Granularity.m3);
+    public UiTabState Tab5m { get; } = new(Granularity.m5);
     public UiTabState Tab15m { get; } = new(Granularity.m15);
     public UiTabState Tab1h { get; } = new(Granularity.H1);
     public UiTabState Tab4h { get; } = new(Granularity.H4);
     public UiTabState Tab1d { get; } = new(Granularity.D1);
 
-    public ObservableCollection<ProductType> ProductTypes { get; } = new(Enum.GetValues<ProductType>());
+    public ObservableCollection<ProductType> ProductTypes { get; } = new(new[] { ProductType.USDT_FUTURES, ProductType.USDC_FUTURES });
     private ProductType _selectedProductType = ProductType.USDT_FUTURES;
     public ProductType SelectedProductType
     {
@@ -47,7 +49,7 @@ public sealed class MainVm : INotifyPropertyChanged
         set { _selectedProductType = value; OnPropertyChanged(); }
     }
 
-    private int _selectedTabIndex = 3;
+    private int _selectedTabIndex = 5;
     public int SelectedTabIndex
     {
         get => _selectedTabIndex;
@@ -60,7 +62,7 @@ public sealed class MainVm : INotifyPropertyChanged
         }
     }
 
-    private string _statusText = "´ë±â";
+    private string _statusText = "ëŒ€ê¸°";
     public string StatusText
     {
         get => _statusText;
@@ -124,9 +126,86 @@ public sealed class MainVm : INotifyPropertyChanged
     }
 
     public string LiveTriggerPctText { get; set; } = "0";
+
+    public string[] ScanBandOptions { get; } = { "ê¸°ì¡´", "ìƒë‹¨", "í•˜ë‹¨", "ë‘˜ ë‹¤(ìƒ ë˜ëŠ” í•˜)" };
+    public int ScanFrameBandIndex { get; set; }
+    public int ScanFifteenBandIndex { get; set; }
+    public int ScanOneMinuteBandIndex { get; set; }
+    private readonly record struct ScanBands(int Frame, int Fifteen, int One);
+
+    private static readonly object ScanFailureLogLock = new();
+    private static void LogScanFailure(string symbol, string stage, Exception error)
+    {
+        try
+        {
+            System.Diagnostics.Trace.TraceError($"Scan {stage} {symbol}: {error}");
+            lock (ScanFailureLogLock)
+            {
+                string directory = System.IO.Path.Combine(AppContext.BaseDirectory, "logs");
+                System.IO.Directory.CreateDirectory(directory);
+                System.IO.File.AppendAllText(System.IO.Path.Combine(directory, "scan-errors.log"),
+                    $"{DateTimeOffset.Now:O} [{stage}] {symbol} {error}{Environment.NewLine}");
+            }
+        }
+        catch { /* Logging must not interrupt scanning. */ }
+    }
+
+    private static async Task CompleteScanSymbolAsync(SemaphoreSlim gate, Func<Task> save)
+    {
+        try { await save(); }
+        finally { gate.Release(); }
+    }
+
+    private static bool ShouldSaveCheckpoint(int pendingSymbols, TimeSpan elapsed, bool force) =>
+        pendingSymbols > 0 && (force || pendingSymbols >= 10 || elapsed >= TimeSpan.FromSeconds(30));
+
+    private static bool UsesUpper(int selection, ScanMode mode) =>
+        selection == 1 || selection == 3 || (selection == 0 && mode == ScanMode.UpperSell_CloseBuy);
+    private static bool UsesLower(int selection, ScanMode mode) =>
+        selection == 2 || selection == 3 || (selection == 0 && mode == ScanMode.LowerSell_CloseBuy);
+
+    private static decimal SelectedBandBreak(BollingerPoint band, Candle candle, int selection, ScanMode mode, bool closeOnly = false)
+    {
+        decimal upper = UsesUpper(selection, mode) && band.Upper > 0m
+            ? ((closeOnly ? candle.Close : Math.Max(candle.High, candle.Close)) / band.Upper - 1m) * 100m : decimal.MinValue;
+        decimal lower = UsesLower(selection, mode) && band.Lower > 0m
+            ? (1m - (closeOnly ? candle.Close : Math.Min(candle.Low, candle.Close)) / band.Lower) * 100m : decimal.MinValue;
+        return Math.Max(upper, lower);
+    }
+
+    private static bool PassSelectedOneMinute(BollingerPoint previousBand, Candle previous, BollingerPoint currentBand,
+        Candle current, int selection, ScanMode mode, decimal minimum)
+    {
+        // Keep previous-wick and current-close checks on the same side for OR selection.
+        foreach (int side in new[] { 1, 2 })
+        {
+            if (side == 1 ? !UsesUpper(selection, mode) : !UsesLower(selection, mode)) continue;
+            decimal prior = SelectedBandBreak(previousBand, previous, side, mode);
+            decimal now = SelectedBandBreak(currentBand, current, side, mode, true);
+            if (prior > 0m && now > 0m && now >= minimum) return true;
+        }
+        return false;
+    }
+
+    private static bool PassSelectedFifteen(BollingerPoint currentBand, Candle current, BollingerPoint previousBand,
+        Candle previous, Candle previousMinute, int selection, ScanMode mode, decimal minimum)
+    {
+        foreach (int side in new[] { 1, 2 })
+        {
+            if (side == 1 ? !UsesUpper(selection, mode) : !UsesLower(selection, mode)) continue;
+            decimal now = SelectedBandBreak(currentBand, current, side, mode);
+            decimal prior = SelectedBandBreak(previousBand, previous, side, mode);
+            if (now <= 0m) continue;
+            if (now > minimum || (prior > minimum && (side == 1 ? previous.Close < previousMinute.Close : previous.Close > previousMinute.Close))) return true;
+        }
+        return false;
+    }
+
+    public bool UseScanFifteenBreakFilter { get; set; } = true;
     public string LiveRsi15MinText { get; set; } = "0";
     public string LiveRsi1MaxText { get; set; } = "0";
     public string LiveOneMinBreakPctText { get; set; } = "0";
+    public bool UseScanOneMinuteBreakFilter { get; set; } = true;
     public bool UseFifteenFirstH4Scan { get; set; } = true;
 
     private string _targetProfitPctText = "0";
@@ -142,7 +221,7 @@ public sealed class MainVm : INotifyPropertyChanged
         }
     }
 
-    // Á¶È¸ ±â°£(KST ±âÁØ). ºñ¿öµÎ¸é ÀüÃ¼ ±â°£À» Á¶È¸/½ºÄµÇÕ´Ï´Ù.
+    // ì¡°íšŒ ê¸°ê°„(KST ê¸°ì¤€). ë¹„ì›Œë‘ë©´ ì „ì²´ ê¸°ê°„ì„ ì¡°íšŒ/ìŠ¤ìº”í•©ë‹ˆë‹¤.
     private DateTime? _startDate = new DateTime(2025, 1, 1);
     public DateTime? StartDate
     {
@@ -163,9 +242,11 @@ public sealed class MainVm : INotifyPropertyChanged
     public ICommand CleanupCacheCommand { get; }
 
     private CancellationTokenSource? _cts;
+    private readonly HashSet<UiTabState> _completedScanTabs = new();
 
     public MainVm()
     {
+        InitializeSymbolSelection();
         ScanCurrentTabCommand = new RelayCommand(async _ => await ScanCurrentTabAsync(), _ => _cts == null);
         CancelCommand = new RelayCommand(_ => Cancel(), _ => _cts != null);
         ExtractResultsCommand = new RelayCommand(_ => OpenResultExtraction());
@@ -180,26 +261,23 @@ public sealed class MainVm : INotifyPropertyChanged
         if (rows.Count == 0)
         {
             MessageBox.Show(
-                "ÇöÀç ¼±ÅÃÇÑ ÅÇ¿¡ °á°ú°¡ ¾ø½À´Ï´Ù.\n°á°ú°¡ ÀÖ´Â ÅÇÀ» ¼±ÅÃÇÏ°Å³ª ½ºÄµÀ» ¸ÕÀú ½ÇÇàÇØ ÁÖ¼¼¿ä.",
-                "°á°úÃßÃâ",
+                "í˜„ì¬ ì„ íƒí•œ íƒ­ì— ê²°ê³¼ê°€ ì—†ìŠµë‹ˆë‹¤.\nê²°ê³¼ê°€ ìˆëŠ” íƒ­ì„ ì„ íƒí•˜ê±°ë‚˜ ìŠ¤ìº”ì„ ë¨¼ì € ì‹¤í–‰í•´ ì£¼ì„¸ìš”.",
+                "ê²°ê³¼ì¶”ì¶œ",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             return;
         }
 
-        Window window = IsLowerMode
-            ? new LongResultExtractionWindow(
-                rows,
-                TargetProfitPct,
-                CurrentTabState.Granularity,
-                SelectedProductType,
-                ScanMode.LowerSell_CloseBuy)
-            : new ResultExtractionWindow(
-                rows,
-                TargetProfitPct,
-                CurrentTabState.Granularity,
-                SelectedProductType,
-                ScanMode.UpperSell_CloseBuy);
+        var scanMode = IsLowerMode
+            ? ScanMode.LowerSell_CloseBuy
+            : ScanMode.UpperSell_CloseBuy;
+
+        Window window = new ResultExtractionWindow(
+            rows,
+            TargetProfitPct,
+            CurrentTabState.Granularity,
+            SelectedProductType,
+            scanMode);
 
         window.Owner = Application.Current.MainWindow;
 
@@ -209,27 +287,43 @@ public sealed class MainVm : INotifyPropertyChanged
     private UiTabState CurrentTabState => SelectedTabIndex switch
     {
         0 => Tab1m,
-        1 => Tab15m,
-        2 => Tab1h,
-        3 => Tab4h,
-        4 => Tab1d,
+        1 => Tab3m,
+        2 => Tab5m,
+        3 => Tab15m,
+        4 => Tab1h,
+        5 => Tab4h,
+        6 => Tab1d,
         _ => Tab1m
     };
 
-    public string CurrentSearchBreakLabel => $"{GetGranularityLabel(CurrentTabState.Granularity)} °Ë»ö ÀÌÅ» ÃÖ¼Ò%:";
+    public string CurrentSearchBreakLabel => $"{GetGranularityLabel(CurrentTabState.Granularity)} ê²€ìƒ‰ ì´íƒˆ ìµœì†Œ%:";
 
     private static string GetGranularityLabel(Granularity granularity) => granularity switch
     {
-        Granularity.m1 => "1ºĞºÀ",
-        Granularity.m15 => "15ºĞºÀ",
-        Granularity.H1 => "1½Ã°£ºÀ",
-        Granularity.H4 => "4½Ã°£ºÀ",
-        Granularity.D1 => "ÀÏºÀ",
+        Granularity.m1 => "1ë¶„ë´‰",
+        Granularity.m3 => "3ë¶„ë´‰",
+        Granularity.m5 => "5ë¶„ë´‰",
+        Granularity.m15 => "15ë¶„ë´‰",
+        Granularity.H1 => "1ì‹œê°„ë´‰",
+        Granularity.H4 => "4ì‹œê°„ë´‰",
+        Granularity.D1 => "ì¼ë´‰",
         _ => granularity.ToString()
     };
 
     private async Task ScanCurrentTabAsync()
     {
+        if (_cts != null) return;
+        if (UseSelectedSymbols && _selectedScanSymbols.Count == 0)
+        {
+            MessageBox.Show("ìŠ¤ìº”í•  ì¢…ëª©ì„ ë¨¼ì € ì„ íƒí•´ ì£¼ì„¸ìš”.", "ì¢…ëª© ì„ íƒ");
+            return;
+        }
+        if (_completedScanTabs.Contains(CurrentTabState) &&
+            MessageBox.Show(
+                $"í˜„ì¬ {GetGranularityLabel(CurrentTabState.Granularity)} íƒ­ì€ ìŠ¤ìº”ì´ ì™„ë£Œëœ ìƒíƒœì…ë‹ˆë‹¤.\në‹¤ì‹œ ìŠ¤ìº”í•˜ì‹œê² ìŠµë‹ˆê¹Œ?",
+                "ì¬ìŠ¤ìº” í™•ì¸", MessageBoxButton.YesNo, MessageBoxImage.Question,
+                MessageBoxResult.No) != MessageBoxResult.Yes)
+            return;
         if (IsLowerMode)
             await ScanCurrentTabLongAsync();
         else
@@ -238,6 +332,7 @@ public sealed class MainVm : INotifyPropertyChanged
     private async Task ScanCurrentTabShortAsync()
     {
         if (_cts != null) return;
+        var selectedSymbols = UseSelectedSymbols ? _selectedScanSymbols.ToArray() : null;
 
         int bbPeriod = TryParseInt(BbPeriodText, 20, min: 5, max: 200);
         decimal bbK = TryParseDecimal(BbKText, 2m, min: 0.5m, max: 10m);
@@ -245,12 +340,17 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal minBandBreakPct = TryParseDecimal(MinBandBreakPctText, 0m, min: -10000m, max: 10000m);
         decimal upperEntryPct = TryParseDecimal(UpperEntryPctText, 15m, min: 0m, max: 10000m);
         decimal targetProfitPct = TargetProfitPct;
-        decimal liveTriggerPct = TryParseDecimal(LiveTriggerPctText, 15m, min: 0m, max: 10000m);
-        decimal liveOneMinBreakPct = TryParseDecimal(LiveOneMinBreakPctText, 0m, min: 0m, max: 10000m);
+        // Negative threshold marks the disabled filter and separates its cache key.
+        decimal liveTriggerPct = UseScanFifteenBreakFilter
+            ? TryParseDecimal(LiveTriggerPctText, 15m, min: 0m, max: 10000m) : -1m;
+        // Negative threshold disables only the 1m break checks and separates the cache key.
+        decimal liveOneMinBreakPct = UseScanOneMinuteBreakFilter
+            ? TryParseDecimal(LiveOneMinBreakPctText, 0m, min: 0m, max: 10000m) : -1m;
         decimal liveRsi15Min = TryParseDecimal(LiveRsi15MinText, 85m, min: 0m, max: 100m);
         decimal liveRsi1Max = TryParseDecimal(LiveRsi1MaxText, 70m, min: 0m, max: 100m);
+        var bands = new ScanBands(ScanFrameBandIndex, ScanFifteenBandIndex, ScanOneMinuteBandIndex);
         bool useLiveConditionEntry = IsLiveConditionEntryMode;
-        bool useFifteenFirstH4Scan = UseFifteenFirstH4Scan;
+        bool useFifteenFirstH4Scan = UseFifteenFirstH4Scan && UseScanFifteenBreakFilter;
 
         DateTime? startUtc = StartDate.HasValue ? StartDate.Value.Date.AddHours(-9) : null;
         DateTime? endUtcExclusive = EndDate.HasValue ? EndDate.Value.Date.AddDays(1).AddHours(-9) : null;
@@ -259,7 +359,7 @@ public sealed class MainVm : INotifyPropertyChanged
 
         if (startUtc.HasValue && endUtcExclusive.HasValue && startUtc.Value >= endUtcExclusive.Value)
         {
-            StatusText = "¿À·ù: ½ÃÀÛÀÏÀÌ Á¾·áÀÏº¸´Ù ºü¸£°Å³ª °°¾Æ¾ß ÇÕ´Ï´Ù.";
+            StatusText = "ì˜¤ë¥˜: ì‹œì‘ì¼ì´ ì¢…ë£Œì¼ë³´ë‹¤ ë¹ ë¥´ê±°ë‚˜ ê°™ì•„ì•¼ í•©ë‹ˆë‹¤.";
             return;
         }
 
@@ -268,6 +368,7 @@ public sealed class MainVm : INotifyPropertyChanged
         var mode = ScanMode.UpperSell_CloseBuy;
 
         var tab = CurrentTabState;
+        _completedScanTabs.Remove(tab);
         tab.Rows.Clear();
         RaiseCanExecChanged();
 
@@ -277,13 +378,12 @@ public sealed class MainVm : INotifyPropertyChanged
 
         try
         {
-            StatusText = $"Á¾¸ñ ¸ñ·Ï ºÒ·¯¿À´Â Áß... ({SelectedProductType})";
+            StatusText = $"ì¢…ëª© ëª©ë¡ ë¶ˆëŸ¬ì˜¤ëŠ” ì¤‘... ({SelectedProductType})";
 
             using var api = new BinanceApi();
             var symbols = await api.GetAllSymbolsAsync(SelectedProductType, ct);
 
-            if (symbolLimit > 0 && symbols.Count > symbolLimit)
-                symbols = symbols.Take(symbolLimit).ToList();
+            symbols = ResolveScanSymbols(symbols, selectedSymbols, symbolLimit);
 
             int maxCandlesPerSymbol = tab.Granularity switch
             {
@@ -322,10 +422,11 @@ public sealed class MainVm : INotifyPropertyChanged
                     liveOneMinBreakPct,
                     liveRsi15Min,
                     liveRsi1Max,
-                    symbols);
+                    symbols, bands);
 
+                scanCacheKey = ScopeScanCacheKey(scanCacheKey, selectedSymbols);
                 scanResultCache = await LoadScanResultCacheAsync(scanCacheKey, ct);
-                if (scanResultCache is null)
+                if (scanResultCache is null && selectedSymbols is null)
                 {
                     string legacyScanCacheKey = BuildLegacyScanResultCacheKey(
                         SelectedProductType,
@@ -343,7 +444,7 @@ public sealed class MainVm : INotifyPropertyChanged
                         liveOneMinBreakPct,
                         liveRsi15Min,
                         liveRsi1Max,
-                        symbols);
+                        symbols, bands);
                     scanResultCache = await LoadScanResultCacheAsync(legacyScanCacheKey, ct);
                 }
                 if (scanResultCache is not null)
@@ -390,7 +491,8 @@ public sealed class MainVm : INotifyPropertyChanged
                         foreach (var r in cachedDisplayRows)
                             tab.Rows.Add(r);
 
-                        StatusText = $"¿Ï·á: {cachedDisplayRows.Count}°Ç (½ºÄµ Ä³½Ã)";
+                        _completedScanTabs.Add(tab);
+                        StatusText = $"ì™„ë£Œ: {cachedDisplayRows.Count}ê±´ (ìŠ¤ìº” ìºì‹œ)";
                         RaiseCanExecChanged();
                     });
 
@@ -404,7 +506,7 @@ public sealed class MainVm : INotifyPropertyChanged
                     startUtc = MaxUtc(requestedStartUtc.Value, missing.StartUtc - overlap);
                     endUtcExclusive = missing.EndUtcExclusive;
                     scannedCoverage = new CachedScanRange { StartUtc = startUtc.Value, EndUtcExclusive = endUtcExclusive.Value };
-                    rangeText = $"{startUtc.Value.AddHours(9):yyyy-MM-dd HH:mm}~{endUtcExclusive.Value.AddHours(9):yyyy-MM-dd HH:mm} Ãß°¡";
+                    rangeText = $"{startUtc.Value.AddHours(9):yyyy-MM-dd HH:mm}~{endUtcExclusive.Value.AddHours(9):yyyy-MM-dd HH:mm} ì¶”ê°€";
                 }
                 else
                 {
@@ -418,7 +520,7 @@ public sealed class MainVm : INotifyPropertyChanged
                     cachedCompletedSymbols.Clear();
             }
 
-            StatusText = $"½ºÄµ ½ÃÀÛ: {symbols.Count}°³ Á¾¸ñ, {tab.Granularity}, mode={mode}, ÃÖ¼ÒÀÌÅ»={minBandBreakPct}%, UpperÁøÀÔ={upperEntryPct}%, 15mFirst={useFifteenFirstH4Scan}, ±â°£={rangeText}";
+            StatusText = $"ìŠ¤ìº” ì‹œì‘: {symbols.Count}ê°œ ì¢…ëª©, {tab.Granularity}, mode={mode}, ìµœì†Œì´íƒˆ={minBandBreakPct}%, Upperì§„ì…={upperEntryPct}%, 15mFirst={useFifteenFirstH4Scan}, ê¸°ê°„={rangeText}";
 
             int maxConcurrency = 2;
             using var gate = new SemaphoreSlim(maxConcurrency);
@@ -431,13 +533,17 @@ public sealed class MainVm : INotifyPropertyChanged
             var pendingSymbols = scanResultCacheEnabled
                 ? symbols.Where(s => !incrementalCompletedSymbols.Contains(s)).ToList()
                 : symbols;
+            var pendingCheckpointRows = new List<ScanResultRow>();
+            int pendingCheckpointSymbols = 0;
+            var checkpointTimer = System.Diagnostics.Stopwatch.StartNew();
             int done = 0;
+            int failedSymbols = 0;
             int skipped = symbols.Count - pendingSymbols.Count;
 
             if (skipped > 0)
-                StatusText = $"ÀÌ¾îÇÏ±â: ¿Ï·áµÈ Á¾¸ñ {skipped}°³ °Ç³Ê¶Ü, ³²Àº Á¾¸ñ {pendingSymbols.Count}°³";
+                StatusText = $"ì´ì–´í•˜ê¸°: ì™„ë£Œëœ ì¢…ëª© {skipped}ê°œ ê±´ë„ˆëœ€, ë‚¨ì€ ì¢…ëª© {pendingSymbols.Count}ê°œ";
 
-            async Task SaveIncrementalScanProgressAsync(string completedSymbol, IReadOnlyList<ScanResultRow> symbolRows, DateTime? latestCandleUtc)
+            async Task SaveIncrementalScanProgressAsync(string completedSymbol, IReadOnlyList<ScanResultRow> symbolRows, DateTime? latestCandleUtc, bool force = false)
             {
                 if (!scanResultCacheEnabled ||
                     scanCacheKey is null ||
@@ -448,7 +554,13 @@ public sealed class MainVm : INotifyPropertyChanged
                 ScanResultCacheFile snapshot;
                 lock (scanProgressCacheStateLock)
                 {
-                    incrementalRows = MergeScanRows(incrementalRows, symbolRows);
+                    if (!force)
+                    {
+                        pendingCheckpointRows.AddRange(symbolRows);
+                        pendingCheckpointSymbols++;
+                    }
+                    if (!force)
+                    {
                     if (latestCandleUtc.HasValue)
                     {
                         incrementalSymbolLatestCandleUtc[completedSymbol] = latestCandleUtc.Value;
@@ -462,6 +574,13 @@ public sealed class MainVm : INotifyPropertyChanged
                         incrementalCompletedSymbols.Remove(completedSymbol);
                     }
 
+                    }
+                    if (!ShouldSaveCheckpoint(pendingCheckpointSymbols, checkpointTimer.Elapsed, force))
+                        return;
+                    incrementalRows = MergeScanRows(incrementalRows, pendingCheckpointRows);
+                    pendingCheckpointRows.Clear();
+                    pendingCheckpointSymbols = 0;
+                    checkpointTimer.Restart();
                     var ranges = new List<CachedScanRange>(cachedScanRanges);
                     if (incrementalCompletedSymbols.Count >= symbols.Count)
                     {
@@ -505,7 +624,8 @@ public sealed class MainVm : INotifyPropertyChanged
                         sym,
                         tab.Granularity,
                         maxCandlesPerSymbol,
-                        ct);
+                        ct,
+                        startUtc.HasValue ? startUtc.Value - TimeSpan.FromTicks(GetGranularityDuration(tab.Granularity).Ticks * (bbPeriod + 1L)) : null);
 
                     latestCandleUtc = candles.Count > 0 ? candles[^1].TimeUtc : null;
                     if (candles.Count < bbPeriod) return;
@@ -540,10 +660,12 @@ public sealed class MainVm : INotifyPropertyChanged
                             bbK,
                             liveTriggerPct,
                             mode,
-                            ct);
+                            ct, bands);
 
                         foreach (var item in fifteenFirst)
                         {
+                            if (bands.Frame != 0 && item.H4BandBreakPct < minBandBreakPct)
+                                continue;
                             candidates.Add((item.Ret, item.H4BandBreakPct, item.H4Bollinger));
                             fifteenFirstByH4Time[item.H4TimeUtc] = item;
                         }
@@ -561,7 +683,13 @@ public sealed class MainVm : INotifyPropertyChanged
                             if (endUtcExclusive.HasValue && p.TimeUtc >= endUtcExclusive.Value)
                                 continue;
 
-                            if (mode == ScanMode.UpperSell_CloseBuy)
+                            if (bands.Frame != 0)
+                            {
+                                decimal selectedBreak = SelectedBandBreak(p, candles[candleIndex], bands.Frame, mode);
+                                if (selectedBreak != decimal.MinValue && selectedBreak >= minBandBreakPct)
+                                    candidates.Add((-selectedBreak / 100m, selectedBreak, p));
+                            }
+                            else if (mode == ScanMode.UpperSell_CloseBuy)
                             {
                                 decimal upper = p.Upper;
                                 if (upper <= 0m) continue;
@@ -583,9 +711,12 @@ public sealed class MainVm : INotifyPropertyChanged
                                 if (lower <= 0m) continue;
 
                                 decimal close = p.Close;
+                                decimal low = candles[candleIndex].Low;
 
-                                decimal ret = (close - lower) / lower;
-                                decimal bandBreakPct = (lower - close) / lower * 100m;
+                                decimal closeBreakPct = (lower - close) / lower * 100m;
+                                decimal lowBreakPct = (lower - low) / lower * 100m;
+                                decimal bandBreakPct = Math.Max(closeBreakPct, lowBreakPct);
+                                decimal ret = -bandBreakPct / 100m;
 
                                 if (PassSearchBandBreakFilter(ret, bandBreakPct, minBandBreakPct))
                                     candidates.Add((ret, bandBreakPct, p));
@@ -639,7 +770,7 @@ public sealed class MainVm : INotifyPropertyChanged
                                     bbPeriod,
                                     bbK,
                                     mode,
-                                    ct);
+                                    ct, bands);
 
                                 fifteenMinBandBreakPct = fifteenMinBreak.BandBreakPct;
                                 oneMinBandBreakPctAtFifteenMinBreak = fifteenMinBreak.OneMinBandBreakPct;
@@ -663,7 +794,7 @@ public sealed class MainVm : INotifyPropertyChanged
                                     liveRsi1Max,
                                     targetProfitPct,
                                     mode,
-                                    ct);
+                                    ct, bands);
 
                                 if (liveEntrySignal == null)
                                     continue;
@@ -773,19 +904,19 @@ public sealed class MainVm : INotifyPropertyChanged
                             }
 
                             // ============================================================
-                            // ???µì‹¬ ?˜ì • ë¶€ë¶?                            //
-                            // ê¸°ì¡´:
+                            // ???ë“­ë–– ?ì„ì ™ éºÂ€éº?                            //
+                            // æ¹²ê³—ã€ˆ:
                             // future.Low < futureBb.Lower
                             //
-                            // ë¬¸ì œ:
-                            // ?´ê±´ "?˜ë‹¨ ë°´ë“œ ?„ë˜ë¡?ì¶”ê? ?´íƒˆ"??ì°¾ëŠ” ë¡œì§?´ë¼??                            // TACUSDT/PEOPLEUSDTì²˜ëŸ¼ ë°”ë¡œ ?¤ìŒ ë´‰ì´ ë°´ë“œ ?ˆìœ¼ë¡?ë³µê??´ë„ 1?????˜ì™”??
+                            // è‡¾ëª„ì £:
+                            // ?ë‹¿êµ” "?ì„ë–’ è«›ëŒ€ë±¶ ?ê¾¨ì˜’æ¿¡?ç•°ë¶½? ?ëŒ„ê¹‰"??ï§¡ì–œë’— æ¿¡ì’–ì­…?ëŒ€ì”ª??                            // TACUSDT/PEOPLEUSDTï§£ì„ì† è«›ë¶¾ì¤ˆ ?ã…¼ì“¬ éŠë±ì”  è«›ëŒ€ë±¶ ?ë‰ì‘æ¿¡?è¹‚ë“¦??ëŒ€ë£„ 1?????ì„ì†•??
                             //
-                            // ?˜ì •:
-                            // ??ëª¨ë“œ?ì„œ???ŒìŠ¤?¸ë´‰??Upper ?„ì— ?ˆì—ˆ?¼ë?ë¡?
-                            // ?´í›„ ìº”ë“¤??Closeê°€ ?´ë‹¹ ìº”ë“¤ ?œì ??Upper ?´í•˜ë¡??´ë ¤?¤ë©´ ?¬ì§„?…ìœ¼ë¡??ë‹¨.
+                            // ?ì„ì ™:
+                            // ??ï§â‘¤ë±¶?ë¨¯ê½Œ???ëš¯ë’ª?ëªƒíº??Upper ?ê¾©ë¿‰ ?ë‰ë¿€?ì‡°?æ¿¡?
+                            // ?ëŒ„ì‘ ï§¦ë¶¾ë±¾??Closeåª›Â€ ?ëŒ€ë–¦ ï§¦ë¶¾ë±¾ ?ì’–ì ??Upper ?ëŒ„ë¸¯æ¿¡??ëŒ€ì ®?ã…»ãˆƒ ?ÑŠì­Š?ë‚†ì‘æ¿¡??ë¨®ë–’.
                             //
-                            // ë¡?ëª¨ë“œ?ì„œ???ŒìŠ¤?¸ë´‰??Lower ?„ë˜???ˆì—ˆ?¼ë?ë¡?
-                            // ?´í›„ ìº”ë“¤??Closeê°€ ?´ë‹¹ ìº”ë“¤ ?œì ??Lower ?´ìƒ?¼ë¡œ ?¬ë¼?¤ë©´ ?¬ì§„?…ìœ¼ë¡??ë‹¨.
+                            // æ¿¡?ï§â‘¤ë±¶?ë¨¯ê½Œ???ëš¯ë’ª?ëªƒíº??Lower ?ê¾¨ì˜’???ë‰ë¿€?ì‡°?æ¿¡?
+                            // ?ëŒ„ì‘ ï§¦ë¶¾ë±¾??Closeåª›Â€ ?ëŒ€ë–¦ ï§¦ë¶¾ë±¾ ?ì’–ì ??Lower ?ëŒê¸½?ì‡°ì¤ˆ ?Ñ‰ì”ª?ã…»ãˆƒ ?ÑŠì­Š?ë‚†ì‘æ¿¡??ë¨®ë–’.
                             // ============================================================
                             if (!candlesToBelowLowerBand.HasValue &&
                                 bbIndexByTime.TryGetValue(future.TimeUtc, out int futureBbIdx))
@@ -935,6 +1066,9 @@ public sealed class MainVm : INotifyPropertyChanged
 
                         localRows.Add(new ScanResultRow
                         {
+                            ScanFrameBand = bands.Frame == 0 ? (mode == ScanMode.UpperSell_CloseBuy ? 1 : 2) : bands.Frame,
+                            ScanFifteenBand = bands.Fifteen == 0 ? (mode == ScanMode.UpperSell_CloseBuy ? 1 : 2) : bands.Fifteen,
+                            ScanOneMinuteBand = bands.One == 0 ? (mode == ScanMode.UpperSell_CloseBuy ? 1 : 2) : bands.One,
                             RankInSymbol = i + 1,
                             Symbol = sym,
                             ProductType = SelectedProductType.ToString(),
@@ -973,12 +1107,12 @@ public sealed class MainVm : INotifyPropertyChanged
                             MaxHighAboveWorstHigh = maxHighAboveWorstHigh,
                             CandlesToBelowWorstOpen = candlesToBelowWorstOpen,
 
-                            // ??ê¸°ì¡´ ?ì„±ëª?ê·¸ë?ë¡??¬ìš©
-                            // UI?ì„œ??ê°€?¥í•˜ë©?Cnt ReEnterBand / Close@ReEnterBand ë¡??´ë¦„ ë°”ê¾¸??ê±?ì¶”ì²œ
+                            // ??æ¹²ê³—ã€ˆ ?ë¿ê½¦ï§?æ´¹ëªƒ?æ¿¡??ÑŠìŠœ
+                            // UI?ë¨¯ê½Œ??åª›Â€?Î½ë¸¯ï§?Cnt ReEnterBand / Close@ReEnterBand æ¿¡??ëŒ€ì«« è«›ë¶½ì”€??å«„?ç•°ë¶¿ì¿‡
                             CandlesToBelowLowerBand = candlesToBelowLowerBand,
                             LowAtBelowLowerBand = lowAtBelowLowerBand,
 
-                            // ??ì¶”ê?: Upper + N% ??ì§„ì… ?œë??ˆì´??ê²°ê³¼
+                            // ??ç•°ë¶½?: Upper + N% ??ï§ê¾©ì—¯ ?ì’•??ë‰ì” ??å¯ƒê³Œë‚µ
                             EntryPriceUpperNPct = entryPriceUpperNPct,
                             CandlesToReEnterUpper = candlesToReEnterUpper,
                             TpLowAtReEnter = tpLowAtReEnter,
@@ -1007,16 +1141,33 @@ public sealed class MainVm : INotifyPropertyChanged
                     failed = true;
                     throw;
                 }
-                catch
+                catch (Exception ex) when (ex is BinanceApiException { IsInvalidSymbol: false } or System.Net.Http.HttpRequestException or TimeoutException or JsonException or FormatException or OverflowException or KeyNotFoundException or InvalidOperationException)
                 {
                     failed = true;
+                    _cts?.Cancel();
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    failed = true;
+                    Interlocked.Increment(ref failedSymbols);
+                    LogScanFailure(sym, "scan", ex);
                 }
                 finally
                 {
-                    if (!failed)
-                        await SaveIncrementalScanProgressAsync(sym, localRowsForCache, latestCandleUtc);
-
-                    gate.Release();
+                    try
+                    {
+                        await CompleteScanSymbolAsync(gate, async () =>
+                        {
+                            if (!failed)
+                                await SaveIncrementalScanProgressAsync(sym, localRowsForCache, latestCandleUtc);
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        Interlocked.Increment(ref failedSymbols);
+                        LogScanFailure(sym, "checkpoint", ex);
+                    }
 
                     int now = Interlocked.Increment(ref done);
 
@@ -1025,14 +1176,19 @@ public sealed class MainVm : INotifyPropertyChanged
                         Application.Current.Dispatcher.Invoke(() =>
                         {
                             StatusText = skipped > 0
-                                ? $"ÁøÇàÁß... {now}/{pendingSymbols.Count} (ÀÌ¾îÇÏ±â {skipped}°³ °Ç³Ê¶Ü, {rangeText})"
-                                : $"ÁøÇàÁß... {now}/{symbols.Count} ({rangeText})";
+                                ? $"ì§„í–‰ì¤‘... {now}/{pendingSymbols.Count} (ì´ì–´í•˜ê¸° {skipped}ê°œ ê±´ë„ˆëœ€, {rangeText})"
+                                : $"ì§„í–‰ì¤‘... {now}/{symbols.Count} ({rangeText})";
                         });
                     }
                 }
             }).ToList();
 
-            await Task.WhenAll(tasks);
+            try { await Task.WhenAll(tasks); }
+            catch
+            {
+                await SaveIncrementalScanProgressAsync("", Array.Empty<ScanResultRow>(), null, force: true);
+                throw;
+            }
 
             results.Sort((a, b) =>
             {
@@ -1080,7 +1236,7 @@ public sealed class MainVm : INotifyPropertyChanged
                     Rows = mergedRows
                 };
 
-                await SaveScanResultCacheAsync(cacheToSave, ct);
+                await SaveScanResultCacheAsync(cacheToSave, CancellationToken.None);
 
                 displayResults = FilterSortRankScanRows(
                     mergedRows,
@@ -1095,19 +1251,23 @@ public sealed class MainVm : INotifyPropertyChanged
                 foreach (var r in displayResults)
                     tab.Rows.Add(r);
 
+                if (failedSymbols == 0) _completedScanTabs.Add(tab);
+                else _completedScanTabs.Remove(tab);
                 StatusText = scanResultCacheEnabled
-                    ? $"¿Ï·á: {displayResults.Count}°Ç (Ãß°¡ ½ºÄµ {results.Count}°Ç)"
-                    : $"¿Ï·á: {displayResults.Count}°Ç";
+                    ? $"ì™„ë£Œ: {displayResults.Count}ê±´ (ì¶”ê°€ ìŠ¤ìº” {results.Count}ê±´)"
+                    : $"ì™„ë£Œ: {displayResults.Count}ê±´";
+                if (failedSymbols > 0)
+                    StatusText = $"ì¼ë¶€ ì‹¤íŒ¨: {displayResults.Count}ê±´, ì‹¤íŒ¨ {failedSymbols}ê°œ (logs/scan-errors.log í™•ì¸)";
                 RaiseCanExecChanged();
             });
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Ãë¼ÒµÊ";
+            StatusText = "ì·¨ì†Œë¨";
         }
         catch (Exception ex)
         {
-            StatusText = $"¿À·ù: {ex.Message}";
+            StatusText = $"ì˜¤ë¥˜: {ex.Message}";
         }
         finally
         {
@@ -1120,6 +1280,7 @@ public sealed class MainVm : INotifyPropertyChanged
     private async Task ScanCurrentTabLongAsync()
     {
         if (_cts != null) return;
+        var selectedSymbols = UseSelectedSymbols ? _selectedScanSymbols.ToArray() : null;
 
         int bbPeriod = TryParseInt(BbPeriodText, 20, min: 5, max: 200);
         decimal bbK = TryParseDecimal(BbKText, 2m, min: 0.5m, max: 10m);
@@ -1127,12 +1288,17 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal minBandBreakPct = TryParseDecimal(MinBandBreakPctText, 0m, min: -10000m, max: 10000m);
         decimal upperEntryPct = TryParseDecimal(UpperEntryPctText, 15m, min: 0m, max: 10000m);
         decimal targetProfitPct = TargetProfitPct;
-        decimal liveTriggerPct = TryParseDecimal(LiveTriggerPctText, 15m, min: 0m, max: 10000m);
-        decimal liveOneMinBreakPct = TryParseDecimal(LiveOneMinBreakPctText, 0m, min: 0m, max: 10000m);
+        // Negative threshold marks the disabled filter and separates its cache key.
+        decimal liveTriggerPct = UseScanFifteenBreakFilter
+            ? TryParseDecimal(LiveTriggerPctText, 15m, min: 0m, max: 10000m) : -1m;
+        // Negative threshold disables only the 1m break checks and separates the cache key.
+        decimal liveOneMinBreakPct = UseScanOneMinuteBreakFilter
+            ? TryParseDecimal(LiveOneMinBreakPctText, 0m, min: 0m, max: 10000m) : -1m;
         decimal liveRsi15Min = TryParseDecimal(LiveRsi15MinText, 85m, min: 0m, max: 100m);
         decimal liveRsi1Max = TryParseDecimal(LiveRsi1MaxText, 70m, min: 0m, max: 100m);
+        var bands = new ScanBands(ScanFrameBandIndex, ScanFifteenBandIndex, ScanOneMinuteBandIndex);
         bool useLiveConditionEntry = IsLiveConditionEntryMode;
-        bool useFifteenFirstH4Scan = UseFifteenFirstH4Scan;
+        bool useFifteenFirstH4Scan = UseFifteenFirstH4Scan && UseScanFifteenBreakFilter;
 
         DateTime? startUtc = StartDate.HasValue ? StartDate.Value.Date.AddHours(-9) : null;
         DateTime? endUtcExclusive = EndDate.HasValue ? EndDate.Value.Date.AddDays(1).AddHours(-9) : null;
@@ -1141,7 +1307,7 @@ public sealed class MainVm : INotifyPropertyChanged
 
         if (startUtc.HasValue && endUtcExclusive.HasValue && startUtc.Value >= endUtcExclusive.Value)
         {
-            StatusText = "¿À·ù: ½ÃÀÛÀÏÀÌ Á¾·áÀÏº¸´Ù ºü¸£°Å³ª °°¾Æ¾ß ÇÕ´Ï´Ù.";
+            StatusText = "ì˜¤ë¥˜: ì‹œì‘ì¼ì´ ì¢…ë£Œì¼ë³´ë‹¤ ë¹ ë¥´ê±°ë‚˜ ê°™ì•„ì•¼ í•©ë‹ˆë‹¤.";
             return;
         }
 
@@ -1150,6 +1316,7 @@ public sealed class MainVm : INotifyPropertyChanged
         var mode = ScanMode.LowerSell_CloseBuy;
 
         var tab = CurrentTabState;
+        _completedScanTabs.Remove(tab);
         tab.Rows.Clear();
         RaiseCanExecChanged();
 
@@ -1159,13 +1326,12 @@ public sealed class MainVm : INotifyPropertyChanged
 
         try
         {
-            StatusText = $"Á¾¸ñ ¸ñ·Ï ºÒ·¯¿À´Â Áß... ({SelectedProductType})";
+            StatusText = $"ì¢…ëª© ëª©ë¡ ë¶ˆëŸ¬ì˜¤ëŠ” ì¤‘... ({SelectedProductType})";
 
             using var api = new BinanceApi();
             var symbols = await api.GetAllSymbolsAsync(SelectedProductType, ct);
 
-            if (symbolLimit > 0 && symbols.Count > symbolLimit)
-                symbols = symbols.Take(symbolLimit).ToList();
+            symbols = ResolveScanSymbols(symbols, selectedSymbols, symbolLimit);
 
             int maxCandlesPerSymbol = tab.Granularity switch
             {
@@ -1204,10 +1370,11 @@ public sealed class MainVm : INotifyPropertyChanged
                     liveOneMinBreakPct,
                     liveRsi15Min,
                     liveRsi1Max,
-                    symbols);
+                    symbols, bands);
 
+                scanCacheKey = ScopeScanCacheKey(scanCacheKey, selectedSymbols);
                 scanResultCache = await LoadScanResultCacheAsync(scanCacheKey, ct);
-                if (scanResultCache is null)
+                if (scanResultCache is null && selectedSymbols is null)
                 {
                     string legacyScanCacheKey = BuildLegacyScanResultCacheKey(
                         SelectedProductType,
@@ -1225,7 +1392,7 @@ public sealed class MainVm : INotifyPropertyChanged
                         liveOneMinBreakPct,
                         liveRsi15Min,
                         liveRsi1Max,
-                        symbols);
+                        symbols, bands);
                     scanResultCache = await LoadScanResultCacheAsync(legacyScanCacheKey, ct);
                 }
                 if (scanResultCache is not null)
@@ -1272,7 +1439,8 @@ public sealed class MainVm : INotifyPropertyChanged
                         foreach (var r in cachedDisplayRows)
                             tab.Rows.Add(r);
 
-                        StatusText = $"¿Ï·á: {cachedDisplayRows.Count}°Ç (½ºÄµ Ä³½Ã)";
+                        _completedScanTabs.Add(tab);
+                        StatusText = $"ì™„ë£Œ: {cachedDisplayRows.Count}ê±´ (ìŠ¤ìº” ìºì‹œ)";
                         RaiseCanExecChanged();
                     });
 
@@ -1286,7 +1454,7 @@ public sealed class MainVm : INotifyPropertyChanged
                     startUtc = MaxUtc(requestedStartUtc.Value, missing.StartUtc - overlap);
                     endUtcExclusive = missing.EndUtcExclusive;
                     scannedCoverage = new CachedScanRange { StartUtc = startUtc.Value, EndUtcExclusive = endUtcExclusive.Value };
-                    rangeText = $"{startUtc.Value.AddHours(9):yyyy-MM-dd HH:mm}~{endUtcExclusive.Value.AddHours(9):yyyy-MM-dd HH:mm} Ãß°¡";
+                    rangeText = $"{startUtc.Value.AddHours(9):yyyy-MM-dd HH:mm}~{endUtcExclusive.Value.AddHours(9):yyyy-MM-dd HH:mm} ì¶”ê°€";
                 }
                 else
                 {
@@ -1300,7 +1468,7 @@ public sealed class MainVm : INotifyPropertyChanged
                     cachedCompletedSymbols.Clear();
             }
 
-            StatusText = $"½ºÄµ ½ÃÀÛ: {symbols.Count}°³ Á¾¸ñ, {tab.Granularity}, mode={mode}, ÃÖ¼ÒÀÌÅ»={minBandBreakPct}%, UpperÁøÀÔ={upperEntryPct}%, 15mFirst={useFifteenFirstH4Scan}, ±â°£={rangeText}";
+            StatusText = $"ìŠ¤ìº” ì‹œì‘: {symbols.Count}ê°œ ì¢…ëª©, {tab.Granularity}, mode={mode}, ìµœì†Œì´íƒˆ={minBandBreakPct}%, Upperì§„ì…={upperEntryPct}%, 15mFirst={useFifteenFirstH4Scan}, ê¸°ê°„={rangeText}";
 
             int maxConcurrency = 2;
             using var gate = new SemaphoreSlim(maxConcurrency);
@@ -1313,13 +1481,17 @@ public sealed class MainVm : INotifyPropertyChanged
             var pendingSymbols = scanResultCacheEnabled
                 ? symbols.Where(s => !incrementalCompletedSymbols.Contains(s)).ToList()
                 : symbols;
+            var pendingCheckpointRows = new List<ScanResultRow>();
+            int pendingCheckpointSymbols = 0;
+            var checkpointTimer = System.Diagnostics.Stopwatch.StartNew();
             int done = 0;
+            int failedSymbols = 0;
             int skipped = symbols.Count - pendingSymbols.Count;
 
             if (skipped > 0)
-                StatusText = $"ÀÌ¾îÇÏ±â: ¿Ï·áµÈ Á¾¸ñ {skipped}°³ °Ç³Ê¶Ü, ³²Àº Á¾¸ñ {pendingSymbols.Count}°³";
+                StatusText = $"ì´ì–´í•˜ê¸°: ì™„ë£Œëœ ì¢…ëª© {skipped}ê°œ ê±´ë„ˆëœ€, ë‚¨ì€ ì¢…ëª© {pendingSymbols.Count}ê°œ";
 
-            async Task SaveIncrementalScanProgressAsync(string completedSymbol, IReadOnlyList<ScanResultRow> symbolRows, DateTime? latestCandleUtc)
+            async Task SaveIncrementalScanProgressAsync(string completedSymbol, IReadOnlyList<ScanResultRow> symbolRows, DateTime? latestCandleUtc, bool force = false)
             {
                 if (!scanResultCacheEnabled ||
                     scanCacheKey is null ||
@@ -1330,7 +1502,13 @@ public sealed class MainVm : INotifyPropertyChanged
                 ScanResultCacheFile snapshot;
                 lock (scanProgressCacheStateLock)
                 {
-                    incrementalRows = MergeScanRows(incrementalRows, symbolRows);
+                    if (!force)
+                    {
+                        pendingCheckpointRows.AddRange(symbolRows);
+                        pendingCheckpointSymbols++;
+                    }
+                    if (!force)
+                    {
                     if (latestCandleUtc.HasValue)
                     {
                         incrementalSymbolLatestCandleUtc[completedSymbol] = latestCandleUtc.Value;
@@ -1344,6 +1522,13 @@ public sealed class MainVm : INotifyPropertyChanged
                         incrementalCompletedSymbols.Remove(completedSymbol);
                     }
 
+                    }
+                    if (!ShouldSaveCheckpoint(pendingCheckpointSymbols, checkpointTimer.Elapsed, force))
+                        return;
+                    incrementalRows = MergeScanRows(incrementalRows, pendingCheckpointRows);
+                    pendingCheckpointRows.Clear();
+                    pendingCheckpointSymbols = 0;
+                    checkpointTimer.Restart();
                     var ranges = new List<CachedScanRange>(cachedScanRanges);
                     if (incrementalCompletedSymbols.Count >= symbols.Count)
                     {
@@ -1387,7 +1572,8 @@ public sealed class MainVm : INotifyPropertyChanged
                         sym,
                         tab.Granularity,
                         maxCandlesPerSymbol,
-                        ct);
+                        ct,
+                        startUtc.HasValue ? startUtc.Value - TimeSpan.FromTicks(GetGranularityDuration(tab.Granularity).Ticks * (bbPeriod + 1L)) : null);
 
                     latestCandleUtc = candles.Count > 0 ? candles[^1].TimeUtc : null;
                     if (candles.Count < bbPeriod) return;
@@ -1422,10 +1608,12 @@ public sealed class MainVm : INotifyPropertyChanged
                             bbK,
                             liveTriggerPct,
                             mode,
-                            ct);
+                            ct, bands);
 
                         foreach (var item in fifteenFirst)
                         {
+                            if (bands.Frame != 0 && item.H4BandBreakPct < minBandBreakPct)
+                                continue;
                             candidates.Add((item.Ret, item.H4BandBreakPct, item.H4Bollinger));
                             fifteenFirstByH4Time[item.H4TimeUtc] = item;
                         }
@@ -1443,7 +1631,13 @@ public sealed class MainVm : INotifyPropertyChanged
                             if (endUtcExclusive.HasValue && p.TimeUtc >= endUtcExclusive.Value)
                                 continue;
 
-                            if (mode == ScanMode.UpperSell_CloseBuy)
+                            if (bands.Frame != 0)
+                            {
+                                decimal selectedBreak = SelectedBandBreak(p, candles[candleIndex], bands.Frame, mode);
+                                if (selectedBreak != decimal.MinValue && selectedBreak >= minBandBreakPct)
+                                    candidates.Add((-selectedBreak / 100m, selectedBreak, p));
+                            }
+                            else if (mode == ScanMode.UpperSell_CloseBuy)
                             {
                                 decimal upper = p.Upper;
                                 if (upper <= 0m) continue;
@@ -1465,9 +1659,12 @@ public sealed class MainVm : INotifyPropertyChanged
                                 if (lower <= 0m) continue;
 
                                 decimal close = p.Close;
+                                decimal low = candles[candleIndex].Low;
 
-                                decimal ret = (close - lower) / lower;
-                                decimal bandBreakPct = (lower - close) / lower * 100m;
+                                decimal closeBreakPct = (lower - close) / lower * 100m;
+                                decimal lowBreakPct = (lower - low) / lower * 100m;
+                                decimal bandBreakPct = Math.Max(closeBreakPct, lowBreakPct);
+                                decimal ret = -bandBreakPct / 100m;
 
                                 if (PassSearchBandBreakFilter(ret, bandBreakPct, minBandBreakPct))
                                     candidates.Add((ret, bandBreakPct, p));
@@ -1521,7 +1718,7 @@ public sealed class MainVm : INotifyPropertyChanged
                                     bbPeriod,
                                     bbK,
                                     mode,
-                                    ct);
+                                    ct, bands);
 
                                 fifteenMinBandBreakPct = fifteenMinBreak.BandBreakPct;
                                 oneMinBandBreakPctAtFifteenMinBreak = fifteenMinBreak.OneMinBandBreakPct;
@@ -1545,7 +1742,7 @@ public sealed class MainVm : INotifyPropertyChanged
                                     liveRsi1Max,
                                     targetProfitPct,
                                     mode,
-                                    ct);
+                                    ct, bands);
 
                                 if (liveEntrySignal == null)
                                     continue;
@@ -1655,19 +1852,19 @@ public sealed class MainVm : INotifyPropertyChanged
                             }
 
                             // ============================================================
-                            // ???µì‹¬ ?˜ì • ë¶€ë¶?                            //
-                            // ê¸°ì¡´:
+                            // ???ë“­ë–– ?ì„ì ™ éºÂ€éº?                            //
+                            // æ¹²ê³—ã€ˆ:
                             // future.Low < futureBb.Lower
                             //
-                            // ë¬¸ì œ:
-                            // ?´ê±´ "?˜ë‹¨ ë°´ë“œ ?„ë˜ë¡?ì¶”ê? ?´íƒˆ"??ì°¾ëŠ” ë¡œì§?´ë¼??                            // TACUSDT/PEOPLEUSDTì²˜ëŸ¼ ë°”ë¡œ ?¤ìŒ ë´‰ì´ ë°´ë“œ ?ˆìœ¼ë¡?ë³µê??´ë„ 1?????˜ì™”??
+                            // è‡¾ëª„ì £:
+                            // ?ë‹¿êµ” "?ì„ë–’ è«›ëŒ€ë±¶ ?ê¾¨ì˜’æ¿¡?ç•°ë¶½? ?ëŒ„ê¹‰"??ï§¡ì–œë’— æ¿¡ì’–ì­…?ëŒ€ì”ª??                            // TACUSDT/PEOPLEUSDTï§£ì„ì† è«›ë¶¾ì¤ˆ ?ã…¼ì“¬ éŠë±ì”  è«›ëŒ€ë±¶ ?ë‰ì‘æ¿¡?è¹‚ë“¦??ëŒ€ë£„ 1?????ì„ì†•??
                             //
-                            // ?˜ì •:
-                            // ??ëª¨ë“œ?ì„œ???ŒìŠ¤?¸ë´‰??Upper ?„ì— ?ˆì—ˆ?¼ë?ë¡?
-                            // ?´í›„ ìº”ë“¤??Closeê°€ ?´ë‹¹ ìº”ë“¤ ?œì ??Upper ?´í•˜ë¡??´ë ¤?¤ë©´ ?¬ì§„?…ìœ¼ë¡??ë‹¨.
+                            // ?ì„ì ™:
+                            // ??ï§â‘¤ë±¶?ë¨¯ê½Œ???ëš¯ë’ª?ëªƒíº??Upper ?ê¾©ë¿‰ ?ë‰ë¿€?ì‡°?æ¿¡?
+                            // ?ëŒ„ì‘ ï§¦ë¶¾ë±¾??Closeåª›Â€ ?ëŒ€ë–¦ ï§¦ë¶¾ë±¾ ?ì’–ì ??Upper ?ëŒ„ë¸¯æ¿¡??ëŒ€ì ®?ã…»ãˆƒ ?ÑŠì­Š?ë‚†ì‘æ¿¡??ë¨®ë–’.
                             //
-                            // ë¡?ëª¨ë“œ?ì„œ???ŒìŠ¤?¸ë´‰??Lower ?„ë˜???ˆì—ˆ?¼ë?ë¡?
-                            // ?´í›„ ìº”ë“¤??Closeê°€ ?´ë‹¹ ìº”ë“¤ ?œì ??Lower ?´ìƒ?¼ë¡œ ?¬ë¼?¤ë©´ ?¬ì§„?…ìœ¼ë¡??ë‹¨.
+                            // æ¿¡?ï§â‘¤ë±¶?ë¨¯ê½Œ???ëš¯ë’ª?ëªƒíº??Lower ?ê¾¨ì˜’???ë‰ë¿€?ì‡°?æ¿¡?
+                            // ?ëŒ„ì‘ ï§¦ë¶¾ë±¾??Closeåª›Â€ ?ëŒ€ë–¦ ï§¦ë¶¾ë±¾ ?ì’–ì ??Lower ?ëŒê¸½?ì‡°ì¤ˆ ?Ñ‰ì”ª?ã…»ãˆƒ ?ÑŠì­Š?ë‚†ì‘æ¿¡??ë¨®ë–’.
                             // ============================================================
                             if (!candlesToBelowLowerBand.HasValue &&
                                 bbIndexByTime.TryGetValue(future.TimeUtc, out int futureBbIdx))
@@ -1817,6 +2014,9 @@ public sealed class MainVm : INotifyPropertyChanged
 
                         localRows.Add(new ScanResultRow
                         {
+                            ScanFrameBand = bands.Frame == 0 ? (mode == ScanMode.UpperSell_CloseBuy ? 1 : 2) : bands.Frame,
+                            ScanFifteenBand = bands.Fifteen == 0 ? (mode == ScanMode.UpperSell_CloseBuy ? 1 : 2) : bands.Fifteen,
+                            ScanOneMinuteBand = bands.One == 0 ? (mode == ScanMode.UpperSell_CloseBuy ? 1 : 2) : bands.One,
                             RankInSymbol = i + 1,
                             Symbol = sym,
                             ProductType = SelectedProductType.ToString(),
@@ -1855,12 +2055,12 @@ public sealed class MainVm : INotifyPropertyChanged
                             MaxHighAboveWorstHigh = maxHighAboveWorstHigh,
                             CandlesToBelowWorstOpen = candlesToBelowWorstOpen,
 
-                            // ??ê¸°ì¡´ ?ì„±ëª?ê·¸ë?ë¡??¬ìš©
-                            // UI?ì„œ??ê°€?¥í•˜ë©?Cnt ReEnterBand / Close@ReEnterBand ë¡??´ë¦„ ë°”ê¾¸??ê±?ì¶”ì²œ
+                            // ??æ¹²ê³—ã€ˆ ?ë¿ê½¦ï§?æ´¹ëªƒ?æ¿¡??ÑŠìŠœ
+                            // UI?ë¨¯ê½Œ??åª›Â€?Î½ë¸¯ï§?Cnt ReEnterBand / Close@ReEnterBand æ¿¡??ëŒ€ì«« è«›ë¶½ì”€??å«„?ç•°ë¶¿ì¿‡
                             CandlesToBelowLowerBand = candlesToBelowLowerBand,
                             LowAtBelowLowerBand = lowAtBelowLowerBand,
 
-                            // ??ì¶”ê?: Upper + N% ??ì§„ì… ?œë??ˆì´??ê²°ê³¼
+                            // ??ç•°ë¶½?: Upper + N% ??ï§ê¾©ì—¯ ?ì’•??ë‰ì” ??å¯ƒê³Œë‚µ
                             EntryPriceUpperNPct = entryPriceUpperNPct,
                             CandlesToReEnterUpper = candlesToReEnterUpper,
                             TpLowAtReEnter = tpLowAtReEnter,
@@ -1889,16 +2089,33 @@ public sealed class MainVm : INotifyPropertyChanged
                     failed = true;
                     throw;
                 }
-                catch
+                catch (Exception ex) when (ex is BinanceApiException { IsInvalidSymbol: false } or System.Net.Http.HttpRequestException or TimeoutException or JsonException or FormatException or OverflowException or KeyNotFoundException or InvalidOperationException)
                 {
                     failed = true;
+                    _cts?.Cancel();
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    failed = true;
+                    Interlocked.Increment(ref failedSymbols);
+                    LogScanFailure(sym, "scan", ex);
                 }
                 finally
                 {
-                    if (!failed)
-                        await SaveIncrementalScanProgressAsync(sym, localRowsForCache, latestCandleUtc);
-
-                    gate.Release();
+                    try
+                    {
+                        await CompleteScanSymbolAsync(gate, async () =>
+                        {
+                            if (!failed)
+                                await SaveIncrementalScanProgressAsync(sym, localRowsForCache, latestCandleUtc);
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        Interlocked.Increment(ref failedSymbols);
+                        LogScanFailure(sym, "checkpoint", ex);
+                    }
 
                     int now = Interlocked.Increment(ref done);
 
@@ -1907,14 +2124,19 @@ public sealed class MainVm : INotifyPropertyChanged
                         Application.Current.Dispatcher.Invoke(() =>
                         {
                             StatusText = skipped > 0
-                                ? $"ÁøÇàÁß... {now}/{pendingSymbols.Count} (ÀÌ¾îÇÏ±â {skipped}°³ °Ç³Ê¶Ü, {rangeText})"
-                                : $"ÁøÇàÁß... {now}/{symbols.Count} ({rangeText})";
+                                ? $"ì§„í–‰ì¤‘... {now}/{pendingSymbols.Count} (ì´ì–´í•˜ê¸° {skipped}ê°œ ê±´ë„ˆëœ€, {rangeText})"
+                                : $"ì§„í–‰ì¤‘... {now}/{symbols.Count} ({rangeText})";
                         });
                     }
                 }
             }).ToList();
 
-            await Task.WhenAll(tasks);
+            try { await Task.WhenAll(tasks); }
+            catch
+            {
+                await SaveIncrementalScanProgressAsync("", Array.Empty<ScanResultRow>(), null, force: true);
+                throw;
+            }
 
             results.Sort((a, b) =>
             {
@@ -1962,7 +2184,7 @@ public sealed class MainVm : INotifyPropertyChanged
                     Rows = mergedRows
                 };
 
-                await SaveScanResultCacheAsync(cacheToSave, ct);
+                await SaveScanResultCacheAsync(cacheToSave, CancellationToken.None);
 
                 displayResults = FilterSortRankScanRows(
                     mergedRows,
@@ -1977,19 +2199,23 @@ public sealed class MainVm : INotifyPropertyChanged
                 foreach (var r in displayResults)
                     tab.Rows.Add(r);
 
+                if (failedSymbols == 0) _completedScanTabs.Add(tab);
+                else _completedScanTabs.Remove(tab);
                 StatusText = scanResultCacheEnabled
-                    ? $"¿Ï·á: {displayResults.Count}°Ç (Ãß°¡ ½ºÄµ {results.Count}°Ç)"
-                    : $"¿Ï·á: {displayResults.Count}°Ç";
+                    ? $"ì™„ë£Œ: {displayResults.Count}ê±´ (ì¶”ê°€ ìŠ¤ìº” {results.Count}ê±´)"
+                    : $"ì™„ë£Œ: {displayResults.Count}ê±´";
+                if (failedSymbols > 0)
+                    StatusText = $"ì¼ë¶€ ì‹¤íŒ¨: {displayResults.Count}ê±´, ì‹¤íŒ¨ {failedSymbols}ê°œ (logs/scan-errors.log í™•ì¸)";
                 RaiseCanExecChanged();
             });
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Ãë¼ÒµÊ";
+            StatusText = "ì·¨ì†Œë¨";
         }
         catch (Exception ex)
         {
-            StatusText = $"¿À·ù: {ex.Message}";
+            StatusText = $"ì˜¤ë¥˜: {ex.Message}";
         }
         finally
         {
@@ -2041,7 +2267,7 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal liveOneMinBreakPct,
         decimal liveRsi15Min,
         decimal liveRsi1Max,
-        IReadOnlyList<string> symbols)
+        IReadOnlyList<string> symbols, ScanBands bands = default)
     {
         return BuildScanResultCacheKeyCore(
             productType,
@@ -2059,7 +2285,7 @@ public sealed class MainVm : INotifyPropertyChanged
             liveOneMinBreakPct,
             liveRsi15Min,
             liveRsi1Max,
-            "dynamic-symbol-set");
+            "dynamic-symbol-set", bands);
     }
 
     private static string BuildLegacyScanResultCacheKey(
@@ -2078,7 +2304,7 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal liveOneMinBreakPct,
         decimal liveRsi15Min,
         decimal liveRsi1Max,
-        IReadOnlyList<string> symbols)
+        IReadOnlyList<string> symbols, ScanBands bands = default)
     {
         string symbolSetHash = BuildStringHash(string.Join(",", symbols.OrderBy(s => s, StringComparer.Ordinal)));
         return BuildScanResultCacheKeyCore(
@@ -2097,7 +2323,7 @@ public sealed class MainVm : INotifyPropertyChanged
             liveOneMinBreakPct,
             liveRsi15Min,
             liveRsi1Max,
-            symbolSetHash);
+            symbolSetHash, bands);
     }
 
     private static string BuildScanResultCacheKeyCore(
@@ -2116,7 +2342,7 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal liveOneMinBreakPct,
         decimal liveRsi15Min,
         decimal liveRsi1Max,
-        string symbolSetKey)
+        string symbolSetKey, ScanBands bands = default)
     {
         static string D(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);
 
@@ -2139,6 +2365,7 @@ public sealed class MainVm : INotifyPropertyChanged
             D(liveRsi1Max),
             symbolSetKey);
 
+        if (bands != default) raw += $"|scan-bands-v3:{bands.Frame}:{bands.Fifteen}:{bands.One}";
         return BuildStringHash(raw);
     }
 
@@ -2176,28 +2403,35 @@ public sealed class MainVm : INotifyPropertyChanged
 
     private static async Task SaveScanResultCacheAsync(ScanResultCacheFile cache, CancellationToken ct)
     {
+        await ScanResultCacheLock.WaitAsync(ct);
         try
         {
-            System.IO.Directory.CreateDirectory(ScanResultCacheDirectory);
-            string path = GetScanResultCachePath(cache.Key);
-            string tempPath = path + ".tmp";
-
-            lock (ScanResultCacheLock)
+            await Task.Run(async () =>
             {
-                using (var writeStream = System.IO.File.Create(tempPath))
+                System.IO.Directory.CreateDirectory(ScanResultCacheDirectory);
+                string path = GetScanResultCachePath(cache.Key);
+                string tempPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
                 {
-                    JsonSerializer.Serialize(writeStream, cache, ScanResultCacheJsonOptions);
+                    await using (var stream = new System.IO.FileStream(tempPath, System.IO.FileMode.CreateNew,
+                        System.IO.FileAccess.Write, System.IO.FileShare.None, 65536, useAsync: true))
+                    {
+                        await JsonSerializer.SerializeAsync(stream, cache, ScanResultCacheJsonOptions, ct).ConfigureAwait(false);
+                        await stream.FlushAsync(ct).ConfigureAwait(false);
+                    }
+                    ct.ThrowIfCancellationRequested();
+                    System.IO.File.Move(tempPath, path, true);
                 }
-
-                System.IO.File.Move(tempPath, path, true);
-            }
-
-            await Task.CompletedTask;
+                finally
+                {
+                    try { if (System.IO.File.Exists(tempPath)) System.IO.File.Delete(tempPath); }
+                    catch (Exception ex) { LogScanFailure(cache.Key, "cache-temp-cleanup", ex); }
+                }
+            }, ct).ConfigureAwait(false);
         }
-        catch
-        {
-            // Result-cache failures should not break the scan itself.
-        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex) { LogScanFailure(cache.Key, "cache-save", ex); }
+        finally { ScanResultCacheLock.Release(); }
     }
 
     private static string GetScanResultCachePath(string key)
@@ -2395,6 +2629,8 @@ public sealed class MainVm : INotifyPropertyChanged
         return granularity switch
         {
             Granularity.m1 => TimeSpan.FromMinutes(1),
+            Granularity.m3 => TimeSpan.FromMinutes(3),
+            Granularity.m5 => TimeSpan.FromMinutes(5),
             Granularity.m15 => TimeSpan.FromMinutes(15),
             Granularity.H1 => TimeSpan.FromHours(1),
             Granularity.H4 => TimeSpan.FromHours(4),
@@ -2416,7 +2652,7 @@ public sealed class MainVm : INotifyPropertyChanged
         if (!bbIndexByTime.TryGetValue(worstBbPoint.TimeUtc, out int worstBbIdx))
             return null;
 
-        // 1) worst ?´ì „?ì„œ "-10"??ì²˜ìŒ ?˜í–¥ ?ŒíŒŒ(> -10 ??<= -10) êµ¬ê°„ ì°¾ê¸°
+        // 1) worst ?ëŒìŸ¾?ë¨¯ê½Œ "-10"??ï§£ì„ì“¬ ?ì„‘ë¼¢ ?ëš°ë™†(> -10 ??<= -10) æ´Ñˆì»™ ï§¡ì–˜ë¦°
         int crossIdx = -1;
         for (int i = worstBbIdx; i >= 1; i--)
         {
@@ -2443,7 +2679,7 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal denom = (wr1 - wr0);
         if (denom == 0m) return null;
 
-        // 2) -10 ?•í™• ?œì /ê°€ê²?ì¢…ê?) ? í˜•ë³´ê°„
+        // 2) -10 ?ëº¥ì†— ?ì’–ì /åª›Â€å¯ƒ?é†«ë‚ƒ?) ?ì¢ì‚è¹‚ë‹¿ì»™
         decimal t = (entryWorstPct - wr0) / denom; // 0~1
         if (t < 0m) t = 0m;
         if (t > 1m) t = 1m;
@@ -2455,10 +2691,10 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal targetPrice = entryPrice * (1m - (targetDropPct / 100m)); // -5% => *0.95
         DateTime limitTimeUtc = entryTimeUtc.AddDays(limitDays);
 
-        // ?œì‘ ?¸ë±?? p1(?¬ë¡œ???´í›„ ìº”ë“¤)ë¶€???ìƒ‰
+        // ?ì’–ì˜‰ ?ëªƒëœ³?? p1(?Ñ‰ì¤ˆ???ëŒ„ì‘ ï§¦ë¶¾ë±¾)éºÂ€???ë¨¯ê¹‹
         if (!indexByTime.TryGetValue(p1.TimeUtc, out int startIdx))
         {
-            // fallback: worst ?œê°„ë¶€?°ë¼??            if (!indexByTime.TryGetValue(worstBbPoint.TimeUtc, out startIdx))
+            // fallback: worst ?ì’“ì»™éºÂ€?ê³•ì”ª??            if (!indexByTime.TryGetValue(worstBbPoint.TimeUtc, out startIdx))
                 return null;
         }
 
@@ -2469,7 +2705,7 @@ public sealed class MainVm : INotifyPropertyChanged
             if (c.TimeUtc > limitTimeUtc) break;
             if (c.TimeUtc < entryTimeUtc) continue;
 
-            // ???µì ˆ: ê°€ê²©ì´ -5% ?˜ë½ => Lowê°€ ëª©í‘œê°€ ?´í•˜
+            // ???ë“­ì …: åª›Â€å¯ƒâ‘¹ì”  -5% ?ì„ì”« => Lowåª›Â€ ï§â‘ºëª´åª›Â€ ?ëŒ„ë¸¯
             if (c.Low <= targetPrice)
             {
                 double d = (c.TimeUtc - entryTimeUtc).TotalDays;
@@ -2490,6 +2726,8 @@ public sealed class MainVm : INotifyPropertyChanged
 
     private void RaiseCanExecChanged()
     {
+        OnPropertyChanged(nameof(CanEditScanOptions));
+        (SelectScanSymbolsCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (ScanCurrentTabCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (CancelCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (ExtractResultsCommand as RelayCommand)?.RaiseCanExecuteChanged();
@@ -2500,21 +2738,21 @@ public sealed class MainVm : INotifyPropertyChanged
     {
         var before = await Task.Run(() => GetCacheSummary());
         string message =
-            "Äµµé Ä³½Ã Áß ºñ¾î ÀÖ°Å³ª 30ÀÏ ÀÌ»ó Áö³­ ÆÄÀÏÀ» »èÁ¦ÇÕ´Ï´Ù.\n" +
-            "½ºÄµ °á°ú Ä³½Ã¿Í °á°úÃßÃâ ±â·ÏÀº »èÁ¦ÇÏÁö ¾Ê½À´Ï´Ù.\n\n" +
-            before.ToDisplayText("ÇöÀç Ä³½Ã »óÅÂ") +
-            "\n°è¼ÓÇÒ±î¿ä?";
+            "ìº”ë“¤ ìºì‹œ ì¤‘ ë¹„ì–´ ìˆê±°ë‚˜ 30ì¼ ì´ìƒ ì§€ë‚œ íŒŒì¼ì„ ì‚­ì œí•©ë‹ˆë‹¤.\n" +
+            "ìŠ¤ìº” ê²°ê³¼ ìºì‹œì™€ ê²°ê³¼ì¶”ì¶œ ê¸°ë¡ì€ ì‚­ì œí•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.\n\n" +
+            before.ToDisplayText("í˜„ì¬ ìºì‹œ ìƒíƒœ") +
+            "\nê³„ì†í• ê¹Œìš”?";
 
         var confirm = MessageBox.Show(
             message,
-            "Ä³½Ã Á¤¸®",
+            "ìºì‹œ ì •ë¦¬",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
         if (confirm != MessageBoxResult.Yes)
             return;
 
-        StatusText = "Ä³½Ã Á¤¸® Áß...";
+        StatusText = "ìºì‹œ ì •ë¦¬ ì¤‘...";
         try
         {
             var result = await Task.Run(() => CleanupCandleCache(TimeSpan.FromDays(30)));
@@ -2522,12 +2760,12 @@ public sealed class MainVm : INotifyPropertyChanged
                 CandleMemoryCache.Clear();
             var after = await Task.Run(() => GetCacheSummary());
             StatusText =
-                $"Ä³½Ã Á¤¸® ¿Ï·á: {result.DeletedFiles:N0}°³ »èÁ¦, {FormatBytes(result.DeletedBytes)} È®º¸ / " +
-                $"³²Àº Äµµé Ä³½Ã {after.CandleFiles:N0}°³, {FormatBytes(after.CandleBytes)}";
+                $"ìºì‹œ ì •ë¦¬ ì™„ë£Œ: {result.DeletedFiles:N0}ê°œ ì‚­ì œ, {FormatBytes(result.DeletedBytes)} í™•ë³´ / " +
+                $"ë‚¨ì€ ìº”ë“¤ ìºì‹œ {after.CandleFiles:N0}ê°œ, {FormatBytes(after.CandleBytes)}";
         }
         catch (Exception ex)
         {
-            StatusText = $"Ä³½Ã Á¤¸® ¿À·ù: {ex.Message}";
+            StatusText = $"ìºì‹œ ì •ë¦¬ ì˜¤ë¥˜: {ex.Message}";
         }
     }
 
@@ -2630,9 +2868,9 @@ public sealed class MainVm : INotifyPropertyChanged
         {
             return
                 $"{title}\n" +
-                $"- Äµµé Ä³½Ã: {CandleFiles:N0}°³, {FormatBytes(CandleBytes)}\n" +
-                $"- ½ºÄµ Ä³½Ã: {ScanFiles:N0}°³, {FormatBytes(ScanBytes)}\n" +
-                $"- °á°ú ±â·Ï: {HistoryFiles:N0}°³, {FormatBytes(HistoryBytes)}";
+                $"- ìº”ë“¤ ìºì‹œ: {CandleFiles:N0}ê°œ, {FormatBytes(CandleBytes)}\n" +
+                $"- ìŠ¤ìº” ìºì‹œ: {ScanFiles:N0}ê°œ, {FormatBytes(ScanBytes)}\n" +
+                $"- ê²°ê³¼ ê¸°ë¡: {HistoryFiles:N0}ê°œ, {FormatBytes(HistoryBytes)}";
         }
     }
 
@@ -2646,8 +2884,8 @@ public sealed class MainVm : INotifyPropertyChanged
 
     private static string GetRangeText(DateTime? startDate, DateTime? endDate)
     {
-        string s = startDate.HasValue ? startDate.Value.ToString("yyyy-MM-dd") : "ÀüÃ¼";
-        string e = endDate.HasValue ? endDate.Value.ToString("yyyy-MM-dd") : "ÀüÃ¼";
+        string s = startDate.HasValue ? startDate.Value.ToString("yyyy-MM-dd") : "ì „ì²´";
+        string e = endDate.HasValue ? endDate.Value.ToString("yyyy-MM-dd") : "ì „ì²´";
         return $"{s}~{e}";
     }
 
@@ -2672,7 +2910,7 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal bbK,
         decimal minFifteenBreakPct,
         ScanMode mode,
-        CancellationToken ct)
+        CancellationToken ct, ScanBands bands = default)
     {
         if (h4Candles.Count < bbPeriod || h4Bollinger.Count == 0)
             return new List<FifteenFirstH4Candidate>();
@@ -2710,7 +2948,12 @@ public sealed class MainVm : INotifyPropertyChanged
                 continue;
 
             decimal fifteenBreakPct;
-            if (mode == ScanMode.UpperSell_CloseBuy)
+            if (bands.Fifteen != 0)
+            {
+                fifteenBreakPct = SelectedBandBreak(p15, candle15, bands.Fifteen, mode);
+                if (fifteenBreakPct == decimal.MinValue || fifteenBreakPct <= 0m) continue;
+            }
+            else if (mode == ScanMode.UpperSell_CloseBuy)
             {
                 if (p15.Upper <= 0m || candle15.High <= p15.Upper)
                     continue;
@@ -2746,7 +2989,12 @@ public sealed class MainVm : INotifyPropertyChanged
             var h4Candle = h4Candles[h4Index];
             var h4Bb = h4BbByTime[h4TimeUtc];
             decimal h4BandBreakPct;
-            if (mode == ScanMode.UpperSell_CloseBuy)
+            if (bands.Frame != 0)
+            {
+                h4BandBreakPct = SelectedBandBreak(h4Bb, h4Candle, bands.Frame, mode);
+                if (h4BandBreakPct == decimal.MinValue) continue;
+            }
+            else if (mode == ScanMode.UpperSell_CloseBuy)
             {
                 if (h4Bb.Upper <= 0m)
                     continue;
@@ -2775,7 +3023,7 @@ public sealed class MainVm : INotifyPropertyChanged
                 bbPeriod,
                 bbK,
                 mode,
-                ct);
+                ct, bands);
 
             rsi15m.TryGetValue(kv.Value.Time15m, out var current15Rsi);
             rsi15m.TryGetValue(kv.Value.Time15m.AddMinutes(-15), out var prev15Rsi);
@@ -2803,12 +3051,12 @@ public sealed class MainVm : INotifyPropertyChanged
         int bbPeriod,
         decimal bbK,
         ScanMode mode,
-        CancellationToken ct)
+        CancellationToken ct, ScanBands bands = default)
     {
         DateTime windowStartUtc = fourHourCandleTimeUtc;
         DateTime windowEndUtc = fourHourCandleTimeUtc.AddHours(4);
 
-        // 15ë¶„ë´‰ ë³¼ë¦°?€ ê³„ì‚°?ëŠ” ?´ë‹¹ 4?œê°„ êµ¬ê°„ ?´ì „ ìº”ë“¤???„ìš”?©ë‹ˆ??
+        // 15éºê¾¨íº è¹‚ì‡°â”›?Â€ æ€¨ê¾©ê¶›?ë¨®ë’— ?ëŒ€ë–¦ 4?ì’“ì»™ æ´Ñˆì»™ ?ëŒìŸ¾ ï§¦ë¶¾ë±¾???ê¾©ìŠ‚?â‘¸ë•²??
         DateTime fetchStartUtc = windowStartUtc.AddMinutes(-15 * (bbPeriod + 10));
         DateTime fetchEndUtc = windowEndUtc.AddMinutes(15);
 
@@ -2825,7 +3073,7 @@ public sealed class MainVm : INotifyPropertyChanged
             Granularity.m15,
             startMs,
             endMs,
-            200,
+            Math.Max(200, (int)Math.Ceiling((fetchEndUtc - fetchStartUtc).TotalMinutes / 15) + 1),
             ct);
 
         if (candles15m.Count < bbPeriod)
@@ -2846,8 +3094,12 @@ public sealed class MainVm : INotifyPropertyChanged
                 continue;
 
             decimal breakPct;
-
-            if (mode == ScanMode.UpperSell_CloseBuy)
+            if (bands.Fifteen != 0)
+            {
+                breakPct = SelectedBandBreak(p15, candle15, bands.Fifteen, mode);
+                if (breakPct == decimal.MinValue || breakPct <= 0m) continue;
+            }
+            else if (mode == ScanMode.UpperSell_CloseBuy)
             {
                 if (p15.Upper <= 0m || candle15.High <= p15.Upper)
                     continue;
@@ -2875,7 +3127,7 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal? fifteenMinPrevRsi = null;
         if (maxBreakTimeUtc.HasValue)
         {
-            var oneMin = await GetOneMinStatsAsync(api, productType, symbol, maxBreakTimeUtc.Value, bbPeriod, bbK, mode, ct);
+            var oneMin = await GetOneMinStatsAsync(api, productType, symbol, maxBreakTimeUtc.Value, bbPeriod, bbK, mode, ct, bands);
             oneMinBandBreakPct = oneMin.BandBreakPct;
             oneMinRsiMin = oneMin.RsiMin;
 
@@ -2902,7 +3154,7 @@ public sealed class MainVm : INotifyPropertyChanged
         decimal maxRsi1,
         decimal targetProfitPct,
         ScanMode mode,
-        CancellationToken ct)
+        CancellationToken ct, ScanBands bands = default)
     {
         const int rsiPeriod = 14;
 
@@ -2967,37 +3219,49 @@ public sealed class MainVm : INotifyPropertyChanged
             }
 
             decimal oneMinBreak;
+            if (bands.One != 0 || bands.Fifteen != 0)
+            {
+                oneMinBreak = Math.Max(0m, SelectedBandBreak(curBb1, cur1, bands.One, mode, true));
+                if (minOneMinBreakPct >= 0m && !PassSelectedOneMinute(prevBb1, prev1, curBb1, cur1, bands.One, mode, minOneMinBreakPct)) continue;
+                if (triggerPct >= 0m && !PassSelectedFifteen(curBb15, cur15, prevBb15, prev15, prev1, bands.Fifteen, mode, triggerPct)) continue;
+            }
+            else
+            {
             if (mode == ScanMode.UpperSell_CloseBuy)
             {
-                if (prevBb1.Upper >= prev1.High)
+                if (minOneMinBreakPct >= 0m && prevBb1.Upper >= prev1.High)
                     continue;
 
-                if (curBb15.Upper >= cur15.High)
+                if (triggerPct >= 0m && curBb15.Upper >= cur15.High)
                     continue;
 
                 oneMinBreak = curBb1.Upper > 0m && cur1.Close > curBb1.Upper
                     ? (cur1.Close - curBb1.Upper) / curBb1.Upper * 100m
                     : 0m;
 
-                if (curBb1.Upper <= 0m || cur1.Close <= curBb1.Upper || oneMinBreak < minOneMinBreakPct)
+                if (minOneMinBreakPct >= 0m &&
+                    (curBb1.Upper <= 0m || cur1.Close <= curBb1.Upper || oneMinBreak < minOneMinBreakPct))
                     continue;
             }
             else
             {
-                if (prevBb1.Lower <= 0m || prevBb1.Lower <= prev1.Low)
+                if (minOneMinBreakPct >= 0m && (prevBb1.Lower <= 0m || prevBb1.Lower <= prev1.Low))
                     continue;
 
-                if (curBb15.Lower <= 0m || curBb15.Lower <= cur15.Low)
+                if (triggerPct >= 0m && (curBb15.Lower <= 0m || curBb15.Lower <= cur15.Low))
                     continue;
 
                 oneMinBreak = curBb1.Lower > 0m && cur1.Close < curBb1.Lower
                     ? (curBb1.Lower - cur1.Close) / curBb1.Lower * 100m
                     : 0m;
 
-                if (curBb1.Lower <= 0m || cur1.Close >= curBb1.Lower || oneMinBreak < minOneMinBreakPct)
+                if (minOneMinBreakPct >= 0m &&
+                    (curBb1.Lower <= 0m || cur1.Close >= curBb1.Lower || oneMinBreak < minOneMinBreakPct))
                     continue;
             }
 
+
+            }
             if (maxRsi1 > 0m && (curRsi1 >= maxRsi1 || prevRsi1 >= maxRsi1 || prevRsi1 == 0m))
                 continue;
 
@@ -3007,14 +3271,14 @@ public sealed class MainVm : INotifyPropertyChanged
             if (mode == ScanMode.LowerSell_CloseBuy && minRsi15 > 0m && curRsi15 >= minRsi15)
                 continue;
 
-            decimal curTrigger = CalcBreakPct(curBb15, cur15, mode);
+            decimal curTrigger = bands.Fifteen == 0 ? CalcBreakPct(curBb15, cur15, mode) : SelectedBandBreak(curBb15, cur15, bands.Fifteen, mode);
             decimal prevTrigger = CalcBreakPct(prevBb15, prev15, mode);
 
             bool triggerOk = mode == ScanMode.UpperSell_CloseBuy
                 ? curTrigger > triggerPct || (prevTrigger > triggerPct && prev15.Close < prev1.Close)
                 : curTrigger > triggerPct || (prevTrigger > triggerPct && prev15.Close > prev1.Close);
 
-            if (!triggerOk)
+            if (bands.One == 0 && bands.Fifteen == 0 && triggerPct >= 0m && !triggerOk)
                 continue;
 
             var signal = new LiveEntrySignal
@@ -3114,6 +3378,8 @@ public sealed class MainVm : INotifyPropertyChanged
         TimeSpan step = granularity switch
         {
             Granularity.m1 => TimeSpan.FromMinutes(180),
+            Granularity.m3 => TimeSpan.FromMinutes(3 * 180),
+            Granularity.m5 => TimeSpan.FromMinutes(5 * 180),
             Granularity.m15 => TimeSpan.FromMinutes(15 * 180),
             Granularity.H1 => TimeSpan.FromHours(180),
             Granularity.H4 => TimeSpan.FromHours(4 * 180),
@@ -3150,21 +3416,18 @@ public sealed class MainVm : INotifyPropertyChanged
         string symbol,
         Granularity granularity,
         int maxCandlesPerSymbol,
-        CancellationToken ct)
+        CancellationToken ct,
+        DateTime? requiredStartUtc = null)
     {
         const int limit = 200;
-        const long windowMs = 90L * 24L * 60L * 60L * 1000L;
-
-        long endMs = new DateTimeOffset(FloorToGranularity(DateTime.UtcNow, granularity)).ToUnixTimeMilliseconds();
-        long startMs = endMs - windowMs;
+        long endMs = new DateTimeOffset(FloorToGranularity(DateTime.UtcNow, granularity)).ToUnixTimeMilliseconds() - 1;
+        const long startMs = 0; // Binance: omit startTime and page backward from endTime.
         var map = new Dictionary<long, Candle>(capacity: 4096);
         long lastOldestMs = long.MaxValue;
 
-        while (!ct.IsCancellationRequested)
+        while (true)
         {
-            if (startMs < 0)
-                startMs = 0;
-
+            ct.ThrowIfCancellationRequested();
             var batch = await GetHistoryCandlesCachedResultAsync(api, productType, symbol, granularity, startMs, endMs, limit, ct);
             if (batch.Candles.Count == 0)
                 break;
@@ -3175,7 +3438,9 @@ public sealed class MainVm : INotifyPropertyChanged
                 map.TryAdd(timeMs, candle);
             }
 
-            if (map.Count >= maxCandlesPerSymbol)
+            if (requiredStartUtc.HasValue
+                ? batch.Candles[0].TimeUtc <= requiredStartUtc.Value
+                : map.Count >= maxCandlesPerSymbol)
                 break;
 
             long oldestMs = new DateTimeOffset(batch.Candles[0].TimeUtc).ToUnixTimeMilliseconds();
@@ -3187,7 +3452,6 @@ public sealed class MainVm : INotifyPropertyChanged
             if (endMs <= 0)
                 break;
 
-            startMs = endMs - windowMs;
             if (batch.FromCache)
                 await Task.Yield();
             else
@@ -3197,6 +3461,7 @@ public sealed class MainVm : INotifyPropertyChanged
         return map
             .OrderBy(kv => kv.Key)
             .Select(kv => kv.Value)
+            .TakeLast(requiredStartUtc.HasValue ? map.Count : maxCandlesPerSymbol)
             .ToList();
     }
 
@@ -3236,7 +3501,8 @@ public sealed class MainVm : INotifyPropertyChanged
                     return new CandleCacheResult(cached.ToList(), true);
             }
 
-            if (System.IO.File.Exists(path))
+            if (System.IO.File.Exists(path) && BinanceCandleCachePolicy.IsFinalSnapshot(
+                System.IO.File.GetLastWriteTimeUtc(path), endMs, GetGranularityDuration(granularity)))
             {
                 try
                 {
@@ -3261,8 +3527,14 @@ public sealed class MainVm : INotifyPropertyChanged
         var fresh = await api.GetHistoryCandlesAsync(productType, symbol, granularity, startMs, endMs, limit, ct);
         fresh.Sort((a, b) => a.TimeUtc.CompareTo(b.TimeUtc));
 
-        lock (CandleCacheLock)
-            CandleMemoryCache[key] = fresh;
+        if (!allowCache || !BinanceCandleCachePolicy.IsFinalSnapshot(DateTime.UtcNow, endMs, GetGranularityDuration(granularity)))
+            return new CandleCacheResult(fresh.ToList(), false);
+
+        if (allowCache)
+        {
+            lock (CandleCacheLock)
+                CandleMemoryCache[key] = fresh;
+        }
 
         try
         {
@@ -3303,6 +3575,8 @@ public sealed class MainVm : INotifyPropertyChanged
         return granularity switch
         {
             Granularity.m1 => FloorToMinutes(utc, 1),
+            Granularity.m3 => FloorToMinutes(utc, 3),
+            Granularity.m5 => FloorToMinutes(utc, 5),
             Granularity.m15 => FloorToMinutes(utc, 15),
             Granularity.H1 => FloorToMinutes(utc, 60),
             Granularity.H4 => FloorToMinutes(utc, 240),
@@ -3319,7 +3593,7 @@ public sealed class MainVm : INotifyPropertyChanged
         int bbPeriod,
         decimal bbK,
         ScanMode mode,
-        CancellationToken ct)
+        CancellationToken ct, ScanBands bands = default)
     {
         const int rsiPeriod = 14;
 
@@ -3340,7 +3614,7 @@ public sealed class MainVm : INotifyPropertyChanged
             Granularity.m1,
             startMs,
             endMs,
-            200,
+            Math.Max(200, (int)Math.Ceiling((fetchEndUtc - fetchStartUtc).TotalMinutes) + 1),
             ct);
 
         if (candles1m.Count <= rsiPeriod)
@@ -3371,7 +3645,12 @@ public sealed class MainVm : INotifyPropertyChanged
                 continue;
 
             decimal breakPct;
-            if (mode == ScanMode.UpperSell_CloseBuy)
+            if (bands.One != 0)
+            {
+                breakPct = SelectedBandBreak(p, candle1m, bands.One, mode);
+                if (breakPct == decimal.MinValue || breakPct <= 0m) continue;
+            }
+            else if (mode == ScanMode.UpperSell_CloseBuy)
             {
                 if (p.Upper <= 0m || candle1m.High <= p.Upper)
                     continue;
@@ -3589,7 +3868,7 @@ public sealed class MainVm : INotifyPropertyChanged
     {
         decimal targetProfitPct = TargetProfitPct;
 
-        foreach (var row in Tab1m.Rows.Concat(Tab15m.Rows).Concat(Tab1h.Rows).Concat(Tab4h.Rows).Concat(Tab1d.Rows))
+        foreach (var row in Tab1m.Rows.Concat(Tab3m.Rows).Concat(Tab5m.Rows).Concat(Tab15m.Rows).Concat(Tab1h.Rows).Concat(Tab4h.Rows).Concat(Tab1d.Rows))
         {
             row.Die = IsDeadBySeed50Leverage10(row.MaePctAtUpperNEntry) ? "O" : "X";
             row.TargetTpOk = IsTargetProfitReachable(row.MaePctAtUpperNEntry, row.ProfitPctAtReEnterLow, targetProfitPct) ? "O" : "X";

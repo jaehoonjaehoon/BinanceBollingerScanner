@@ -1,4 +1,4 @@
-namespace BinanceBollingerScanner;
+ï»¿namespace BinanceBollingerScanner;
 
 public sealed class BollingerPoint
 {
@@ -13,7 +13,7 @@ public static class Bollinger
 {
     public static List<BollingerPoint> Compute(IReadOnlyList<Candle> candles, int period = 20, decimal k = 2m)
     {
-        // candles: ½Ã°£ ¿À¸§Â÷¼ø °¡Á¤
+        // candles: ì‹œê°„ ì˜¤ë¦„ì°¨ìˆœ ê°€ì •
         if (candles.Count < period) return new List<BollingerPoint>();
 
         var closes = candles.Select(c => c.Close).ToArray();
@@ -26,7 +26,7 @@ public static class Bollinger
             for (int j = start; j <= i; j++) mean += closes[j];
             mean /= period;
 
-            // Ç¥ÁØÆíÂ÷(¸ðÁý´Ü)
+            // í‘œì¤€íŽ¸ì°¨(ëª¨ì§‘ë‹¨)
             decimal var = 0m;
             for (int j = start; j <= i; j++)
             {

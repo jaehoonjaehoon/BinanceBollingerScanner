@@ -25,6 +25,8 @@ cache-cleanup-reports/
 # Temporary build/test folders
 build-check/
 build-verify/
+build-sync-check/
+build-sync-tests/
 screen_check.png
 
 # Accidental analysis-output folders
@@ -45,3 +47,40 @@ VolX=([/
 *.log
 *.tmp
 *.cache
+
+# Local build, verification and test outputs
+artifacts/
+publish/
+TestResults/
+coverage/
+BenchmarkDotNet.Artifacts/
+build-check*/
+build-verify*/
+build-sync-*/
+
+# Generated runtime data and analysis reports (not analyzer source)
+cache/
+caches/
+scan-cache/
+results/
+exports/
+logs/
+temp/
+tmp/
+/analysis-*/
+analysis-output/
+analysis-results/
+analysis-reports/
+/btc_zero_loss_sweep_*.txt
+/overlap_*.txt
+/prev_h4_direction_*.json
+/prev_h4_direction_*.txt
+
+# Local database sidecars, crash dumps and credentials
+*.db-wal
+*.db-shm
+*.dmp
+.env
+.env.local
+.env.*.local
+appsettings.Local.json

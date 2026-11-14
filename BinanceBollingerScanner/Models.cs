@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -18,13 +18,15 @@ public enum Granularity
     H1,
     H4,
     D1,
-    W1
+    W1,
+    m3,
+    m5
 }
 
 public enum ScanMode
 {
-    UpperSell_CloseBuy, // 蹂쇰┛? ?곷떒(留ㅻ룄) -> 醫낃?(留ㅼ닔) [??
-    LowerSell_CloseBuy  // 蹂쇰┛? ?섎떒(留ㅼ닔) -> 醫낃?(留ㅻ룄) [濡? (enum ?대쫫? ?좎?)
+    UpperSell_CloseBuy, // 볼린저 상단(매도) -> 종가(매수) [숏]
+    LowerSell_CloseBuy  // 볼린저 하단(매수) -> 종가(매도) [롱] (enum 이름은 유지)
 }
 
 public sealed class Candle
@@ -39,6 +41,10 @@ public sealed class Candle
 
 public sealed class ScanResultRow : INotifyPropertyChanged
 {
+    // 0 = legacy/unknown, 1 = upper, 2 = lower, 3 = either.
+    public int ScanFrameBand { get; set; }
+    public int ScanFifteenBand { get; set; }
+    public int ScanOneMinuteBand { get; set; }
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnPropertyChanged([CallerMemberName] string? n = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
 
@@ -96,14 +102,14 @@ public sealed class ScanResultRow : INotifyPropertyChanged
     public decimal? MaxHighAboveWorstHigh { get; set; }
     public int? CandlesToBelowWorstOpen { get; set; }
 
-    // 湲곗〈 而щ읆紐??좎?
-    // ?꾩옱 濡쒖쭅???섎?:
-    // ??紐⑤뱶: Upper ?대? ?ъ쭊??罹붾뱾 ??/ ?ъ쭊??罹붾뱾??Close
-    // 濡?紐⑤뱶: Lower ?대? ?ъ쭊??罹붾뱾 ??/ ?ъ쭊??罹붾뱾??Close
+    // 기존 컬럼명 유지
+    // 현재 로직상 의미:
+    // 숏 모드: Upper 내부 재진입 캔들 수 / 재진입 캔들의 Close
+    // 롱 모드: Lower 내부 재진입 캔들 수 / 재진입 캔들의 Close
     public int? CandlesToBelowLowerBand { get; set; }
     public decimal? LowAtBelowLowerBand { get; set; }
 
-    // Added: Upper + N% entry price.
+    // ✅ 추가: Upper + N% 숏 진입 시뮬레이션
     public decimal? EntryPriceUpperNPct { get; set; }
     public int? CandlesToReEnterUpper { get; set; }
     public decimal? TpLowAtReEnter { get; set; }

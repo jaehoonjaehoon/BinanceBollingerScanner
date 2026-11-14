@@ -1,4 +1,4 @@
-using System.Globalization;
+Ôªøusing System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
@@ -23,6 +23,16 @@ public sealed class ResultExtractionWindow : Window
     private readonly Granularity _granularity;
     private readonly ProductType _productType;
     private readonly bool _isLong;
+    private readonly ComboBox _primaryEntryBandCombo = new() { Width = 150 };
+    private readonly Button _quickVer7ShortButton = new() { Content = "15m ver7", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _temporarySaveButton = new() { Content = "ÏûÑÏãúÏ†ÄÏû•", Height = 26, Margin = new Thickness(8, 0, 0, 0) };
+    private readonly Button _temporaryLoadButton = new() { Content = "ÏûÑÏãúÏ†ÄÏû• Î∂àÎü¨Ïò§Í∏∞", Height = 26, Margin = new Thickness(8, 0, 0, 0) };
+    private readonly Button _clearEntryFiltersButton = new()
+    {
+        Content = "Í∏∞Î≥∏Í∞í", Width = 70, Height = 26,
+        ToolTip = "Î≥¥Ï°∞ ÏßÑÏûÖ ÌïÑÌÑ∞Î•º Ìï¥Ï†úÌï©ÎãàÎã§. Ï£ºÏßÑÏûÖ ÌîÑÎ†àÏûÑ¬∑Î∞¥Îìú¬∑Ïù¥ÌÉàÎ•†Í≥º ÏûêÍ∏à¬∑Ï≤≠ÏÇ∞ ÏÑ§Ï†ïÏùÄ Ïú†ÏßÄÌï©ÎãàÎã§. ÏÇ¨Ï†ÑÌïÑÌÑ∞ ÏÉùÎûµÏúºÎ°ú Í≥ÑÏÇ∞ÎüâÏù¥ Îäò Ïàò ÏûàÏäµÎãàÎã§."
+    };
+    private readonly Button _quickBtcEthLong1Button = new() { Content = "BTC/ETH_1", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
     private readonly decimal _scanTargetTpPct;
 
     private readonly TextBox _initialCapitalText = new() { Text = "10000000", Width = 120 };
@@ -36,8 +46,14 @@ public sealed class ResultExtractionWindow : Window
     private readonly TextBox _maxH4RsiText = new() { Text = "0", Width = 60 };
     private readonly TextBox _minH4ElapsedMinutesText = new() { Text = "0", Width = 60 };
     private readonly TextBox _minH4RecentFifteenBreakCountText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _minCurrentH4LowMiddleDistancePctText = new() { Text = "0", Width = 50 };
+    private readonly TextBox _minCurrentH4Ma10MiddleDistancePctText = new() { Text = "0", Width = 50 };
+    private readonly TextBox _maxCurrentH4LowMiddleDistancePctText = new() { Text = "10", Width = 50 };
+    private readonly TextBox _maxCurrentH4Ma10MiddleDistancePctText = new() { Text = "10", Width = 50 };
     private readonly TextBox _fifteenHighReapproachPctText = new() { Text = "0", Width = 60 };
     private readonly TextBox _minFifteenBreakText = new() { Text = "8", Width = 80 };
+    private readonly CheckBox _usePrevFifteenBreakCheck = new() { Content = "ÏßÅÏ†Ñ15Î∂Ñ Ïù¥ÌÉà ÌïÑÌÑ∞", IsChecked = false };
+    private readonly TextBox _minPrevFifteenBreakText = new() { Text = "8", Width = 70 };
     private readonly TextBox _minPrevFifteenRsiText = new() { Text = "0", Width = 70 };
     private readonly TextBox _minCurrentFifteenRsiText = new() { Text = "0", Width = 70 };
     private readonly TextBox _maxCurrentFifteenRsiText = new() { Text = "92", Width = 70 };
@@ -66,8 +82,20 @@ public sealed class ResultExtractionWindow : Window
     private readonly TextBox _weeklyLowerBreakFifteenBreakText = new() { Text = "8", Width = 60 };
     private readonly TextBox _h4NotCrossedFifteenBreakText = new() { Text = "8", Width = 60 };
     private readonly TextBox _h4MiddleBelowFifteenBreakText = new() { Text = "15", Width = 60 };
+    private readonly TextBox _h4MiddleNearFifteenRsiPctText = new() { Text = "0", Width = 50 };
+    private readonly TextBox _h4CurrentMiddleBelowMaxFifteenRsiText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _h4LowerBelowMinFifteenRsiText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _h4UpperMinFifteenBreakText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _h4UpperMaxH4BreakText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _h4UpperMaxFifteenGapText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _h4UpperMaxFifteenBodyText = new() { Text = "0", Width = 60 };
     private readonly TextBox _minFifteenGapText = new() { Text = "0", Width = 60 };
     private readonly TextBox _maxFifteenGapText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _fifteenLowMa5DistanceText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _fifteenLowMa10DistanceText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _fifteenLowUpperDistanceText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _minFifteenCposText = new() { Text = "0", Width = 60 };
+    private readonly TextBox _maxFifteenCposText = new() { Text = "0", Width = 60 };
     private readonly TextBox _minFifteenBodyText = new() { Text = "0", Width = 60 };
     private readonly TextBox _maxFifteenBodyText = new() { Text = "15", Width = 60 };
     private readonly TextBox _maxH1BodyText = new() { Text = "30", Width = 60 };
@@ -99,6 +127,7 @@ public sealed class ResultExtractionWindow : Window
     private readonly ComboBox _entryTimingModeCombo = new() { Width = 230 };
     private readonly ComboBox _exitModeCombo = new() { Width = 210 };
     private readonly ComboBox _trailMaConditionCombo = new() { Width = 120 };
+    private readonly ComboBox _prevH4DirectionCombo = new() { Width = 120 };
     private readonly ComboBox _prevH4LowMiddleCombo = new() { Width = 160 };
     private readonly ComboBox _currentH4LowMiddleCombo = new() { Width = 170 };
     private readonly ComboBox _duplicateModeCombo = new() { Width = 190 };
@@ -106,52 +135,84 @@ public sealed class ResultExtractionWindow : Window
     private readonly ComboBox _oneMinRsiDirectionCombo = new() { Width = 150 };
     private readonly ComboBox _averageIndicatorFrameCombo = new() { Width = 70 };
     private readonly CheckBox _allowMaxReEntryCheck = new() { Content = "MAX re-entry", IsChecked = true };
-    private readonly CheckBox _lossCooldownCheck = new() { Content = "º’¿˝¡æ∏Ò ¡¯¿‘±›¡ˆ", IsChecked = false };
-    private readonly CheckBox _globalLossCooldownCheck = new() { Content = "º’¿˝»ƒ ¿¸√º ¡ﬂ¡ˆ", IsChecked = false };
-    private readonly CheckBox _useD1BreakFilterCheck = new() { Content = "¿œ∫¿ ¿Ã≈ª « ≈Õ", IsChecked = true };
-    private readonly CheckBox _useD1BodyFilterCheck = new() { Content = "¿œ∫¿ Body « ≈Õ", IsChecked = false };
-    private readonly CheckBox _useD1HighBreakBlockCheck = new() { Content = "D1 ∞Ì∞° ∞ªΩ≈ ±›¡ˆ", IsChecked = false };
-    private readonly CheckBox _useD1HighNearBlockCheck = new() { Content = "D1 ∞Ì∞° ±Ÿ¡¢ ±›¡ˆ", IsChecked = false };
-    private readonly CheckBox _useRolling24hChangeBlockCheck = new() { Content = "24h ªÛΩ¬∑¸ ±›¡ˆ", IsChecked = false };
-    private readonly CheckBox _useRolling24hRankFilterCheck = new() { Content = "24h ªÛΩ¬∑¸ º¯¿ß ±›¡ˆ", IsChecked = false };
-    private readonly CheckBox _skipStoredBreakPrefilterCheck = new() { Content = "H4/15 ¿˙¿Â∞™ ªÁ¿¸« ≈Õ ª˝∑´", IsChecked = false };
-    private readonly CheckBox _ignoreH4InMaxCheck = new() { Content = "MAX ∞ËªÍø°º≠ 4Ω√∞£ ¡¶ø‹", IsChecked = false };
-    private readonly CheckBox _useStopLossCheck = new() { Content = "º’¿˝ ªÁøÎ", IsChecked = true };
-    private readonly CheckBox _useEarlyFifteenStopCheck = new() { Content = "15∫– ¡∂±‚º’¿˝", IsChecked = false };
-    private readonly CheckBox _useWeeklyRiskFifteenAdjustCheck = new() { Content = "¡÷∫¿ 15∫– ∫∏¡§", IsChecked = true };
-    private readonly CheckBox _useH4NotCrossedFifteenAdjustCheck = new() { Content = "H4 πÃµπ∆ƒ 15∫– ∫∏¡§", IsChecked = false };
-    private readonly CheckBox _useH4MiddleFifteenAdjustCheck = new() { Content = "H4 ¡ﬂ¥‹ 15∫– ∫∏¡§", IsChecked = false };
-    private readonly CheckBox _useFifteenRsiWeakeningCheck = new() { Content = "15∫– RSI æ‡»≠", IsChecked = false };
-    private readonly CheckBox _useFiveMinuteBreakFilterCheck = new() { Content = "5∫– ¿Ã≈ª « ≈Õ", IsChecked = false };
-    private readonly CheckBox _useFiveMinuteBreakMaxFilterCheck = new() { Content = "5∫– ¿Ã≈ª √÷¥Î", IsChecked = false };
-    private readonly CheckBox _useThreeMinuteBreakFilterCheck = new() { Content = "3∫– ¿Ã≈ª « ≈Õ", IsChecked = false };
-    private readonly CheckBox _useThreeMinuteBreakMaxFilterCheck = new() { Content = "3∫– ¿Ã≈ª √÷¥Î", IsChecked = false };
-    private readonly CheckBox _useFifteenMinuteBreakFilterCheck = new() { Content = "15∫– ¿Ã≈ª « ≈Õ", IsChecked = false };
-    private readonly CheckBox _useFifteenMinuteBreakMaxFilterCheck = new() { Content = "15∫– ¿Ã≈ª √÷¥Î", IsChecked = false };
-    private readonly CheckBox _useH1BreakFilterCheck = new() { Content = "1Ω√∞£ ¿Ã≈ª « ≈Õ", IsChecked = false };
-    private readonly CheckBox _useH1BreakMaxFilterCheck = new() { Content = "1Ω√∞£ ¿Ã≈ª √÷¥Î", IsChecked = false };
-    private readonly CheckBox _useFifteenGapFilterCheck = new() { Content = "15∫– Gap « ≈Õ", IsChecked = false };
-    private readonly CheckBox _useFifteenGapMaxFilterCheck = new() { Content = "15∫– Gap √÷¥Î", IsChecked = false };
-    private readonly CheckBox _useFifteenBodyMinFilterCheck = new() { Content = "15∫– Body √÷º“", IsChecked = false };
-    private readonly CheckBox _useFifteenBodyFilterCheck = new() { Content = "15∫– Body « ≈Õ", IsChecked = true };
-    private readonly CheckBox _useH1BodyFilterCheck = new() { Content = "1Ω√∞£ Body « ≈Õ", IsChecked = false };
-    private readonly CheckBox _useH4BodyFilterCheck = new() { Content = "4Ω√∞£ Body « ≈Õ", IsChecked = false };
-    private readonly CheckBox _useAverageIndicatorLogCheck = new() { Content = "∆Ú±’¡ˆ«• ∑Œ±◊", IsChecked = false };
-    private readonly CheckBox _useAverageIndicatorFilterCheck = new() { Content = "∆Ú±’¡ˆ«• « ≈Õ", IsChecked = false };
-    private readonly CheckBox _stopOnDieCheck = new() { Content = "Die πﬂª˝ Ω√ ¡æ∑·", IsChecked = true };
-    private readonly Button _quickFifteenShortButton = new() { Content = "15∫– ºÙ º≥¡§", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
-    private readonly Button _quickOneMinuteShortButton = new() { Content = "1∫– ºÙ º≥¡§", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
-    private readonly Button _quickH4ExtremeShortButton = new() { Content = "15∫– ∫–∏Æ ºÙ", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
-    private readonly Button _calcButton = new() { Content = "∞ËªÍ", Width = 90, Height = 30, Margin = new Thickness(16, 0, 0, 0) };
-    private readonly Button _cancelButton = new() { Content = "∞ËªÍ √Îº“", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
-    private readonly Button _toggleLogSizeButton = new() { Content = "∑Œ±◊ ≈©∞‘", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0) };
-    private readonly Button _addCurrentExperimentButton = new() { Content = "«ˆ¿Á º≥¡§ √ﬂ∞°", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
-    private readonly Button _addSweepExperimentButton = new() { Content = "∫Øºˆ Ω∫¿¨ √ﬂ∞°", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
-    private readonly Button _runExperimentsButton = new() { Content = "Ω««Ë Ω««‡", Width = 90, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
-    private readonly Button _stopExperimentsButton = new() { Content = "Ω««Ë ¡ﬂ¡ˆ", Width = 90, Height = 28, Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
-    private readonly Button _clearExperimentsButton = new() { Content = "º±≈√ ªË¡¶", Width = 90, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
-    private readonly Button _openExperimentResultButton = new() { Content = "º±≈√ ∞·∞˙ ∫∏±‚", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
-    private readonly Button _applyExperimentSettingsButton = new() { Content = "º±≈√ º≥¡§ ¿˚øÎ", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly CheckBox _lossCooldownCheck = new() { Content = "ÏÜêÏ†àÏ¢ÖÎ™© ÏßÑÏûÖÍ∏àÏßÄ", IsChecked = false };
+    private readonly CheckBox _globalLossCooldownCheck = new() { Content = "ÏÜêÏ†àÌõÑ Ï†ÑÏ≤¥ Ï§ëÏßÄ", IsChecked = false };
+    private readonly CheckBox _useD1BreakFilterCheck = new() { Content = "ÏùºÎ¥â Ïù¥ÌÉà ÌïÑÌÑ∞", IsChecked = true };
+    private readonly CheckBox _useD1BodyFilterCheck = new() { Content = "ÏùºÎ¥â Body ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useD1HighBreakBlockCheck = new() { Content = "D1 Í≥†Í∞Ä Í∞±Ïã† Í∏àÏßÄ", IsChecked = false };
+    private readonly CheckBox _useD1HighNearBlockCheck = new() { Content = "D1 Í≥†Í∞Ä Í∑ºÏ†ë Í∏àÏßÄ", IsChecked = false };
+    private readonly CheckBox _useRolling24hChangeBlockCheck = new() { Content = "24h ÏÉÅÏäπÎ•† Í∏àÏßÄ", IsChecked = false };
+    private readonly CheckBox _useRolling24hRankFilterCheck = new() { Content = "24h ÏÉÅÏäπÎ•† ÏàúÏúÑ Í∏àÏßÄ", IsChecked = false };
+    private readonly CheckBox _skipStoredBreakPrefilterCheck = new() { Content = "H4/15 Ï†ÄÏû•Í∞í ÏÇ¨Ï†ÑÌïÑÌÑ∞ ÏÉùÎûµ", IsChecked = false };
+    private readonly CheckBox _ignoreH4InMaxCheck = new() { Content = "MAX Í≥ÑÏÇ∞ÏóêÏÑú 4ÏãúÍ∞Ñ Ï†úÏô∏", IsChecked = false };
+    private readonly CheckBox _useStopLossCheck = new() { Content = "ÏÜêÏ†à ÏÇ¨Ïö©", IsChecked = true };
+    private readonly CheckBox _useEarlyFifteenStopCheck = new() { Content = "15Î∂Ñ Ï°∞Í∏∞ÏÜêÏ†à", IsChecked = false };
+    private readonly CheckBox _useWeeklyRiskFifteenAdjustCheck = new() { Content = "Ï£ºÎ¥â 15Î∂Ñ Î≥¥Ï†ï", IsChecked = true };
+    private readonly CheckBox _useH4NotCrossedFifteenAdjustCheck = new() { Content = "H4 ÎØ∏ÎèåÌåå 15Î∂Ñ Î≥¥Ï†ï", IsChecked = false };
+    private readonly CheckBox _useH4MiddleFifteenAdjustCheck = new() { Content = "H4 Ï§ëÎã® 15Î∂Ñ Î≥¥Ï†ï", IsChecked = false };
+    private readonly CheckBox _useH4CurrentMiddleBelowFifteenRsiAdjustCheck = new() { Content = "ÌòÑÏû¨H4 Ï§ëÎã®ÏïÑÎûò 15RSI Î≥¥Ï†ï", IsChecked = false };
+    private readonly CheckBox _useCurrentH4LowMiddleDistanceFilterCheck = new() { Content = "ÌòÑÏû¨H4 Ï†ÄÍ∞Ä Ï§ëÎã®Í±∞Î¶¨ ÏµúÏÜå", IsChecked = false };
+    private readonly CheckBox _useCurrentH4Ma10MiddleDistanceFilterCheck = new() { Content = "ÌòÑÏû¨H4 MA10 Ï§ëÎã®Í±∞Î¶¨ ÏµúÏÜå", IsChecked = false };
+    private readonly CheckBox _useCurrentH4LowMiddleDistanceMaxFilterCheck = new() { Content = "ÌòÑÏû¨H4 Ï†ÄÍ∞Ä Ï§ëÎã®Í±∞Î¶¨ ÏµúÎåÄ", IsChecked = false };
+    private readonly CheckBox _useCurrentH4Ma10MiddleDistanceMaxFilterCheck = new() { Content = "ÌòÑÏû¨H4 MA10 Ï§ëÎã®Í±∞Î¶¨ ÏµúÎåÄ", IsChecked = false };
+    private readonly CheckBox _useH4LowerBelowFifteenRsiMinAdjustCheck = new() { Content = "ÌòÑÏû¨H4 ÌïòÎã®ÏïÑÎûò 15RSI Î≥¥Ï†ï", IsChecked = false };
+    private readonly CheckBox _useH4UpperExtraFilterCheck = new() { Content = "H4 ÏÉÅÎã® ÏúÑ Ï∂îÍ∞Ä ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useFifteenRsiWeakeningCheck = new() { Content = "15Î∂Ñ RSI ÏïΩÌôî", IsChecked = false };
+    private readonly CheckBox _useFiveMinuteBreakFilterCheck = new() { Content = "5Î∂Ñ Ïù¥ÌÉà ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useFiveMinuteBreakMaxFilterCheck = new() { Content = "5Î∂Ñ Ïù¥ÌÉà ÏµúÎåÄ", IsChecked = false };
+    private readonly CheckBox _useThreeMinuteBreakFilterCheck = new() { Content = "3Î∂Ñ Ïù¥ÌÉà ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useThreeMinuteBreakMaxFilterCheck = new() { Content = "3Î∂Ñ Ïù¥ÌÉà ÏµúÎåÄ", IsChecked = false };
+    private readonly CheckBox _useFifteenMinuteBreakFilterCheck = new() { Content = "15Î∂Ñ Ïù¥ÌÉà ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useFifteenMinuteBreakMaxFilterCheck = new() { Content = "15Î∂Ñ Ïù¥ÌÉà ÏµúÎåÄ", IsChecked = false };
+    private readonly CheckBox _useH1BreakFilterCheck = new() { Content = "1ÏãúÍ∞Ñ Ïù¥ÌÉà ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useH1BreakMaxFilterCheck = new() { Content = "1ÏãúÍ∞Ñ Ïù¥ÌÉà ÏµúÎåÄ", IsChecked = false };
+    private readonly CheckBox _useFifteenGapFilterCheck = new() { Content = "15Î∂Ñ Gap ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useFifteenGapMaxFilterCheck = new() { Content = "15Î∂Ñ Gap ÏµúÎåÄ", IsChecked = false };
+    private readonly CheckBox _useFifteenBodyMinFilterCheck = new() { Content = "15Î∂Ñ Body ÏµúÏÜå", IsChecked = false };
+    private readonly CheckBox _useFifteenBodyFilterCheck = new() { Content = "15Î∂Ñ Body ÌïÑÌÑ∞", IsChecked = true };
+    private readonly CheckBox _useH1BodyFilterCheck = new() { Content = "1ÏãúÍ∞Ñ Body ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useH4BodyFilterCheck = new() { Content = "4ÏãúÍ∞Ñ Body ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useAverageIndicatorLogCheck = new() { Content = "ÌèâÍ∑†ÏßÄÌëú Î°úÍ∑∏", IsChecked = false };
+    private readonly CheckBox _useAverageIndicatorFilterCheck = new() { Content = "ÌèâÍ∑†ÏßÄÌëú ÌïÑÌÑ∞", IsChecked = false };
+    private readonly CheckBox _useLongD1CloseAboveMiddleCheck = new() { Content = "ÏßÅÏ†Ñ D1 Ï¢ÖÍ∞Ä > Ï§ëÎã®", IsChecked = false };
+    private readonly CheckBox _useLongH4CloseAboveMiddleCheck = new() { Content = "ÏßÅÏ†Ñ H4 Ï¢ÖÍ∞Ä > Ï§ëÎã®", IsChecked = false };
+    private readonly CheckBox _useLongFifteenCloseAboveMiddleCheck = new() { Content = "ÏßÅÏ†Ñ 15Î∂Ñ Ï¢ÖÍ∞Ä > Ï§ëÎã®", IsChecked = false };
+    private readonly CheckBox _useLongOneMinuteCloseAboveMiddleCheck = new() { Content = "1Î∂Ñ Ï¢ÖÍ∞Ä > MA20", IsChecked = false };
+    private readonly CheckBox _useLongH4BreakCheck = new() { Content = "ÌòÑÏû¨ H4 Ïù¥ÌÉà", IsChecked = false };
+    private readonly ComboBox _longH4BreakBandCombo = new() { Width = 75 };
+    private readonly ComboBox _longH4BreakPriceCombo = new() { Width = 75 };
+    private readonly TextBox _longH4BreakMinText = new() { Text = "3", Width = 60 };
+    private readonly CheckBox _useLongFifteenMa20AboveCheck = new() { Content = "ÌòÑÏû¨ 15Î∂Ñ MA20 ÏúÑ", IsChecked = false };
+    private readonly CheckBox _useLongOneMinuteLowerBreakCheck = new() { Content = "ÌòÑÏû¨ 1Î∂Ñ ÌïòÎã® Ïù¥ÌÉà", IsChecked = false };
+    private readonly TextBox _longOneMinuteLowerBreakMinText = new() { Text = "0", Width = 60 };
+    private readonly CheckBox _includeNoEntryDetailCheck = new() { Content = "NO_ENTRY ÏÉÅÏÑ∏ DIAG", IsChecked = false };
+    private readonly CheckBox _stopOnDieCheck = new() { Content = "Die Î∞úÏÉù Ïãú Ï¢ÖÎ£å", IsChecked = true };
+    private readonly Button _quickFifteenShortButton = new() { Content = "15mver1_4low", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickOneMinuteShortButton = new() { Content = "1Î∂Ñ Ïàè ÏÑ§Ï†ï", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickOneHourShortButton = new() { Content = "1ÏãúÍ∞Ñ Ïàè ÏÑ§Ï†ï", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickFourteenBreakShortButton = new() { Content = "14Ïù¥ÌÉà Ïàè ÏÑ§Ï†ï", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickBtcEth1Button = new() { Content = "BTC/ETH_1", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickBtcEth2Button = new() { Content = "BTC/ETH_2", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickBtcEth3Button = new() { Content = "BTC/ETH_3", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickBtcEth4Button = new() { Content = "BTC/ETH_4", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickBtcEth5Button = new() { Content = "BTC/ETH_5", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickH4ExtremeShortButton = new() { Content = "LeaveCh", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickFifteenH4LowShortButton = new() { Content = "15mver2_4high", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickFifthShortButton = new() { Content = "15mver4", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickSixthShortButton = new() { Content = "15mver3", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickBeforeShortButton = new() { Content = "before_mver5", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickVer6ShortButton = new() { Content = "15mver6", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickLongTrendButton = new() { Content = "Î°± 1Î≤à ÏÑ§Ï†ï", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
+    private readonly Button _calcButton = new() { Content = "Í≥ÑÏÇ∞", Width = 90, Height = 30, Margin = new Thickness(16, 0, 0, 0) };
+    private readonly Button _cancelButton = new() { Content = "Í≥ÑÏÇ∞ Ï∑®ÏÜå", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
+    private readonly Button _toggleLogSizeButton = new() { Content = "Î°úÍ∑∏ ÌÅ¨Í≤å", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0) };
+    private readonly Button _addCurrentExperimentButton = new() { Content = "ÌòÑÏû¨ ÏÑ§Ï†ï Ï∂îÍ∞Ä", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _addSweepExperimentButton = new() { Content = "Î≥ÄÏàò Ïä§Ïúï Ï∂îÍ∞Ä", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _runExperimentsButton = new() { Content = "Ïã§Ìóò Ïã§Ìñâ", Width = 90, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _stopExperimentsButton = new() { Content = "Ïã§Ìóò Ï§ëÏßÄ", Width = 90, Height = 28, Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
+    private readonly Button _clearExperimentsButton = new() { Content = "ÏÑ†ÌÉù ÏÇ≠Ï†ú", Width = 90, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _openExperimentResultButton = new() { Content = "ÏÑ†ÌÉù Í≤∞Í≥º Î≥¥Í∏∞", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _applyExperimentSettingsButton = new() { Content = "ÏÑ†ÌÉù ÏÑ§Ï†ï Ï†ÅÏö©", Width = 110, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
     private readonly ComboBox _experimentVariableCombo = new() { Width = 170 };
     private readonly TextBox _experimentValuesText = new() { Text = "92,94,96", Width = 160 };
     private readonly ObservableCollection<ExtractionExperimentRow> _experiments = new();
@@ -167,6 +228,16 @@ public sealed class ResultExtractionWindow : Window
     };
     private CancellationTokenSource? _batchCts;
     private CancellationTokenSource? _calcCts;
+    private readonly CheckBox _useFifteenLowMa5Check = new() { Content = "15Î∂Ñ Ï†ÄÍ∞Ä > MA5", IsChecked = false };
+    private readonly CheckBox _useFifteenLowMa10Check = new() { Content = "15Î∂Ñ Ï†ÄÍ∞Ä > MA10", IsChecked = false };
+    private readonly CheckBox _useFifteenLowUpperCheck = new() { Content = "15Î∂Ñ Ï†ÄÍ∞Ä > Î≥ºÎ∞¥ ÏÉÅÎã®", IsChecked = false };
+    private readonly CheckBox _useFifteenCposFilterCheck = new() { Content = "15Î∂Ñ CPos ÏµúÏÜå", IsChecked = false };
+    private readonly CheckBox _useFifteenCposMaxFilterCheck = new() { Content = "15Î∂Ñ CPos ÏµúÎåÄ", IsChecked = false };
+    private readonly CheckBox _useCloseMa20DistanceCheck = new() { Content = "Ï¢ÖÍ∞Ä-MA20 Í±∞Î¶¨ ÌïÑÌÑ∞", IsChecked = false };
+    private readonly ComboBox _closeMa20FrameCombo = new() { Width = 65 };
+    private readonly TextBox _closeMa20MinText = new() { Text = "-10", Width = 60 };
+    private readonly TextBox _closeMa20MaxText = new() { Text = "10", Width = 60 };
+    private sealed record CloseMa20Filter(bool Enabled, Granularity Frame, decimal Min, decimal Max);
     private bool _useQuickH4LowRsiReboundPattern;
     private readonly TextBox _resultText = new()
     {
@@ -183,7 +254,10 @@ public sealed class ResultExtractionWindow : Window
         _sourceRows = sourceRows;
         _granularity = granularity;
         _productType = productType;
-        _isLong = false;
+        _isLong = scanMode == ScanMode.LowerSell_CloseBuy;
+        _primaryEntryBandCombo.Items.Add("ÌïòÎã® Ïù¥ÌÉà");
+        _primaryEntryBandCombo.Items.Add("ÏÉÅÎã® ÎèåÌåå");
+        _primaryEntryBandCombo.SelectedIndex = _isLong ? 0 : 1;
         _scanTargetTpPct = targetProfitPct;
         _targetTpText.Text = targetProfitPct.ToString("0.####", CultureInfo.InvariantCulture);
         _extractStartDatePicker.SelectedDate = new DateTime(2025, 1, 1);
@@ -195,59 +269,66 @@ public sealed class ResultExtractionWindow : Window
                 _extractStartDatePicker.SelectedDate = minDate;
         }
 
-        Title = "∞·∞˙√ﬂ√‚";
+        Title = _isLong ? "Í≤∞Í≥ºÏ∂îÏ∂ú (Î°±)" : "Í≤∞Í≥ºÏ∂îÏ∂ú (Ïàè)";
         Width = 1320;
         Height = 820;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        _interestModeCombo.Items.Add("∫π∏Æ: ºˆ¿Õ¿ª ¥Ÿ¿Ω ≈ı¿⁄±›ø° π›øµ");
-        _interestModeCombo.Items.Add("¥‹∏Æ: √ ±‚≈ı¿⁄±› ±‚¡ÿ ∞Ì¡§");
+        _interestModeCombo.Items.Add("Î≥µÎ¶¨: ÏàòÏùµÏùÑ Îã§Ïùå Ìà¨ÏûêÍ∏àÏóê Î∞òÏòÅ");
+        _interestModeCombo.Items.Add("Îã®Î¶¨: Ï¥àÍ∏∞Ìà¨ÏûêÍ∏à Í∏∞Ï§Ä Í≥†Ï†ï");
         _interestModeCombo.SelectedIndex = 0;
 
-        _exitModeCombo.Items.Add("∞Ì¡§ TP");
-        _exitModeCombo.Items.Add("√÷º“¿Õ¿˝ + ∆Æ∑π¿œ∏µ + 1∫– MA");
+        _exitModeCombo.Items.Add("Í≥†Ï†ï TP");
+        _exitModeCombo.Items.Add("ÏµúÏÜåÏùµÏ†à + Ìä∏Î†àÏùºÎßÅ + 1Î∂Ñ MA");
         _exitModeCombo.SelectedIndex = 1;
 
-        _trailMaConditionCombo.Items.Add("MA ¡∂∞« æ¯¿Ω");
-        _trailMaConditionCombo.Items.Add("MA20 ¿ß");
-        _trailMaConditionCombo.Items.Add("MA20 æ∆∑°");
+        _trailMaConditionCombo.Items.Add("MA Ï°∞Í±¥ ÏóÜÏùå");
+        foreach (var label in new[] { "1m", "3m", "5m", "15m", "1h", "4h", "D1" })
+            _closeMa20FrameCombo.Items.Add(label);
+        _closeMa20FrameCombo.SelectedIndex = 3;
+        _trailMaConditionCombo.Items.Add("MA20 ÏúÑ");
+        _trailMaConditionCombo.Items.Add("MA20 ÏïÑÎûò");
         _trailMaConditionCombo.SelectedIndex = 1;
 
-        _duplicateModeCombo.Items.Add("µøΩ√ Ω≈»£ ∏µŒ ¡¯¿‘");
-        _duplicateModeCombo.Items.Add("∞∞¿∫ Ω√∞¢ø£ 1¡æ∏Ò∏∏ ¡¯¿‘");
+        _duplicateModeCombo.Items.Add("ÎèôÏãú Ïã†Ìò∏ Î™®Îëê ÏßÑÏûÖ");
+        _duplicateModeCombo.Items.Add("Í∞ôÏùÄ ÏãúÍ∞ÅÏóî 1Ï¢ÖÎ™©Îßå ÏßÑÏûÖ");
         _duplicateModeCombo.SelectedIndex = 0;
 
-        _oneMinFilterModeCombo.Items.Add("1∫–∫¿ ¿Ã≈ª∑¸ ¡∂∞«∏∏ ªÁøÎ");
-        _oneMinFilterModeCombo.Items.Add("1∫–∫¿ RSI ¡∂∞«∏∏ ªÁøÎ");
-        _oneMinFilterModeCombo.Items.Add("1∫–∫¿ ¿Ã≈ª∑¸∞˙ RSI µ— ¥Ÿ ∏∏¡∑");
-        _oneMinFilterModeCombo.Items.Add("1∫–∫¿ ¿Ã≈ª∑¸ ∂«¥¬ RSI «œ≥™∏∏ ∏∏¡∑");
-        _oneMinFilterModeCombo.Items.Add("1∫–∫¿ RSI <= «œ«— ∂«¥¬ >= ªÛ«—");
-        _oneMinFilterModeCombo.Items.Add("1∫–∫¿ ¿Ã≈ª∑¸ ∂«¥¬ RSI π¸¿ßπ€");
-        _oneMinFilterModeCombo.Items.Add("1∫–∫¿ ¿Ã≈ª∑¸∞˙ RSI π¸¿ßπ€");
+        _oneMinFilterModeCombo.Items.Add("1Î∂ÑÎ¥â Ïù¥ÌÉàÎ•† Ï°∞Í±¥Îßå ÏÇ¨Ïö©");
+        _oneMinFilterModeCombo.Items.Add("1Î∂ÑÎ¥â RSI Ï°∞Í±¥Îßå ÏÇ¨Ïö©");
+        _oneMinFilterModeCombo.Items.Add("1Î∂ÑÎ¥â Ïù¥ÌÉàÎ•†Í≥º RSI Îëò Îã§ ÎßåÏ°±");
+        _oneMinFilterModeCombo.Items.Add("1Î∂ÑÎ¥â Ïù¥ÌÉàÎ•† ÎòêÎäî RSI ÌïòÎÇòÎßå ÎßåÏ°±");
+        _oneMinFilterModeCombo.Items.Add("1Î∂ÑÎ¥â RSI <= ÌïòÌïú ÎòêÎäî >= ÏÉÅÌïú");
+        _oneMinFilterModeCombo.Items.Add("1Î∂ÑÎ¥â Ïù¥ÌÉàÎ•† ÎòêÎäî RSI Î≤îÏúÑÎ∞ñ");
+        _oneMinFilterModeCombo.Items.Add("1Î∂ÑÎ¥â Ïù¥ÌÉàÎ•†Í≥º RSI Î≤îÏúÑÎ∞ñ");
         _oneMinFilterModeCombo.SelectedIndex = 1;
 
-        _entryPriceModeCombo.Items.Add("4Ω√∞£ ªÛ¥‹ + 4Ω√∞£ ¡¯¿‘¿Ã≈ª%");
+        _entryPriceModeCombo.Items.Add(_isLong ? "4ÏãúÍ∞Ñ ÌïòÎã® + 4ÏãúÍ∞Ñ ÏßÑÏûÖÏù¥ÌÉà%" : "4ÏãúÍ∞Ñ ÏÉÅÎã® + 4ÏãúÍ∞Ñ ÏßÑÏûÖÏù¥ÌÉà%");
         _entryPriceModeCombo.SelectedIndex = 0;
 
-        _primaryEntryFrameCombo.Items.Add("15∫–");
-        _primaryEntryFrameCombo.Items.Add("1∫–");
-        _primaryEntryFrameCombo.Items.Add("3∫–");
-        _primaryEntryFrameCombo.Items.Add("5∫–");
-        _primaryEntryFrameCombo.Items.Add("1Ω√∞£");
+        _primaryEntryFrameCombo.Items.Add("15Î∂Ñ");
+        _primaryEntryFrameCombo.Items.Add("1Î∂Ñ");
+        _primaryEntryFrameCombo.Items.Add("3Î∂Ñ");
+        _primaryEntryFrameCombo.Items.Add("5Î∂Ñ");
+        _primaryEntryFrameCombo.Items.Add("1ÏãúÍ∞Ñ");
         _primaryEntryFrameCombo.SelectedIndex = 0;
 
-        _averageIndicatorFrameCombo.Items.Add("1∫–");
-        _averageIndicatorFrameCombo.Items.Add("3∫–");
-        _averageIndicatorFrameCombo.Items.Add("5∫–");
-        _averageIndicatorFrameCombo.Items.Add("15∫–");
-        _averageIndicatorFrameCombo.Items.Add("1Ω√∞£");
-        _averageIndicatorFrameCombo.Items.Add("4Ω√∞£");
+        _longH4BreakBandCombo.Items.Add("ÏÉÅÎã®");
+        _longH4BreakBandCombo.Items.Add("ÌïòÎã®");
+        _longH4BreakBandCombo.SelectedIndex = 0;
+        _longH4BreakPriceCombo.Items.Add("Í≥†Í∞Ä");
+        _longH4BreakPriceCombo.Items.Add("Ï¢ÖÍ∞Ä");
+        _longH4BreakPriceCombo.SelectedIndex = 0;
+
+        _averageIndicatorFrameCombo.Items.Add("1Î∂Ñ");
+        _averageIndicatorFrameCombo.Items.Add("3Î∂Ñ");
+        _averageIndicatorFrameCombo.Items.Add("5Î∂Ñ");
+        _averageIndicatorFrameCombo.Items.Add("15Î∂Ñ");
+        _averageIndicatorFrameCombo.Items.Add("1ÏãúÍ∞Ñ");
+        _averageIndicatorFrameCombo.Items.Add("4ÏãúÍ∞Ñ");
         _averageIndicatorFrameCombo.SelectedIndex = 4;
 
-        _entryTimingModeCombo.Items.Add("±‚¡∏ MAX πÊΩƒ");
-        _entryTimingModeCombo.Items.Add("ªÁøÎ¿⁄¡§¿« 15m/1m ¡∂∞«");
-        _entryTimingModeCombo.Items.Add("ªÁøÎ¿⁄¡§¿«2 15m/1m ¡∂∞«");
-        _entryTimingModeCombo.Items.Add("¡˜¿¸15 Upper + «ˆ¿Á15 Close");
+        _entryTimingModeCombo.Items.Add("Í∏∞Ï°¥ MAX Î∞©Ïãù");
         _entryTimingModeCombo.SelectedIndex = 0;
 
         _oneMinRsiDirectionCombo.Items.Add("RSI <= N");
@@ -255,95 +336,139 @@ public sealed class ResultExtractionWindow : Window
         _oneMinRsiDirectionCombo.Items.Add("RSI <= Low OR >= High");
         _oneMinRsiDirectionCombo.SelectedIndex = 1;
 
-        _experimentVariableCombo.Items.Add("«ˆ¿Á15∫– RSI √÷¥Î");
-        _experimentVariableCombo.Items.Add("«ˆ¿Á15∫– RSI √÷º“");
-        _experimentVariableCombo.Items.Add("¡˜¿¸15∫– RSI √÷º“");
-        _experimentVariableCombo.Items.Add("15∫– Body √÷¥Î");
-        _experimentVariableCombo.Items.Add("1Ω√∞£ Body √÷¥Î");
-        _experimentVariableCombo.Items.Add("4Ω√∞£ Body √÷¥Î");
-        _experimentVariableCombo.Items.Add("D1 √÷º“ ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("D1 Body √÷¥Î");
-        _experimentVariableCombo.Items.Add("D1 ∞Ì∞° √÷±Ÿ N¿œ");
-        _experimentVariableCombo.Items.Add("D1 ∞Ì∞° ±Ÿ¡¢%");
-        _experimentVariableCombo.Items.Add("24h ªÛΩ¬∑¸ √÷¥Î");
-        _experimentVariableCombo.Items.Add("24h º¯¿ß ªÛ¿ß N");
-        _experimentVariableCombo.Items.Add("24h √÷º“ªÛΩ¬");
-        _experimentVariableCombo.Items.Add("4Ω√∞£ √÷¥Î ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("4Ω√∞£ √÷º“ ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("4Ω√∞£ RSI √÷º“");
-        _experimentVariableCombo.Items.Add("4Ω√∞£ RSI √÷¥Î");
-        _experimentVariableCombo.Items.Add("4Ω√∞£ ¡¯¿‘ ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("H4 ∞Ê∞˙∫– √÷º“");
-        _experimentVariableCombo.Items.Add("√÷±Ÿ4H 15∫– ¿Ã≈ª»Ωºˆ");
-        _experimentVariableCombo.Items.Add("¡÷ ¡¯¿‘ «¡∑π¿”");
-        _experimentVariableCombo.Items.Add("¡÷ ¡¯¿‘ ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("≈∏¡° ¡∂∞«");
-        _experimentVariableCombo.Items.Add("1∫– √÷º“ ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("1∫– ¡∂∞« πÊΩƒ");
-        _experimentVariableCombo.Items.Add("5∫– √÷º“ ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("5∫– √÷¥Î ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("3∫– √÷º“ ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("3∫– √÷¥Î ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("15∫– « ≈Õ √÷º“ ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("15∫– « ≈Õ √÷¥Î ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("1Ω√∞£ √÷º“ ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("1Ω√∞£ √÷¥Î ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("15∫– Gap √÷º“");
-        _experimentVariableCombo.Items.Add("15∫– Gap √÷¥Î");
-        _experimentVariableCombo.Items.Add("15∫– Body √÷º“");
-        _experimentVariableCombo.Items.Add("∆Ú±’ ±‚¡ÿ∫¿ºˆ");
-        _experimentVariableCombo.Items.Add("∆Ú±’ «¡∑π¿”");
-        _experimentVariableCombo.Items.Add("∆Ú±’ Bx √÷º“");
-        _experimentVariableCombo.Items.Add("∆Ú±’ Bx √÷¥Î");
-        _experimentVariableCombo.Items.Add("∆Ú±’ Rx √÷º“");
-        _experimentVariableCombo.Items.Add("∆Ú±’ Rx √÷¥Î");
-        _experimentVariableCombo.Items.Add("15∫– ∞Ì¡° ¿Á¡¢±Ÿ");
-        _experimentVariableCombo.Items.Add("√÷º“¿Õ¿˝");
-        _experimentVariableCombo.Items.Add("∆Æ∑π¿œ∏µ");
-        _experimentVariableCombo.Items.Add("1∫– MA ±‚∞£");
-        _experimentVariableCombo.Items.Add("º’¿˝∑¸");
-        _experimentVariableCombo.Items.Add("∫∏¿Ø¿œºˆ º’¿˝");
-        _experimentVariableCombo.Items.Add("¡∂±‚º’¿˝ 15∫– ¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("¡∂±‚º’¿˝ Body");
-        _experimentVariableCombo.Items.Add("¡∂±‚º’¿˝ º’Ω«∑¸");
-        _experimentVariableCombo.Items.Add("¡∂±‚º’¿˝ H4¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("¡∂±‚º’¿˝ D1¿Ã≈ª");
-        _experimentVariableCombo.Items.Add("¡∂±‚º’¿˝ D1 Body");
-        _experimentVariableCombo.Items.Add("¡∂±‚º’¿˝ CPos");
-        _experimentVariableCombo.Items.Add("¿Õ¿˝ πÊΩƒ");
-        _experimentVariableCombo.Items.Add("MA ¡∂∞«");
+        _experimentVariableCombo.Items.Add("ÌòÑÏû¨15Î∂Ñ RSI ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("ÌòÑÏû¨15Î∂Ñ RSI ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("ÏßÅÏ†Ñ15Î∂Ñ RSI ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("ÏßÅÏ†Ñ15Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ Body ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("1ÏãúÍ∞Ñ Body ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("4ÏãúÍ∞Ñ Body ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("D1 ÏµúÏÜå Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("D1 Body ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("D1 Í≥†Í∞Ä ÏµúÍ∑º NÏùº");
+        _experimentVariableCombo.Items.Add("D1 Í≥†Í∞Ä Í∑ºÏ†ë%");
+        _experimentVariableCombo.Items.Add("24h ÏÉÅÏäπÎ•† ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("24h ÏàúÏúÑ ÏÉÅÏúÑ N");
+        _experimentVariableCombo.Items.Add("24h ÏµúÏÜåÏÉÅÏäπ");
+        _experimentVariableCombo.Items.Add("4ÏãúÍ∞Ñ ÏµúÎåÄ Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("4ÏãúÍ∞Ñ ÏµúÏÜå Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("ÏßÅÏ†Ñ H4 Ï∫îÎì§ Î∞©Ìñ•");
+        _experimentVariableCombo.Items.Add(_isLong ? "ÌòÑÏû¨H4 Í≥†Í∞Ä-Ï§ëÎã® Í±∞Î¶¨ ÏµúÏÜå" : "ÌòÑÏû¨H4 Ï†ÄÍ∞Ä-Ï§ëÎã® Í±∞Î¶¨ ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add(_isLong ? "ÌòÑÏû¨H4 Í≥†Í∞Ä-Ï§ëÎã® Í±∞Î¶¨ ÏµúÎåÄ" : "ÌòÑÏû¨H4 Ï†ÄÍ∞Ä-Ï§ëÎã® Í±∞Î¶¨ ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("ÌòÑÏû¨H4 MA10-Ï§ëÎã® Í±∞Î¶¨ ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("ÌòÑÏû¨H4 MA10-Ï§ëÎã® Í±∞Î¶¨ ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("4ÏãúÍ∞Ñ RSI ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("4ÏãúÍ∞Ñ RSI ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("4ÏãúÍ∞Ñ ÏßÑÏûÖ Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("H4 Í≤ΩÍ≥ºÎ∂Ñ ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("ÏµúÍ∑º4H 15Î∂Ñ Ïù¥ÌÉàÌöüÏàò");
+        _experimentVariableCombo.Items.Add("Ï£º ÏßÑÏûÖ ÌîÑÎ†àÏûÑ");
+        _experimentVariableCombo.Items.Add("Ï£º ÏßÑÏûÖ Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("1Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("1Î∂Ñ Ï°∞Í±¥ Î∞©Ïãù");
+        _experimentVariableCombo.Items.Add("5Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("5Î∂Ñ ÏµúÎåÄ Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("3Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("3Î∂Ñ ÏµúÎåÄ Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ ÌïÑÌÑ∞ ÏµúÏÜå Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ ÌïÑÌÑ∞ ÏµúÎåÄ Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("1ÏãúÍ∞Ñ ÏµúÏÜå Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("1ÏãúÍ∞Ñ ÏµúÎåÄ Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ Gap ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ Gap ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ Ï†ÄÍ∞Ä MA5 Í±∞Î¶¨%");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ Ï†ÄÍ∞Ä MA10 Í±∞Î¶¨%");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ Ï†ÄÍ∞Ä Î≥ºÎ∞¥ÏÉÅÎã® Í±∞Î¶¨%");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ CPos ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ CPos ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ Body ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("ÌèâÍ∑† Í∏∞Ï§ÄÎ¥âÏàò");
+        _experimentVariableCombo.Items.Add("ÌèâÍ∑† ÌîÑÎ†àÏûÑ");
+        _experimentVariableCombo.Items.Add("ÌèâÍ∑† Bx ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("ÌèâÍ∑† Bx ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("ÌèâÍ∑† Rx ÏµúÏÜå");
+        _experimentVariableCombo.Items.Add("ÌèâÍ∑† Rx ÏµúÎåÄ");
+        _experimentVariableCombo.Items.Add("15Î∂Ñ Í≥†Ï†ê Ïû¨Ï†ëÍ∑º");
+        _experimentVariableCombo.Items.Add("ÏµúÏÜåÏùµÏ†à");
+        _experimentVariableCombo.Items.Add("Ìä∏Î†àÏùºÎßÅ");
+        _experimentVariableCombo.Items.Add("1Î∂Ñ MA Í∏∞Í∞Ñ");
+        _experimentVariableCombo.Items.Add("ÏÜêÏ†àÎ•†");
+        _experimentVariableCombo.Items.Add("Î≥¥Ïú†ÏùºÏàò ÏÜêÏ†à");
+        _experimentVariableCombo.Items.Add("Ï°∞Í∏∞ÏÜêÏ†à 15Î∂Ñ Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("Ï°∞Í∏∞ÏÜêÏ†à Body");
+        _experimentVariableCombo.Items.Add("Ï°∞Í∏∞ÏÜêÏ†à ÏÜêÏã§Î•†");
+        _experimentVariableCombo.Items.Add("Ï°∞Í∏∞ÏÜêÏ†à H4Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("Ï°∞Í∏∞ÏÜêÏ†à D1Ïù¥ÌÉà");
+        _experimentVariableCombo.Items.Add("Ï°∞Í∏∞ÏÜêÏ†à D1 Body");
+        _experimentVariableCombo.Items.Add("Ï°∞Í∏∞ÏÜêÏ†à CPos");
+        _experimentVariableCombo.Items.Add("ÏùµÏ†à Î∞©Ïãù");
+        if (_isLong)
+        {
+            _experimentVariableCombo.Items.Add("Î°± H4 Ïù¥ÌÉà ÏµúÏÜå");
+            _experimentVariableCombo.Items.Add("Î°± H4 Í∏∞Ï§Ä Î∞¥Îìú");
+            _experimentVariableCombo.Items.Add("Î°± H4 Í∏∞Ï§Ä Í∞ÄÍ≤©");
+            _experimentVariableCombo.Items.Add("Î°± 1Î∂Ñ ÌïòÎã® Ïù¥ÌÉà ÏµúÏÜå");
+        }
+        _experimentVariableCombo.Items.Add("MA Ï°∞Í±¥");
         _experimentVariableCombo.SelectedIndex = 0;
 
-        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "º¯º≠", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.Order)), Width = 45 });
-        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "¿Ã∏ß", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.Name)), Width = 140 });
-        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "∫Ø∞Ê∞™", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.ChangeText)), Width = 190 });
-        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "ªÛ≈¬", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.Status)), Width = 80 });
-        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "√÷¡æ±›æ◊", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.FinalAmount)), Width = 105 });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "ÏàúÏÑú", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.Order)), Width = 45 });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "Ïù¥Î¶Ñ", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.Name)), Width = 140 });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "Î≥ÄÍ≤ΩÍ∞í", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.ChangeText)), Width = 190 });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "ÏÉÅÌÉú", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.Status)), Width = 80 });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "ÏµúÏ¢ÖÍ∏àÏï°", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.FinalAmount)), Width = 105 });
         _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "WIN", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.Wins)), Width = 55 });
-        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "LOSS", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.Losses)), Width = 60 });
-        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "∫∏¿Øº’¿˝", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.TimeStops)), Width = 70 });
-        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "º¯º’¿Õ", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.NetProfit)), Width = 105 });
-        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "∆ƒ¿œ", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.ResultPath)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "ÏÜêÏ†à", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.Losses)), Width = 60 });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "Ìä∏Î†àÏùºÏÜêÏã§", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.TrailingLosses)), Width = 85 });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "Î≥¥Ïú†ÏÜêÏ†à", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.TimeStops)), Width = 70 });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "ÏàúÏÜêÏùµ", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.NetProfit)), Width = 105 });
+        _experimentsGrid.Columns.Add(new DataGridTextColumn { Header = "ÌååÏùº", Binding = new System.Windows.Data.Binding(nameof(ExtractionExperimentRow.ResultPath)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         _experimentsGrid.ItemsSource = _experiments;
 
-        _useStopLossCheck.Content = "º’¿˝ ªÁøÎ";
+        _useStopLossCheck.Content = "ÏÜêÏ†à ÏÇ¨Ïö©";
         _useStopLossCheck.IsChecked = true;
 
-        _prevH4LowMiddleCombo.Items.Add("ªÁøÎ æ» «‘");
-        _prevH4LowMiddleCombo.Items.Add("¡˜¿¸ 4Ω√∞£ ¿˙∞° > ¡ﬂ¥‹");
-        _prevH4LowMiddleCombo.Items.Add("¡˜¿¸ 4Ω√∞£ ¿˙∞° < ¡ﬂ¥‹");
+        _prevH4DirectionCombo.Items.Add("ÏÇ¨Ïö© Ïïà Ìï®");
+        _prevH4DirectionCombo.Items.Add("ÏñëÎ¥âÎßå");
+        _prevH4DirectionCombo.Items.Add("ÏùåÎ¥âÎßå");
+        _prevH4DirectionCombo.SelectedIndex = 0;
+        _prevH4LowMiddleCombo.Items.Add("ÏÇ¨Ïö© Ïïà Ìï®");
+        _prevH4LowMiddleCombo.Items.Add(_isLong ? "ÏßÅÏ†Ñ 4ÏãúÍ∞Ñ Í≥†Í∞Ä < Ï§ëÎã®" : "ÏßÅÏ†Ñ 4ÏãúÍ∞Ñ Ï†ÄÍ∞Ä > Ï§ëÎã®");
+        _prevH4LowMiddleCombo.Items.Add(_isLong ? "ÏßÅÏ†Ñ 4ÏãúÍ∞Ñ Í≥†Í∞Ä > Ï§ëÎã®" : "ÏßÅÏ†Ñ 4ÏãúÍ∞Ñ Ï†ÄÍ∞Ä < Ï§ëÎã®");
+        _prevH4DirectionCombo.SelectedIndex = 0;
         _prevH4LowMiddleCombo.SelectedIndex = 0;
 
-        _currentH4LowMiddleCombo.Items.Add("ªÁøÎ æ» «‘");
-        _currentH4LowMiddleCombo.Items.Add("«ˆ¿Á 4Ω√∞£ ¿˙∞° > ¡ﬂ¥‹");
-        _currentH4LowMiddleCombo.Items.Add("«ˆ¿Á 4Ω√∞£ ¿˙∞° < ¡ﬂ¥‹");
+        _currentH4LowMiddleCombo.Items.Add("ÏÇ¨Ïö© Ïïà Ìï®");
+        _currentH4LowMiddleCombo.Items.Add(_isLong ? "ÌòÑÏû¨ 4ÏãúÍ∞Ñ Í≥†Í∞Ä < Ï§ëÎã®" : "ÌòÑÏû¨ 4ÏãúÍ∞Ñ Ï†ÄÍ∞Ä > Ï§ëÎã®");
+        _currentH4LowMiddleCombo.Items.Add(_isLong ? "ÌòÑÏû¨ 4ÏãúÍ∞Ñ Í≥†Í∞Ä > Ï§ëÎã®" : "ÌòÑÏû¨ 4ÏãúÍ∞Ñ Ï†ÄÍ∞Ä < Ï§ëÎã®");
         _currentH4LowMiddleCombo.SelectedIndex = 0;
 
         _calcButton.Click += async (_, _) => await CalculateAsync();
         _cancelButton.Click += (_, _) => _calcCts?.Cancel();
         _quickFifteenShortButton.Click += (_, _) => ApplyQuickFifteenShortPreset();
         _quickOneMinuteShortButton.Click += (_, _) => ApplyQuickOneMinuteShortPreset();
+        _quickOneHourShortButton.Click += (_, _) => ApplyQuickOneHourShortPreset();
+        _quickBtcEth1Button.Click += (_, _) => ApplyQuickBtcEth1Preset();
+        _quickBtcEth2Button.Click += (_, _) => ApplyQuickBtcEth2Preset();
+        _quickBtcEth3Button.Click += (_, _) => ApplyQuickBtcEth3Preset();
+        _quickBtcEth4Button.Click += (_, _) => ApplyQuickBtcEth4Preset();
+        _quickBtcEth5Button.Click += (_, _) => ApplyQuickBtcEth5Preset();
+        _quickBtcEth6Button.Click += (_, _) => ApplyQuickBtcEth6Preset();
+        _quickBtcEth7Button.Click += (_, _) => ApplyQuickBtcEth7Preset();
+        _quickBtcEthBtm1Button.Click += (_, _) => ApplyQuickBtcEthBtm1Preset();
+        _quickFourteenBreakShortButton.Click += (_, _) => ApplyQuickFourteenBreakShortPreset();
         _quickH4ExtremeShortButton.Click += (_, _) => ApplyQuickH4ExtremeShortPreset();
+        _quickFifteenH4LowShortButton.Click += (_, _) => ApplyQuickFifteenH4LowShortPreset();
+        _quickFifthShortButton.Click += (_, _) => ApplyQuickFifthShortPreset();
+        _quickSixthShortButton.Click += (_, _) => ApplyQuickSixthShortPreset();
+        _quickBeforeShortButton.Click += (_, _) => ApplyQuickBeforeShortPreset();
+        _quickVer6ShortButton.Click += (_, _) => ApplyQuickVer6ShortPreset();
+        _quickVer7ShortButton.Click += (_, _) => ApplyQuickVer7ShortPreset();
+        _clearEntryFiltersButton.Click += (_, _) => ClearEntryFilters();
+        _temporarySaveButton.Click += (_, _) => SaveTemporarySettings();
+        _temporaryLoadButton.Click += (_, _) => LoadTemporarySettings();
+        _quickLongTrendButton.Click += (_, _) => ApplyQuickLongTrendPreset();
+        _quickBtcEthLong1Button.Click += (_, _) => ApplyQuickBtcEthLong1Preset();
         _addCurrentExperimentButton.Click += (_, _) => AddCurrentExperiment();
         _addSweepExperimentButton.Click += (_, _) => AddSweepExperiments();
         _runExperimentsButton.Click += async (_, _) => await RunExperimentsAsync();
@@ -356,8 +481,35 @@ public sealed class ResultExtractionWindow : Window
         _openExperimentResultButton.Click += (_, _) => OpenSelectedExperimentResult();
         _applyExperimentSettingsButton.Click += (_, _) => ApplySelectedExperimentSettings();
 
+        if (_isLong)
+        {
+            _useCurrentH4LowMiddleDistanceFilterCheck.Content = "ÌòÑÏû¨H4 Í≥†Í∞Ä Ï§ëÎã®Í±∞Î¶¨ ÏµúÏÜå";
+            _useCurrentH4LowMiddleDistanceMaxFilterCheck.Content = "ÌòÑÏû¨H4 Í≥†Í∞Ä Ï§ëÎã®Í±∞Î¶¨ ÏµúÎåÄ";
+            _useH4UpperExtraFilterCheck.Content = "H4 ÌïòÎã® ÏïÑÎûò Ï∂îÍ∞Ä ÌïÑÌÑ∞";
+            _quickFifteenShortButton.Visibility = Visibility.Collapsed;
+            _quickOneMinuteShortButton.Visibility = Visibility.Collapsed;
+            _quickOneHourShortButton.Visibility = Visibility.Collapsed;
+            _quickFourteenBreakShortButton.Visibility = Visibility.Collapsed;
+            _quickBtcEth1Button.Visibility = Visibility.Collapsed;
+            _quickBtcEth2Button.Visibility = Visibility.Collapsed;
+            _quickBtcEth3Button.Visibility = Visibility.Collapsed;
+            _quickBtcEth4Button.Visibility = Visibility.Collapsed;
+            _quickBtcEth5Button.Visibility = Visibility.Collapsed;
+            _quickBtcEth6Button.Visibility = Visibility.Collapsed;
+            _quickBtcEth7Button.Visibility = Visibility.Collapsed;
+            _quickBtcEthBtm1Button.Visibility = Visibility.Collapsed;
+            _quickH4ExtremeShortButton.Visibility = Visibility.Collapsed;
+            _quickFifteenH4LowShortButton.Visibility = Visibility.Collapsed;
+            _quickFifthShortButton.Visibility = Visibility.Collapsed;
+            _quickSixthShortButton.Visibility = Visibility.Collapsed;
+            _quickBeforeShortButton.Visibility = Visibility.Collapsed;
+            _quickVer6ShortButton.Visibility = Visibility.Collapsed;
+            _quickVer7ShortButton.Visibility = Visibility.Collapsed;
+            _quickLongTrendButton.Visibility = Visibility.Visible;
+            _quickBtcEthLong1Button.Visibility = Visibility.Visible;
+        }
+
         Content = BuildContent();
-        _ = CalculateAsync();
     }
 
     private UIElement BuildContent()
@@ -375,163 +527,232 @@ public sealed class ResultExtractionWindow : Window
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
 
-        panel.Children.Add(Section("ƒ¸ º≥¡§",
+        panel.Children.Add(Section("ÌÄµ ÏÑ§Ï†ï",
             Row(
             _quickFifteenShortButton,
+            _quickFifteenH4LowShortButton,
+            _quickSixthShortButton,
+            _quickFifthShortButton,
+            _quickBeforeShortButton,
+            _quickVer6ShortButton,
+            _quickVer7ShortButton,
+            _quickH4ExtremeShortButton,
+            _quickLongTrendButton),
+            Row(
             _quickOneMinuteShortButton,
-            _quickH4ExtremeShortButton)));
+            _quickOneHourShortButton,
+            _quickFourteenBreakShortButton),
+            Row(_quickBtcEthLong1Button, _quickBtcEth1Button, _quickBtcEth2Button, _quickBtcEth3Button, _quickBtcEth4Button, _quickBtcEth5Button, _quickBtcEth6Button, _quickBtcEth7Button),
+            Row(_quickBtcEthBtm1Button)));
 
-        panel.Children.Add(Section("¿⁄±› / ∫∏¿Ø",
+        panel.Children.Add(Section("ÏûêÍ∏à / Î≥¥Ïú†",
             Row(
-            Labeled("√ ±‚ ≈ı¿⁄±›", _initialCapitalText),
-            Labeled("ºˆ¿Õ π›øµ πÊΩƒ", _interestModeCombo),
-            Labeled("∏Ò«• ¿Õ¿˝∑¸%", _targetTpText),
-            Labeled("Ω√µÂ ∫–«“∞™", _entryDivisorText),
-            Labeled("∑ππˆ∏Æ¡ˆ πËºˆ", _leverageText),
-            Labeled("√÷¥Î µøΩ√∫∏¿Ø", _maxConcurrentPositionsText),
-            Labeled("µø¿œ¡æ∏Ò ¿Á¡¯¿‘ ¥Î±‚(h)", _cooldownHoursText),
-            Labeled("µøΩ√ Ω≈»£ √≥∏Æ", _duplicateModeCombo))));
+            Labeled("Ï¥àÍ∏∞ Ìà¨ÏûêÍ∏à", _initialCapitalText),
+            Labeled("ÏàòÏùµ Î∞òÏòÅ Î∞©Ïãù", _interestModeCombo),
+            Labeled("Î™©Ìëú ÏùµÏ†àÎ•†%", _targetTpText),
+            Labeled("ÏãúÎìú Î∂ÑÌï†Í∞í", _entryDivisorText),
+            Labeled("Î†àÎ≤ÑÎ¶¨ÏßÄ Î∞∞Ïàò", _leverageText),
+            Labeled("ÏµúÎåÄ ÎèôÏãúÎ≥¥Ïú†", _maxConcurrentPositionsText),
+            _clearEntryFiltersButton,
+            _temporarySaveButton,
+            _temporaryLoadButton,
+            Labeled("ÎèôÏùºÏ¢ÖÎ™© Ïû¨ÏßÑÏûÖ ÎåÄÍ∏∞(h)", _cooldownHoursText),
+            Labeled("ÎèôÏãú Ïã†Ìò∏ Ï≤òÎ¶¨", _duplicateModeCombo))));
 
-        panel.Children.Add(Section("¡÷ ¡¯¿‘ ¡∂∞«",
+        panel.Children.Add(Section("Ï£º ÏßÑÏûÖ Ï°∞Í±¥",
             Row(
-            Labeled("¡÷ ¡¯¿‘ «¡∑π¿”", _primaryEntryFrameCombo),
-            Labeled("¡÷ ¡¯¿‘ ¿Ã≈ª%", _minFifteenBreakText),
-            Labeled("¡¯¿‘∞° ±‚¡ÿ", _entryPriceModeCombo),
-            Labeled("4Ω√∞£ ¡¯¿‘ ¿Ã≈ª%", _entryBreakText),
-            Labeled("≈∏¡° ¡∂∞«", _entryTimingModeCombo),
+            Labeled("Ï£º ÏßÑÏûÖ ÌîÑÎ†àÏûÑ", _primaryEntryFrameCombo),
+            Labeled("Ï£º ÏßÑÏûÖ Ïù¥ÌÉà%", _minFifteenBreakText),
+            Labeled("ÏßÑÏûÖÍ∞Ä Í∏∞Ï§Ä", _entryPriceModeCombo),
+            Labeled("4ÏãúÍ∞Ñ ÏßÑÏûÖ Ïù¥ÌÉà%", _entryBreakText),
+            Labeled("Ï£º ÏßÑÏûÖ Î∞¥Îìú", _primaryEntryBandCombo),
+            Labeled("ÌÉÄÏ†ê Ï°∞Í±¥", _entryTimingModeCombo),
             _skipStoredBreakPrefilterCheck)));
 
-        panel.Children.Add(Section("∫∏¡∂ ¿Ã≈ª « ≈Õ",
+        panel.Children.Add(Section("Î≥¥Ï°∞ Ïù¥ÌÉà ÌïÑÌÑ∞",
             Row(
-            Labeled("1∫– ¡∂∞« πÊΩƒ", _oneMinFilterModeCombo),
-            Labeled("1∫– √÷º“ ¿Ã≈ª%", _minOneMinBreakText),
-            Labeled("1∫– RSI «œ«—", _maxRsiText),
-            Labeled("1∫– RSI ¡∂∞«", _oneMinRsiDirectionCombo),
-            Labeled("1∫– RSI ªÛ«—", _upperRsiText)),
+            Labeled("1Î∂Ñ Ï°∞Í±¥ Î∞©Ïãù", _oneMinFilterModeCombo),
+            Labeled("1Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà%", _minOneMinBreakText),
+            Labeled("1Î∂Ñ RSI ÌïòÌïú", _maxRsiText),
+            Labeled("1Î∂Ñ RSI Ï°∞Í±¥", _oneMinRsiDirectionCombo),
+            Labeled("1Î∂Ñ RSI ÏÉÅÌïú", _upperRsiText)),
             Row(
             _useThreeMinuteBreakFilterCheck,
-            Labeled("3∫– √÷º“ ¿Ã≈ª%", _minThreeMinuteBreakText),
+            Labeled("3Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà%", _minThreeMinuteBreakText),
             _useThreeMinuteBreakMaxFilterCheck,
-            Labeled("3∫– √÷¥Î ¿Ã≈ª%", _maxThreeMinuteBreakText),
+            Labeled("3Î∂Ñ ÏµúÎåÄ Ïù¥ÌÉà%", _maxThreeMinuteBreakText),
             _useFiveMinuteBreakFilterCheck,
-            Labeled("5∫– √÷º“ ¿Ã≈ª%", _minFiveMinuteBreakText),
+            Labeled("5Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà%", _minFiveMinuteBreakText),
             _useFiveMinuteBreakMaxFilterCheck,
-            Labeled("5∫– √÷¥Î ¿Ã≈ª%", _maxFiveMinuteBreakText)),
+            Labeled("5Î∂Ñ ÏµúÎåÄ Ïù¥ÌÉà%", _maxFiveMinuteBreakText)),
             Row(
             _useFifteenMinuteBreakFilterCheck,
-            Labeled("15∫– √÷º“ ¿Ã≈ª%", _minFifteenMinuteBreakFilterText),
+            Labeled("15Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà%", _minFifteenMinuteBreakFilterText),
             _useFifteenMinuteBreakMaxFilterCheck,
-            Labeled("15∫– √÷¥Î ¿Ã≈ª%", _maxFifteenMinuteBreakFilterText),
+            Labeled("15Î∂Ñ ÏµúÎåÄ Ïù¥ÌÉà%", _maxFifteenMinuteBreakFilterText),
             _useH1BreakFilterCheck,
-            Labeled("1Ω√∞£ √÷º“ ¿Ã≈ª%", _minH1BreakText),
+            Labeled("1ÏãúÍ∞Ñ ÏµúÏÜå Ïù¥ÌÉà%", _minH1BreakText),
             _useH1BreakMaxFilterCheck,
-            Labeled("1Ω√∞£ √÷¥Î ¿Ã≈ª%", _maxH1BreakText))));
+            Labeled("1ÏãúÍ∞Ñ ÏµúÎåÄ Ïù¥ÌÉà%", _maxH1BreakText))));
 
-        panel.Children.Add(Section("15∫– ¡∂∞«",
+        panel.Children.Add(Section("15Î∂Ñ Ï°∞Í±¥",
+            Row(_usePrevFifteenBreakCheck, Labeled("ÏßÅÏ†Ñ15Î∂Ñ Ï¢ÖÍ∞Ä ÏµúÏÜå Ïù¥ÌÉà%", _minPrevFifteenBreakText)),
             Row(
-            Labeled("¡˜¿¸15∫– RSI √÷º“", _minPrevFifteenRsiText),
-            Labeled("«ˆ¿Á15∫– RSI √÷º“", _minCurrentFifteenRsiText),
-            Labeled("«ˆ¿Á15∫– RSI √÷¥Î", _maxCurrentFifteenRsiText),
-            Labeled("15∫– ∞Ì¡° ¿Á¡¢±Ÿ%", _fifteenHighReapproachPctText),
+            Labeled("ÏßÅÏ†Ñ15Î∂Ñ RSI ÏµúÏÜå", _minPrevFifteenRsiText),
+            Labeled("ÌòÑÏû¨15Î∂Ñ RSI ÏµúÏÜå", _minCurrentFifteenRsiText),
+            Labeled("ÌòÑÏû¨15Î∂Ñ RSI ÏµúÎåÄ", _maxCurrentFifteenRsiText),
+            Labeled("15Î∂Ñ Í≥†Ï†ê Ïû¨Ï†ëÍ∑º%", _fifteenHighReapproachPctText),
             _useFifteenRsiWeakeningCheck),
             Row(
             _useFifteenGapFilterCheck,
-            Labeled("15∫– Gap √÷º“%", _minFifteenGapText),
+            Labeled("15Î∂Ñ Gap ÏµúÏÜå%", _minFifteenGapText),
             _useFifteenGapMaxFilterCheck,
-            Labeled("15∫– Gap √÷¥Î%", _maxFifteenGapText),
+            Labeled("15Î∂Ñ Gap ÏµúÎåÄ%", _maxFifteenGapText),
+            _useFifteenLowMa5Check,
+            Labeled("15Î∂Ñ Ï†ÄÍ∞Ä MA5 Í±∞Î¶¨%", _fifteenLowMa5DistanceText),
+            _useFifteenLowMa10Check,
+            Labeled("15Î∂Ñ Ï†ÄÍ∞Ä MA10 Í±∞Î¶¨%", _fifteenLowMa10DistanceText),
+            _useFifteenLowUpperCheck,
+            Labeled("15Î∂Ñ Ï†ÄÍ∞Ä Î≥ºÎ∞¥ÏÉÅÎã® Í±∞Î¶¨%", _fifteenLowUpperDistanceText),
+            _useFifteenCposFilterCheck,
+            Labeled("15Î∂Ñ CPos ÏµúÏÜå", _minFifteenCposText),
+            _useFifteenCposMaxFilterCheck,
+            Labeled("15Î∂Ñ CPos ÏµúÎåÄ", _maxFifteenCposText),
             _useFifteenBodyMinFilterCheck,
-            Labeled("15∫– Body √÷º“%", _minFifteenBodyText),
+            Labeled("15Î∂Ñ Body ÏµúÏÜå%", _minFifteenBodyText),
             _useFifteenBodyFilterCheck,
-            Labeled("15∫– Body √÷¥Î%", _maxFifteenBodyText),
+            Labeled("15Î∂Ñ Body ÏµúÎåÄ%", _maxFifteenBodyText),
             _useWeeklyRiskFifteenAdjustCheck,
-            Labeled("¡÷∫¿ æ¯¿ΩΩ√ 15∫–%", _weeklyNoBollingerFifteenBreakText),
-            Labeled("¡÷∫¿ «œ¥‹Ω√ 15∫–%", _weeklyLowerBreakFifteenBreakText))));
+            Labeled("Ï£ºÎ¥â ÏóÜÏùåÏãú 15Î∂Ñ%", _weeklyNoBollingerFifteenBreakText),
+            Labeled("Ï£ºÎ¥â ÌïòÎã®Ïãú 15Î∂Ñ%", _weeklyLowerBreakFifteenBreakText))));
 
-        panel.Children.Add(Section("ªÛ¿ß «¡∑π¿” ¡∂∞«",
+        panel.Children.Add(Section("ÏÉÅÏúÑ ÌîÑÎ†àÏûÑ Ï°∞Í±¥",
             Row(
-            Labeled("4Ω√∞£ √÷º“ ¿Ã≈ª%", _minBandBreakText),
-            Labeled("4Ω√∞£ √÷¥Î ¿Ã≈ª%", _maxH4BreakText),
-            Labeled("4Ω√∞£ RSI √÷º“", _minH4RsiText),
-            Labeled("4Ω√∞£ RSI √÷¥Î", _maxH4RsiText),
-            Labeled("H4 ∞Ê∞˙∫– √÷º“", _minH4ElapsedMinutesText),
-            Labeled("√÷±Ÿ4H 15∫– ¿Ã≈ª»Ωºˆ", _minH4RecentFifteenBreakCountText),
+            Labeled("4ÏãúÍ∞Ñ ÏµúÏÜå Ïù¥ÌÉà%", _minBandBreakText),
+            Labeled("4ÏãúÍ∞Ñ ÏµúÎåÄ Ïù¥ÌÉà%", _maxH4BreakText),
+            Labeled("4ÏãúÍ∞Ñ RSI ÏµúÏÜå", _minH4RsiText),
+            Labeled("4ÏãúÍ∞Ñ RSI ÏµúÎåÄ", _maxH4RsiText),
+            Labeled("H4 Í≤ΩÍ≥ºÎ∂Ñ ÏµúÏÜå", _minH4ElapsedMinutesText),
+            Labeled("ÏµúÍ∑º4H 15Î∂Ñ Ïù¥ÌÉàÌöüÏàò", _minH4RecentFifteenBreakCountText),
             _ignoreH4InMaxCheck),
             Row(
-            Labeled("¡˜¿¸ 4Ω√∞£ ¿˙∞°/¡ﬂ¥‹", _prevH4LowMiddleCombo),
-            Labeled("«ˆ¿Á 4Ω√∞£ ¿˙∞°/¡ﬂ¥‹", _currentH4LowMiddleCombo),
+            Labeled("ÏßÅÏ†Ñ H4 Ï∫îÎì§ Î∞©Ìñ•", _prevH4DirectionCombo),
+            Labeled(_isLong ? "ÏßÅÏ†Ñ 4ÏãúÍ∞Ñ Í≥†Í∞Ä/Ï§ëÎã®" : "ÏßÅÏ†Ñ 4ÏãúÍ∞Ñ Ï†ÄÍ∞Ä/Ï§ëÎã®", _prevH4LowMiddleCombo),
+            Labeled(_isLong ? "ÌòÑÏû¨ 4ÏãúÍ∞Ñ Í≥†Í∞Ä/Ï§ëÎã®" : "ÌòÑÏû¨ 4ÏãúÍ∞Ñ Ï†ÄÍ∞Ä/Ï§ëÎã®", _currentH4LowMiddleCombo),
+            _useCloseMa20DistanceCheck,
+            Labeled("ÏãúÍ∞ÑÎ¥â", _closeMa20FrameCombo),
+            Labeled("Ï¢ÖÍ∞Ä-MA20 ÏµúÏÜå%", _closeMa20MinText),
+            Labeled("Ï¢ÖÍ∞Ä-MA20 ÏµúÎåÄ%", _closeMa20MaxText),
+            _useCurrentH4LowMiddleDistanceFilterCheck,
+            Labeled(_isLong ? "ÌòÑÏû¨H4 Í≥†Í∞Ä-Ï§ëÎã® ÏµúÏÜå%" : "ÌòÑÏû¨H4 Ï†ÄÍ∞Ä-Ï§ëÎã® ÏµúÏÜå%", _minCurrentH4LowMiddleDistancePctText),
+            _useCurrentH4LowMiddleDistanceMaxFilterCheck,
+            Labeled(_isLong ? "ÌòÑÏû¨H4 Í≥†Í∞Ä-Ï§ëÎã® ÏµúÎåÄ%" : "ÌòÑÏû¨H4 Ï†ÄÍ∞Ä-Ï§ëÎã® ÏµúÎåÄ%", _maxCurrentH4LowMiddleDistancePctText),
+            _useCurrentH4Ma10MiddleDistanceFilterCheck,
+            Labeled("ÌòÑÏû¨H4 MA10-Ï§ëÎã® ÏµúÏÜå%", _minCurrentH4Ma10MiddleDistancePctText),
+            _useCurrentH4Ma10MiddleDistanceMaxFilterCheck,
+            Labeled("ÌòÑÏû¨H4 MA10-Ï§ëÎã® ÏµúÎåÄ%", _maxCurrentH4Ma10MiddleDistancePctText),
             _useH4BodyFilterCheck,
-            Labeled("4Ω√∞£ Body √÷¥Î%", _maxH4BodyText),
+            Labeled("4ÏãúÍ∞Ñ Body ÏµúÎåÄ%", _maxH4BodyText),
             _useH1BodyFilterCheck,
-            Labeled("1Ω√∞£ Body √÷¥Î%", _maxH1BodyText)),
+            Labeled("1ÏãúÍ∞Ñ Body ÏµúÎåÄ%", _maxH1BodyText)),
             Row(
             _useH4NotCrossedFifteenAdjustCheck,
-            Labeled("H4 πÃµπ∆ƒΩ√ 15∫–%", _h4NotCrossedFifteenBreakText),
+            Labeled("H4 ÎØ∏ÎèåÌååÏãú 15Î∂Ñ%", _h4NotCrossedFifteenBreakText),
             _useH4MiddleFifteenAdjustCheck,
-            Labeled("H4 ¡ﬂ¥‹æ∆∑°Ω√ 15∫–%", _h4MiddleBelowFifteenBreakText)),
+            Labeled("H4 Ï§ëÎã®ÏïÑÎûòÏãú 15Î∂Ñ%", _h4MiddleBelowFifteenBreakText),
+            _useH4CurrentMiddleBelowFifteenRsiAdjustCheck,
+            Labeled("Ï§ëÎã®Í∑ºÏ†ë%", _h4MiddleNearFifteenRsiPctText),
+            Labeled("ÌòÑÏû¨H4 Ï§ëÎã®ÏïÑÎûò 15RSIÏµúÎåÄ", _h4CurrentMiddleBelowMaxFifteenRsiText),
+            _useH4LowerBelowFifteenRsiMinAdjustCheck,
+            Labeled("ÌòÑÏû¨H4 ÌïòÎã®ÏïÑÎûò 15RSIÏµúÏÜå", _h4LowerBelowMinFifteenRsiText)),
+            Row(
+            _useH4UpperExtraFilterCheck,
+            Labeled(_isLong ? "H4ÌïòÎã®ÏïÑÎûò 15Î∂ÑÏµúÏÜå%" : "H4ÏÉÅÎã®ÏúÑ 15Î∂ÑÏµúÏÜå%", _h4UpperMinFifteenBreakText),
+            Labeled(_isLong ? "H4ÌïòÎã®ÏïÑÎûò H4ÏµúÎåÄ%" : "H4ÏÉÅÎã®ÏúÑ H4ÏµúÎåÄ%", _h4UpperMaxH4BreakText),
+            Labeled(_isLong ? "H4ÌïòÎã®ÏïÑÎûò GapÏµúÎåÄ%" : "H4ÏÉÅÎã®ÏúÑ GapÏµúÎåÄ%", _h4UpperMaxFifteenGapText),
+            Labeled(_isLong ? "H4ÌïòÎã®ÏïÑÎûò BodyÏµúÎåÄ%" : "H4ÏÉÅÎã®ÏúÑ BodyÏµúÎåÄ%", _h4UpperMaxFifteenBodyText)),
             Row(
             _useAverageIndicatorLogCheck,
-            Labeled("∆Ú±’ ±‚¡ÿ∫¿ºˆ", _averageIndicatorLookbackText),
+            Labeled("ÌèâÍ∑† Í∏∞Ï§ÄÎ¥âÏàò", _averageIndicatorLookbackText),
             _useAverageIndicatorFilterCheck,
-            Labeled("∆Ú±’ «¡∑π¿”", _averageIndicatorFrameCombo),
-            Labeled("Bx √÷º“", _minAverageBreakRatioText),
-            Labeled("Bx √÷¥Î", _maxAverageBreakRatioText),
-            Labeled("Rx √÷º“", _minAverageRangeRatioText),
-            Labeled("Rx √÷¥Î", _maxAverageRangeRatioText))));
+            Labeled("ÌèâÍ∑† ÌîÑÎ†àÏûÑ", _averageIndicatorFrameCombo),
+            Labeled("Bx ÏµúÏÜå", _minAverageBreakRatioText),
+            Labeled("Bx ÏµúÎåÄ", _maxAverageBreakRatioText),
+            Labeled("Rx ÏµúÏÜå", _minAverageRangeRatioText),
+            Labeled("Rx ÏµúÎåÄ", _maxAverageRangeRatioText))));
 
-        panel.Children.Add(Section("¿œ∫¿ ¡∂∞«",
+        panel.Children.Add(Section("ÏùºÎ¥â Ï°∞Í±¥",
             Row(
             _useD1BreakFilterCheck,
-            Labeled("¿œ∫¿ √÷º“ ¿Ã≈ª%", _minD1BreakText),
+            Labeled("ÏùºÎ¥â ÏµúÏÜå Ïù¥ÌÉà%", _minD1BreakText),
             _useD1BodyFilterCheck,
-            Labeled("¿œ∫¿ Body √÷¥Î%", _maxD1BodyText),
+            Labeled("ÏùºÎ¥â Body ÏµúÎåÄ%", _maxD1BodyText),
             _useD1HighBreakBlockCheck,
-            Labeled("√÷±Ÿ N¿œ", _d1HighLookbackText),
+            Labeled("ÏµúÍ∑º NÏùº", _d1HighLookbackText),
             _useD1HighNearBlockCheck,
-            Labeled("∞Ì∞° ±Ÿ¡¢%", _d1HighNearPctText)),
+            Labeled("Í≥†Í∞Ä Í∑ºÏ†ë%", _d1HighNearPctText)),
             Row(
             _useRolling24hChangeBlockCheck,
-            Labeled("24h ªÛΩ¬∑¸ √÷¥Î%", _rolling24hChangeBlockText),
+            Labeled("24h ÏÉÅÏäπÎ•† ÏµúÎåÄ%", _rolling24hChangeBlockText),
             _useRolling24hRankFilterCheck,
-            Labeled("ªÛ¿ß N¿ß ±›¡ˆ", _rolling24hRankBlockTopText),
-            Labeled("24h √÷º“ªÛΩ¬%", _rolling24hRankMinChangeText))));
+            Labeled("ÏÉÅÏúÑ NÏúÑ Í∏àÏßÄ", _rolling24hRankBlockTopText),
+            Labeled("24h ÏµúÏÜåÏÉÅÏäπ%", _rolling24hRankMinChangeText))));
 
-        panel.Children.Add(Section("¿Õ¿˝ / º’¿˝",
+        if (_isLong)
+        {
+            panel.Children.Add(Section("Î°± Ï∂îÏÑ∏ Ï°∞Í±¥",
+                Row(
+                _useLongD1CloseAboveMiddleCheck,
+                _useLongH4CloseAboveMiddleCheck,
+                _useLongFifteenCloseAboveMiddleCheck,
+                _useLongOneMinuteCloseAboveMiddleCheck),
+                Row(
+                _useLongH4BreakCheck,
+                Labeled("Î∞¥Îìú", _longH4BreakBandCombo),
+                Labeled("Í∏∞Ï§ÄÍ∞ÄÍ≤©", _longH4BreakPriceCombo),
+                Labeled("H4 ÏµúÏÜå Ïù¥ÌÉà%", _longH4BreakMinText),
+                _useLongFifteenMa20AboveCheck,
+                _useLongOneMinuteLowerBreakCheck,
+                Labeled("1Î∂Ñ ÌïòÎã® Ïù¥ÌÉà ÏµúÏÜå%", _longOneMinuteLowerBreakMinText))));
+        }
+        panel.Children.Add(Section("ÏùµÏ†à / ÏÜêÏ†à",
             Row(
-            Labeled("¿Õ¿˝ πÊΩƒ", _exitModeCombo),
-            Labeled("√÷º“¿Õ¿˝%", _trailMinProfitText),
-            Labeled("∆Æ∑π¿œ∏µ%", _trailStopText),
-            Labeled("1∫– MA", _trailMaPeriodText),
-            Labeled("MA ¡∂∞«", _trailMaConditionCombo)),
+            Labeled("ÏùµÏ†à Î∞©Ïãù", _exitModeCombo),
+            Labeled("ÏµúÏÜåÏùµÏ†à%", _trailMinProfitText),
+            Labeled("Ìä∏Î†àÏùºÎßÅ%", _trailStopText),
+            Labeled("1Î∂Ñ MA", _trailMaPeriodText),
+            Labeled("MA Ï°∞Í±¥", _trailMaConditionCombo)),
             Row(
             _useStopLossCheck,
-            Labeled("º’¿˝∑¸%", _stopLossPctText),
-            Labeled("∫∏¿Ø¿œºˆ º’¿˝", _maxHoldingDaysText),
+            Labeled("ÏÜêÏ†àÎ•†%", _stopLossPctText),
+            Labeled("Î≥¥Ïú†ÏùºÏàò ÏÜêÏ†à", _maxHoldingDaysText),
             _useEarlyFifteenStopCheck,
-            Labeled("¡∂±‚º’¿˝ 15∫– ¿Ã≈ª%", _earlyFifteenStopBreakText),
-            Labeled("¡∂±‚º’¿˝ Body%", _earlyFifteenStopBodyText),
-            Labeled("¡∂±‚º’¿˝ º’Ω«∑¸%", _earlyFifteenStopProfitText),
-            Labeled("¡∂±‚º’¿˝ H4¿Ã≈ª%", _earlyFifteenStopH4BreakText),
-            Labeled("¡∂±‚º’¿˝ D1¿Ã≈ª%", _earlyFifteenStopD1BreakText),
-            Labeled("¡∂±‚º’¿˝ D1 Body%", _earlyFifteenStopD1BodyText),
-            Labeled("¡∂±‚º’¿˝ CPos", _earlyFifteenStopCposText),
+            Labeled("Ï°∞Í∏∞ÏÜêÏ†à 15Î∂Ñ Ïù¥ÌÉà%", _earlyFifteenStopBreakText),
+            Labeled("Ï°∞Í∏∞ÏÜêÏ†à Body%", _earlyFifteenStopBodyText),
+            Labeled("Ï°∞Í∏∞ÏÜêÏ†à ÏÜêÏã§Î•†%", _earlyFifteenStopProfitText),
+            Labeled("Ï°∞Í∏∞ÏÜêÏ†à H4Ïù¥ÌÉà%", _earlyFifteenStopH4BreakText),
+            Labeled("Ï°∞Í∏∞ÏÜêÏ†à D1Ïù¥ÌÉà%", _earlyFifteenStopD1BreakText),
+            Labeled("Ï°∞Í∏∞ÏÜêÏ†à D1 Body%", _earlyFifteenStopD1BodyText),
+            Labeled("Ï°∞Í∏∞ÏÜêÏ†à CPos", _earlyFifteenStopCposText),
             _stopOnDieCheck)));
 
-        panel.Children.Add(Section("≈∏¡° / ±‚∞£ / ¡ﬂ¡ˆ",
+        panel.Children.Add(Section("ÌÉÄÏ†ê / Í∏∞Í∞Ñ / Ï§ëÏßÄ",
             Row(
-            Labeled("∞·∞˙ Ω√¿€¿œ(KST)", _extractStartDatePicker),
-            Labeled("∞·∞˙ ¡æ∑·¿œ(KST)", _extractEndDatePicker)),
+            Labeled("Í≤∞Í≥º ÏãúÏûëÏùº(KST)", _extractStartDatePicker),
+            Labeled("Í≤∞Í≥º Ï¢ÖÎ£åÏùº(KST)", _extractEndDatePicker)),
             Row(
             _allowMaxReEntryCheck,
             _lossCooldownCheck,
-            Labeled("º’¿˝¡æ∏Ò ±›¡ˆ¿œ", _lossCooldownDaysText),
+            Labeled("ÏÜêÏ†àÏ¢ÖÎ™© Í∏àÏßÄÏùº", _lossCooldownDaysText),
             _globalLossCooldownCheck,
-            Labeled("¿¸√º¡ﬂ¡ˆ¿œ", _globalLossCooldownDaysText))));
+            Labeled("Ï†ÑÏ≤¥Ï§ëÏßÄÏùº", _globalLossCooldownDaysText),
+            _includeNoEntryDetailCheck)));
 
-        panel.Children.Add(Section("Ω««Ë / πËƒ°",
+        panel.Children.Add(Section("Ïã§Ìóò / Î∞∞Ïπò",
             Row(
             _addCurrentExperimentButton,
-            Labeled("Ω∫¿¨ ∫Øºˆ", _experimentVariableCombo),
-            Labeled("∞™ ∏Ò∑œ", _experimentValuesText),
+            Labeled("Ïä§Ïúï Î≥ÄÏàò", _experimentVariableCombo),
+            Labeled("Í∞í Î™©Î°ù", _experimentValuesText),
             _addSweepExperimentButton,
             _runExperimentsButton,
             _stopExperimentsButton,
@@ -545,17 +766,18 @@ public sealed class ResultExtractionWindow : Window
         buttonRow.Children.Add(_cancelButton);
         buttonRow.Children.Add(_toggleLogSizeButton);
 
-        var closeButton = new Button { Content = "¥›±‚", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0) };
+        var closeButton = new Button { Content = "Îã´Í∏∞", Width = 90, Height = 30, Margin = new Thickness(8, 0, 0, 0) };
         closeButton.Click += (_, _) => Close();
         buttonRow.Children.Add(closeButton);
 
         panel.Children.Add(buttonRow);
+        RegisterAdditionalSweepVariables();
         bool logExpanded = false;
         _toggleLogSizeButton.Click += (_, _) =>
         {
             logExpanded = !logExpanded;
             optionsHost.MaxHeight = logExpanded ? 260 : 520;
-            _toggleLogSizeButton.Content = logExpanded ? "∑Œ±◊ ±‚∫ª" : "∑Œ±◊ ≈©∞‘";
+            _toggleLogSizeButton.Content = logExpanded ? "Î°úÍ∑∏ Í∏∞Î≥∏" : "Î°úÍ∑∏ ÌÅ¨Í≤å";
         };
 
         Grid.SetRow(optionsHost, 0);
@@ -596,7 +818,7 @@ public sealed class ResultExtractionWindow : Window
         ApplyCommonShortPreset();
         ApplyQuickFifteenShortChecks();
         _minBandBreakText.Text = "-2";
-        _maxH4BreakText.Text = "14.8";
+        _maxH4BreakText.Text = "18";
         _entryBreakText.Text = "-2";
         _minH4ElapsedMinutesText.Text = "0";
         _minH4RecentFifteenBreakCountText.Text = "0";
@@ -604,22 +826,30 @@ public sealed class ResultExtractionWindow : Window
         _minFifteenBreakText.Text = "8";
         _oneMinFilterModeCombo.SelectedIndex = 1;
         _minOneMinBreakText.Text = "0";
-        _maxCurrentFifteenRsiText.Text = "92";
+        _maxCurrentFifteenRsiText.Text = "93";
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = true;
+        _maxCurrentH4LowMiddleDistancePctText.Text = "25";
+        _useFifteenLowMa10Check.IsChecked = true;
+        _fifteenLowMa10DistanceText.Text = "1";
         _useFifteenBodyMinFilterCheck.IsChecked = true;
-        _minFifteenBodyText.Text = "2";
+        _minFifteenBodyText.Text = "8";
         _maxFifteenBodyText.Text = "17";
         _useFifteenGapFilterCheck.IsChecked = true;
         _minFifteenGapText.Text = "0";
         _useFifteenGapMaxFilterCheck.IsChecked = true;
         _maxFifteenGapText.Text = "8";
+        _useD1BreakFilterCheck.IsChecked = true;
+        _minD1BreakText.Text = "9";
     }
 
     private void ApplyQuickOneMinuteShortPreset()
     {
         ApplyCommonShortPreset();
         ApplyQuickOneMinuteShortChecks();
+        _minD1BreakText.Text = "6";
         _minBandBreakText.Text = "-2";
-        _maxH4BreakText.Text = "23";
+        _maxH4BreakText.Text = "20";
         _minH4RsiText.Text = "0";
         _maxH4RsiText.Text = "95";
         _entryBreakText.Text = "-2";
@@ -629,14 +859,24 @@ public sealed class ResultExtractionWindow : Window
         _minFifteenBreakText.Text = "0";
         _oneMinFilterModeCombo.SelectedIndex = 0;
         _minOneMinBreakText.Text = "5";
+        _minCurrentFifteenRsiText.Text = "75";
+        _useFifteenGapFilterCheck.IsChecked = true;
+        _minFifteenGapText.Text = "6";
+        _useFifteenGapMaxFilterCheck.IsChecked = true;
+        _maxFifteenGapText.Text = "10";
         _maxCurrentFifteenRsiText.Text = "0";
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
+        _minCurrentH4LowMiddleDistancePctText.Text = "8";
+        _useFifteenCposFilterCheck.IsChecked = true;
+        _minFifteenCposText.Text = "0.3";
     }
 
     private void ApplyQuickH4ExtremeShortPreset()
     {
         ApplyCommonShortPreset();
         ApplyQuickH4ExtremeShortChecks();
-        _minBandBreakText.Text = "-2";
+        _minBandBreakText.Text = "4";
+        _minH4RsiText.Text = "78";
         _maxH4BreakText.Text = "13";
         _entryBreakText.Text = "-2";
         _minH4ElapsedMinutesText.Text = "0";
@@ -645,19 +885,653 @@ public sealed class ResultExtractionWindow : Window
         _minFifteenBreakText.Text = "6";
         _oneMinFilterModeCombo.SelectedIndex = 1;
         _minOneMinBreakText.Text = "0";
-        _maxCurrentFifteenRsiText.Text = "94";
-        _minD1BreakText.Text = "6";
+        _maxCurrentFifteenRsiText.Text = "100";
+        _minD1BreakText.Text = "2";
         _maxFifteenBodyText.Text = "9";
-        _lossCooldownCheck.IsChecked = true;
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
+        _minCurrentH4LowMiddleDistancePctText.Text = "5";
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = true;
+        _maxCurrentH4LowMiddleDistancePctText.Text = "30";
+        _lossCooldownCheck.IsChecked = false;
         _lossCooldownDaysText.Text = "5";
         _useFifteenMinuteBreakMaxFilterCheck.IsChecked = true;
-        _maxFifteenMinuteBreakFilterText.Text = "7.99";
+        _maxFifteenMinuteBreakFilterText.Text = "12";
+        _useFifteenGapFilterCheck.IsChecked = true;
+        _minFifteenGapText.Text = "3";
+        _useFifteenGapMaxFilterCheck.IsChecked = true;
+        _maxFifteenGapText.Text = "5.5";
+    }
+
+
+    private void ApplyQuickFifthShortPreset()
+    {
+        if (_isLong)
+            return;
+
+        ApplyCommonShortPreset();
+        ApplyQuickH4ExtremeShortChecks();
+
+        _initialCapitalText.Text = "10000000";
+        _interestModeCombo.SelectedIndex = 0;
+        _targetTpText.Text = "0";
+        _entryDivisorText.Text = "20";
+        _leverageText.Text = "10";
+        _maxConcurrentPositionsText.Text = "3";
+        _cooldownHoursText.Text = "0";
+        _duplicateModeCombo.SelectedIndex = 0;
+
+        _minBandBreakText.Text = "-2";
+        _maxH4BreakText.Text = "12";
+        _entryBreakText.Text = "-2";
+        _primaryEntryFrameCombo.SelectedIndex = 0;
+        _minFifteenBreakText.Text = "8";
+        _entryPriceModeCombo.SelectedIndex = 0;
+        _entryTimingModeCombo.SelectedIndex = 0;
+        _oneMinFilterModeCombo.SelectedIndex = 1;
+        _minOneMinBreakText.Text = "0";
+        _maxRsiText.Text = "0";
+        _upperRsiText.Text = "0";
+        _oneMinRsiDirectionCombo.SelectedIndex = 1;
+
+        _minPrevFifteenRsiText.Text = "65";
+        _minCurrentFifteenRsiText.Text = "78";
+        _maxCurrentFifteenRsiText.Text = "88";
+        _minH4RsiText.Text = "0";
+        _maxH4RsiText.Text = "0";
+        _minH4ElapsedMinutesText.Text = "0";
+        _minH4RecentFifteenBreakCountText.Text = "0";
+        _fifteenHighReapproachPctText.Text = "0";
+
+        _useFifteenMinuteBreakMaxFilterCheck.IsChecked = true;
+        _maxFifteenMinuteBreakFilterText.Text = "12";
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
+        _minCurrentH4LowMiddleDistancePctText.Text = "0.5";
+        _minD1BreakText.Text = "12";
+        _useFifteenBodyMinFilterCheck.IsChecked = false;
+        _minFifteenBodyText.Text = "0";
+        _useFifteenBodyFilterCheck.IsChecked = true;
+        _maxFifteenBodyText.Text = "17";
+        _useFifteenGapFilterCheck.IsChecked = true;
+        _minFifteenGapText.Text = "3";
+        _useFifteenGapMaxFilterCheck.IsChecked = true;
+        _maxFifteenGapText.Text = "11";
+
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = true;
+        _weeklyNoBollingerFifteenBreakText.Text = "9";
+        _weeklyLowerBreakFifteenBreakText.Text = "8";
+        _lossCooldownCheck.IsChecked = false;
+        _lossCooldownDaysText.Text = "5";
+        _allowMaxReEntryCheck.IsChecked = true;
+        _stopOnDieCheck.IsChecked = true;
+
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "3";
+        _trailStopText.Text = "1";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _useStopLossCheck.IsChecked = true;
+        _stopLossPctText.Text = "75";
+        _maxHoldingDaysText.Text = "2";
+        _useEarlyFifteenStopCheck.IsChecked = false;
+        _includeNoEntryDetailCheck.IsChecked = false;
+    }
+
+    private void ApplyQuickFourteenBreakShortPreset()
+    {
+        if (_isLong) return;
+        ApplyCommonShortPreset();
+        _minBandBreakText.Text = "14";
+        _entryBreakText.Text = "14";
+        _maxH4BreakText.Text = "30";
+        _minFifteenBreakText.Text = "6";
+        _minCurrentFifteenRsiText.Text = "85";
+        _maxCurrentFifteenRsiText.Text = "100";
+        _maxH4RsiText.Text = "100";
+        _oneMinFilterModeCombo.SelectedIndex = 1;
+        _minOneMinBreakText.Text = "0";
+        _minH4ElapsedMinutesText.Text = "0";
+        _minH4RecentFifteenBreakCountText.Text = "0";
+        _fifteenHighReapproachPctText.Text = "0";
+        _useFifteenRsiWeakeningCheck.IsChecked = false;
+        _useCurrentH4Ma10MiddleDistanceFilterCheck.IsChecked = true;
+        _minCurrentH4Ma10MiddleDistancePctText.Text = "10";
+        _useCurrentH4Ma10MiddleDistanceMaxFilterCheck.IsChecked = true;
+        _maxCurrentH4Ma10MiddleDistancePctText.Text = "30";
+        _minD1BreakText.Text = "0";
+        _useFifteenBodyMinFilterCheck.IsChecked = true;
+        _minFifteenBodyText.Text = "6";
+        _useFifteenBodyFilterCheck.IsChecked = false;
+        _useFifteenGapMaxFilterCheck.IsChecked = true;
+        _maxFifteenGapText.Text = "10";
+        _weeklyNoBollingerFifteenBreakText.Text = "9";
+        _weeklyLowerBreakFifteenBreakText.Text = "8";
+        _useAverageIndicatorLogCheck.IsChecked = false;
+        _useAverageIndicatorFilterCheck.IsChecked = false;
+        _targetTpText.Text = "0";
+        _stopLossPctText.Text = "75";
+        _maxHoldingDaysText.Text = "2";
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "3";
+        _trailStopText.Text = "1";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _entryDivisorText.Text = "20";
+        _leverageText.Text = "10";
+        _cooldownHoursText.Text = "0";
+        _maxConcurrentPositionsText.Text = "3";
+        _interestModeCombo.SelectedIndex = 0;
+        _duplicateModeCombo.SelectedIndex = 0;
+    }
+
+    private void ApplyQuickVer6ShortPreset()
+    {
+        if (_isLong) return;
+        ApplyCommonShortPreset();
+        _minBandBreakText.Text = "19";
+        _entryBreakText.Text = "19";
+        _maxH4BreakText.Text = "25";
+        _minFifteenBreakText.Text = "3";
+        _minPrevFifteenRsiText.Text = "77";
+        _minCurrentFifteenRsiText.Text = "81";
+        _maxCurrentFifteenRsiText.Text = "100";
+        _minH4RsiText.Text = "78";
+        _maxH4RsiText.Text = "0";
+        _oneMinFilterModeCombo.SelectedIndex = 1;
+        _minOneMinBreakText.Text = "0";
+        _minH4ElapsedMinutesText.Text = "0";
+        _minH4RecentFifteenBreakCountText.Text = "0";
+        _fifteenHighReapproachPctText.Text = "0";
+        _useFifteenRsiWeakeningCheck.IsChecked = false;
+        _useD1BreakFilterCheck.IsChecked = false;
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _useAverageIndicatorLogCheck.IsChecked = false;
+        _useAverageIndicatorFilterCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
+        _minCurrentH4LowMiddleDistancePctText.Text = "5";
+        _useCurrentH4Ma10MiddleDistanceFilterCheck.IsChecked = true;
+        _minCurrentH4Ma10MiddleDistancePctText.Text = "10";
+        _useCurrentH4Ma10MiddleDistanceMaxFilterCheck.IsChecked = true;
+        _maxCurrentH4Ma10MiddleDistancePctText.Text = "30";
+        _useFifteenLowMa10Check.IsChecked = true;
+        _fifteenLowMa10DistanceText.Text = "5";
+        _useFifteenBodyMinFilterCheck.IsChecked = true;
+        _minFifteenBodyText.Text = "1";
+        _useFifteenBodyFilterCheck.IsChecked = true;
+        _maxFifteenBodyText.Text = "20";
+        _initialCapitalText.Text = "10000000";
+        _targetTpText.Text = "0";
+        _stopLossPctText.Text = "75";
+        _maxHoldingDaysText.Text = "2";
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "3";
+        _trailStopText.Text = "1";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _entryDivisorText.Text = "20";
+        _leverageText.Text = "10";
+        _cooldownHoursText.Text = "0";
+        _maxConcurrentPositionsText.Text = "3";
+        _interestModeCombo.SelectedIndex = 0;
+        _duplicateModeCombo.SelectedIndex = 0;
+    }
+
+    private void ApplyQuickBtcEth1Preset()
+    {
+        if (_isLong) return;
+        ApplyCommonShortPreset();
+        _primaryEntryFrameCombo.SelectedIndex = 4;
+        _minBandBreakText.Text = "-2";
+        _entryBreakText.Text = "-2";
+        _minFifteenBreakText.Text = "0.8";
+        _maxH4BreakText.Text = "0.2";
+        _minH4RsiText.Text = "50";
+        _maxH4RsiText.Text = "0";
+        _minPrevFifteenRsiText.Text = "67";
+        _minCurrentFifteenRsiText.Text = "0";
+        _maxCurrentFifteenRsiText.Text = "79";
+        _oneMinFilterModeCombo.SelectedIndex = 1;
+        _minOneMinBreakText.Text = "0";
+        _minH4ElapsedMinutesText.Text = "0";
+        _minH4RecentFifteenBreakCountText.Text = "0";
+        _fifteenHighReapproachPctText.Text = "0";
+        _useFifteenRsiWeakeningCheck.IsChecked = false;
+        _useD1BreakFilterCheck.IsChecked = false;
+        _useFifteenBodyFilterCheck.IsChecked = false;
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _useAverageIndicatorLogCheck.IsChecked = false;
+        _useAverageIndicatorFilterCheck.IsChecked = false;
+        _initialCapitalText.Text = "10000000";
+        _targetTpText.Text = "0";
+        _stopLossPctText.Text = "10";
+        _maxHoldingDaysText.Text = "3";
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "0.3";
+        _trailStopText.Text = "0.3";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _entryDivisorText.Text = "20";
+        _leverageText.Text = "60";
+        _cooldownHoursText.Text = "0";
+        _maxConcurrentPositionsText.Text = "3";
+        _interestModeCombo.SelectedIndex = 0;
+        _duplicateModeCombo.SelectedIndex = 0;
+    }
+
+    private void ApplyQuickBtcEth2Preset()
+    {
+        if (_isLong) return;
+        ApplyQuickBtcEth1Preset();
+        _primaryEntryFrameCombo.SelectedIndex = 3;
+        _minFifteenBreakText.Text = "0.5";
+        _minPrevFifteenRsiText.Text = "0";
+        _maxCurrentFifteenRsiText.Text = "86";
+        _useFifteenGapMaxFilterCheck.IsChecked = true;
+        _maxFifteenGapText.Text = "0.75";
+    }
+
+    private void ApplyQuickBtcEth3Preset()
+    {
+        if (_isLong) return;
+        ApplyQuickBtcEth1Preset();
+        _primaryEntryFrameCombo.SelectedIndex = 2;
+        _minFifteenBreakText.Text = "0.5";
+        _minPrevFifteenRsiText.Text = "0";
+        _maxCurrentFifteenRsiText.Text = "100";
+        _maxH4RsiText.Text = "80";
+        _useFifteenGapMaxFilterCheck.IsChecked = true;
+        _maxFifteenGapText.Text = "1";
+        _useFifteenBodyFilterCheck.IsChecked = true;
+        _maxFifteenBodyText.Text = "1";
+    }
+
+    private void ApplyQuickBtcEth4Preset()
+    {
+        if (_isLong) return;
+        ApplyQuickBtcEth1Preset();
+        _primaryEntryFrameCombo.SelectedIndex = 0;
+        _minFifteenBreakText.Text = "0.5";
+        _minPrevFifteenRsiText.Text = "0";
+        _maxCurrentFifteenRsiText.Text = "73";
+        _minH4RsiText.Text = "53";
+        _maxH4RsiText.Text = "100";
+        _useFifteenBodyFilterCheck.IsChecked = true;
+        _maxFifteenBodyText.Text = "1";
+        _useFifteenGapFilterCheck.IsChecked = true;
+        _minFifteenGapText.Text = "0.5";
+        _useFifteenGapMaxFilterCheck.IsChecked = false;
+    }
+
+    private readonly Button _quickBtcEth6Button = new() { Content = "BTC/ETH_6", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+
+    private readonly Button _quickBtcEth7Button = new() { Content = "BTC/ETH_7", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+
+    private readonly Button _quickBtcEthBtm1Button = new() { Content = "BTC/ETH BTM1", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+
+    private void ApplyQuickBtcEthBtm1Preset()
+    {
+        if (_isLong) return;
+        ApplyQuickBtcEth6Preset();
+        _primaryEntryBandCombo.SelectedIndex = 0;
+        _maxH4BreakText.Text = "200";
+        _minH4RsiText.Text = "50";
+        _maxH4RsiText.Text = "65";
+        _minCurrentFifteenRsiText.Text = "25";
+        _minCurrentH4LowMiddleDistancePctText.Text = "0.5";
+        _useCloseMa20DistanceCheck.IsChecked = false;
+        _closeMa20FrameCombo.SelectedIndex = 3;
+        _closeMa20MinText.Text = "-10";
+        _closeMa20MaxText.Text = "10";
+        _useFifteenBodyFilterCheck.IsChecked = true;
+        _maxFifteenBodyText.Text = "0.2";
+        _useFifteenGapFilterCheck.IsChecked = true;
+        _minFifteenGapText.Text = "-1";
+        _entryDivisorText.Text = "10";
+    }
+
+    private void ApplyQuickBtcEth7Preset()
+    {
+        if (_isLong) return;
+        ApplyQuickBtcEth6Preset();
+        _primaryEntryFrameCombo.SelectedIndex = 3;
+    }
+
+    private void ApplyQuickBtcEth6Preset()
+    {
+        if (_isLong) return;
+        ClearEntryFilters();
+        _primaryEntryFrameCombo.SelectedIndex = 0;
+        _primaryEntryBandCombo.SelectedIndex = 1;
+        _minFifteenBreakText.Text = "0.2";
+        _entryBreakText.Text = "-200";
+        _maxH4BreakText.Text = "0.5";
+        _maxH4RsiText.Text = "70";
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
+        _minCurrentH4LowMiddleDistancePctText.Text = "2";
+        _useCloseMa20DistanceCheck.IsChecked = true;
+        _closeMa20FrameCombo.SelectedIndex = 5;
+        _closeMa20MinText.Text = "3";
+        _closeMa20MaxText.Text = "100";
+        _useAverageIndicatorLogCheck.IsChecked = false;
+        _initialCapitalText.Text = "10000000";
+        _interestModeCombo.SelectedIndex = 0;
+        _entryDivisorText.Text = "20";
+        _leverageText.Text = "30";
+        _maxConcurrentPositionsText.Text = "3";
+        _duplicateModeCombo.SelectedIndex = 0;
+        _targetTpText.Text = "0";
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "0.3";
+        _trailStopText.Text = "0.3";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _useStopLossCheck.IsChecked = true;
+        _stopLossPctText.Text = "10";
+        _maxHoldingDaysText.Text = "3";
+        _useEarlyFifteenStopCheck.IsChecked = false;
+        _allowMaxReEntryCheck.IsChecked = true;
+        _stopOnDieCheck.IsChecked = true;
+    }
+
+    private void ApplyQuickBtcEth5Preset()
+    {
+        if (_isLong) return;
+        ApplyQuickBtcEth1Preset();
+        _primaryEntryFrameCombo.SelectedIndex = 1;
+        _minFifteenBreakText.Text = "0.3";
+        _minPrevFifteenRsiText.Text = "0";
+        _maxCurrentFifteenRsiText.Text = "100";
+        _minH4RsiText.Text = "66";
+        _maxH4RsiText.Text = "85";
+        _useFifteenBodyFilterCheck.IsChecked = false;
+        _useFifteenGapFilterCheck.IsChecked = false;
+        _useFifteenGapMaxFilterCheck.IsChecked = false;
+    }
+
+    private void ApplyQuickOneHourShortPreset()
+    {
+        if (_isLong)
+            return;
+
+        ApplyQuickFifthShortPreset();
+        _primaryEntryFrameCombo.SelectedIndex = 4;
+        _minFifteenBreakText.Text = "7";
+        _minBandBreakText.Text = "4";
+        _maxH4BreakText.Text = "10";
+        _minH4RsiText.Text = "75";
+        _maxH4RsiText.Text = "79";
+        _minPrevFifteenRsiText.Text = "80";
+        _minCurrentFifteenRsiText.Text = "82";
+        _maxCurrentFifteenRsiText.Text = "94";
+        _useFifteenMinuteBreakMaxFilterCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = false;
+        _useD1BreakFilterCheck.IsChecked = false;
+        _minD1BreakText.Text = "0";
+        _useFifteenBodyMinFilterCheck.IsChecked = true;
+        _minFifteenBodyText.Text = "8";
+        _useFifteenBodyFilterCheck.IsChecked = false;
         _useFifteenGapFilterCheck.IsChecked = true;
         _minFifteenGapText.Text = "4";
         _useFifteenGapMaxFilterCheck.IsChecked = true;
-        _maxFifteenGapText.Text = "6";
+        _maxFifteenGapText.Text = "7";
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _useAverageIndicatorLogCheck.IsChecked = false;
+        _useAverageIndicatorFilterCheck.IsChecked = false;
     }
 
+    private void ApplyQuickBeforeShortPreset()
+    {
+        if (_isLong)
+            return;
+
+        ApplyQuickFifthShortPreset();
+        _minBandBreakText.Text = "4";
+        _maxH4BreakText.Text = "9";
+        _minH4RsiText.Text = "75";
+        _minFifteenBreakText.Text = "3";
+        _usePrevFifteenBreakCheck.IsChecked = true;
+        _minPrevFifteenBreakText.Text = "5";
+        _minPrevFifteenRsiText.Text = "65";
+        _minCurrentFifteenRsiText.Text = "82";
+        _maxCurrentFifteenRsiText.Text = "94";
+        _minCurrentH4LowMiddleDistancePctText.Text = "3";
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = true;
+        _maxCurrentH4LowMiddleDistancePctText.Text = "25";
+        _minD1BreakText.Text = "3";
+        _maxFifteenBodyText.Text = "5";
+        _minFifteenGapText.Text = "2";
+        _useFifteenGapMaxFilterCheck.IsChecked = false;
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _useAverageIndicatorLogCheck.IsChecked = false;
+        _useAverageIndicatorFilterCheck.IsChecked = false;
+    }
+
+    private void ApplyQuickSixthShortPreset()
+    {
+        if (_isLong)
+            return;
+
+        ApplyQuickFifthShortPreset();
+        _maxCurrentFifteenRsiText.Text = "94";
+        _minBandBreakText.Text = "-1";
+        _entryBreakText.Text = "-1";
+        _maxH4BreakText.Text = "9";
+        _minFifteenBreakText.Text = "5.5";
+        _minH4RsiText.Text = "80";
+        _minCurrentH4LowMiddleDistancePctText.Text = "10";
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = true;
+        _maxCurrentH4LowMiddleDistancePctText.Text = "10";
+        _minD1BreakText.Text = "2";
+    }
+
+    private void ApplyQuickFifteenH4LowShortPreset()
+    {
+        ApplyCommonShortPreset();
+        ApplyQuickFifteenH4LowShortChecks();
+        _minBandBreakText.Text = "-2";
+        _maxH4BreakText.Text = "14.8";
+        _entryBreakText.Text = "-2";
+        _minH4ElapsedMinutesText.Text = "0";
+        _minH4RecentFifteenBreakCountText.Text = "0";
+        _fifteenHighReapproachPctText.Text = "0";
+        _minFifteenBreakText.Text = "8";
+        _oneMinFilterModeCombo.SelectedIndex = 1;
+        _minOneMinBreakText.Text = "0";
+        _maxCurrentFifteenRsiText.Text = "94";
+        _minD1BreakText.Text = "9";
+        _useFifteenBodyMinFilterCheck.IsChecked = true;
+        _minFifteenBodyText.Text = "2";
+        _maxFifteenBodyText.Text = "17";
+        _useFifteenGapFilterCheck.IsChecked = true;
+        _minFifteenGapText.Text = "0";
+        _useFifteenGapMaxFilterCheck.IsChecked = true;
+        _maxFifteenGapText.Text = "7.7";
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
+        _minCurrentH4LowMiddleDistancePctText.Text = "1";
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = true;
+        _maxCurrentH4LowMiddleDistancePctText.Text = "25";
+        _useFifteenLowMa10Check.IsChecked = true;
+        _fifteenLowMa10DistanceText.Text = "1";
+        _weeklyNoBollingerFifteenBreakText.Text = "9";
+        _weeklyLowerBreakFifteenBreakText.Text = "8";
+    }
+
+    private void ApplyQuickBtcEthLong1Preset()
+    {
+        if (!_isLong) return;
+        ApplyCommonShortPreset();
+        _primaryEntryBandCombo.SelectedIndex = 0;
+        _primaryEntryFrameCombo.SelectedIndex = 2;
+        _minBandBreakText.Text = "-200";
+        _entryBreakText.Text = "-200";
+        _maxH4BreakText.Text = "500";
+        _minFifteenBreakText.Text = "0.3";
+        _minPrevFifteenRsiText.Text = "36";
+        _minCurrentFifteenRsiText.Text = "0";
+        _maxCurrentFifteenRsiText.Text = "100";
+        _minH4RsiText.Text = "52";
+        _maxH4RsiText.Text = "55";
+        _minH4ElapsedMinutesText.Text = "0";
+        _minH4RecentFifteenBreakCountText.Text = "0";
+        _fifteenHighReapproachPctText.Text = "0";
+        _useFifteenRsiWeakeningCheck.IsChecked = false;
+        _oneMinFilterModeCombo.SelectedIndex = 1;
+        _minOneMinBreakText.Text = "0";
+        _useD1BreakFilterCheck.IsChecked = false;
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _useAverageIndicatorLogCheck.IsChecked = false;
+        _useAverageIndicatorFilterCheck.IsChecked = false;
+        _useLongD1CloseAboveMiddleCheck.IsChecked = false;
+        _useLongH4CloseAboveMiddleCheck.IsChecked = false;
+        _useLongFifteenCloseAboveMiddleCheck.IsChecked = false;
+        _useLongOneMinuteCloseAboveMiddleCheck.IsChecked = false;
+        _useLongH4BreakCheck.IsChecked = false;
+        _useLongFifteenMa20AboveCheck.IsChecked = false;
+        _useLongOneMinuteLowerBreakCheck.IsChecked = false;
+        _useFifteenBodyFilterCheck.IsChecked = true;
+        _maxFifteenBodyText.Text = "1.2";
+        _initialCapitalText.Text = "10000000";
+        _targetTpText.Text = "0";
+        _entryDivisorText.Text = "10";
+        _leverageText.Text = "30";
+        _interestModeCombo.SelectedIndex = 0;
+        _duplicateModeCombo.SelectedIndex = 0;
+        _maxConcurrentPositionsText.Text = "3";
+        _cooldownHoursText.Text = "0";
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "0.3";
+        _trailStopText.Text = "0.3";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _stopLossPctText.Text = "10";
+        _maxHoldingDaysText.Text = "5";
+    }
+
+    private void ApplyQuickLongTrendPreset()
+    {
+        _primaryEntryBandCombo.SelectedIndex = _isLong ? 0 : 1;
+        _usePrevFifteenBreakCheck.IsChecked = false;
+        ApplySharedLongChecks();
+        _initialCapitalText.Text = "10000000";
+        _targetTpText.Text = "0";
+        _entryDivisorText.Text = "20";
+        _leverageText.Text = "10";
+        _maxConcurrentPositionsText.Text = "3";
+        _cooldownHoursText.Text = "0";
+        _duplicateModeCombo.SelectedIndex = 0;
+        _minBandBreakText.Text = "-2";
+        _maxH4BreakText.Text = "0";
+        _entryBreakText.Text = "-2";
+        _primaryEntryFrameCombo.SelectedIndex = 1;
+        _minFifteenBreakText.Text = "0";
+        _entryPriceModeCombo.SelectedIndex = 0;
+        _entryTimingModeCombo.SelectedIndex = 0;
+        _oneMinFilterModeCombo.SelectedIndex = 1;
+        _minOneMinBreakText.Text = "0";
+        _maxRsiText.Text = "0";
+        _upperRsiText.Text = "0";
+        _oneMinRsiDirectionCombo.SelectedIndex = 1;
+        _minD1BreakText.Text = "-50";
+        _minPrevFifteenRsiText.Text = "0";
+        _minCurrentFifteenRsiText.Text = "0";
+        _maxCurrentFifteenRsiText.Text = "0";
+        _minH4RsiText.Text = "0";
+        _maxH4RsiText.Text = "0";
+        _minH4ElapsedMinutesText.Text = "0";
+        _minH4RecentFifteenBreakCountText.Text = "0";
+        _fifteenHighReapproachPctText.Text = "0";
+        _minFiveMinuteBreakText.Text = "0";
+        _maxFiveMinuteBreakText.Text = "0";
+        _minThreeMinuteBreakText.Text = "0";
+        _maxThreeMinuteBreakText.Text = "0";
+        _minFifteenMinuteBreakFilterText.Text = "0";
+        _maxFifteenMinuteBreakFilterText.Text = "0";
+        _minH1BreakText.Text = "0";
+        _maxH1BreakText.Text = "0";
+        _minFifteenGapText.Text = "0";
+        _maxFifteenGapText.Text = "12";
+        _minFifteenCposText.Text = "0.02";
+        _maxFifteenCposText.Text = "0";
+        _minFifteenBodyText.Text = "0";
+        _maxFifteenBodyText.Text = "15";
+        _maxH1BodyText.Text = "30";
+        _maxH4BodyText.Text = "30";
+        _h4UpperMinFifteenBreakText.Text = "0";
+        _h4UpperMaxH4BreakText.Text = "0";
+        _h4UpperMaxFifteenGapText.Text = "0";
+        _h4UpperMaxFifteenBodyText.Text = "0";
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "3";
+        _trailStopText.Text = "1";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _stopLossPctText.Text = "75";
+        _maxHoldingDaysText.Text = "2";
+        _includeNoEntryDetailCheck.IsChecked = false;
+    }
+
+    private void ApplySharedLongChecks()
+    {
+        _useCloseMa20DistanceCheck.IsChecked = false;
+        _useQuickH4LowRsiReboundPattern = false;
+        _allowMaxReEntryCheck.IsChecked = true;
+        _lossCooldownCheck.IsChecked = false;
+        _globalLossCooldownCheck.IsChecked = false;
+        _useD1BreakFilterCheck.IsChecked = true;
+        _useD1BodyFilterCheck.IsChecked = false;
+        _useD1HighBreakBlockCheck.IsChecked = false;
+        _useD1HighNearBlockCheck.IsChecked = false;
+        _useRolling24hChangeBlockCheck.IsChecked = false;
+        _useRolling24hRankFilterCheck.IsChecked = false;
+        _skipStoredBreakPrefilterCheck.IsChecked = false;
+        _ignoreH4InMaxCheck.IsChecked = true;
+        _useStopLossCheck.IsChecked = true;
+        _useEarlyFifteenStopCheck.IsChecked = false;
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _useH4NotCrossedFifteenAdjustCheck.IsChecked = false;
+        _useH4MiddleFifteenAdjustCheck.IsChecked = false;
+        _useH4CurrentMiddleBelowFifteenRsiAdjustCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = false;
+        _useH4LowerBelowFifteenRsiMinAdjustCheck.IsChecked = false;
+        _useH4UpperExtraFilterCheck.IsChecked = false;
+        _useFiveMinuteBreakFilterCheck.IsChecked = false;
+        _useFiveMinuteBreakMaxFilterCheck.IsChecked = false;
+        _useThreeMinuteBreakFilterCheck.IsChecked = false;
+        _useThreeMinuteBreakMaxFilterCheck.IsChecked = false;
+        _useFifteenMinuteBreakFilterCheck.IsChecked = false;
+        _useFifteenMinuteBreakMaxFilterCheck.IsChecked = false;
+        _useH1BreakFilterCheck.IsChecked = false;
+        _useH1BreakMaxFilterCheck.IsChecked = false;
+        _useFifteenGapFilterCheck.IsChecked = false;
+        _useFifteenGapMaxFilterCheck.IsChecked = true;
+        _useFifteenCposFilterCheck.IsChecked = true;
+        _useFifteenCposMaxFilterCheck.IsChecked = false;
+        _useFifteenBodyMinFilterCheck.IsChecked = false;
+        _useFifteenBodyFilterCheck.IsChecked = true;
+        _useH1BodyFilterCheck.IsChecked = false;
+        _useH4BodyFilterCheck.IsChecked = false;
+        _useAverageIndicatorLogCheck.IsChecked = false;
+        _useAverageIndicatorFilterCheck.IsChecked = false;
+        _useLongD1CloseAboveMiddleCheck.IsChecked = true;
+        _useLongH4CloseAboveMiddleCheck.IsChecked = true;
+        _useLongFifteenCloseAboveMiddleCheck.IsChecked = false;
+        _useLongOneMinuteCloseAboveMiddleCheck.IsChecked = false;
+        _useLongH4BreakCheck.IsChecked = true;
+        _longH4BreakBandCombo.SelectedIndex = 0;
+        _longH4BreakPriceCombo.SelectedIndex = 0;
+        _longH4BreakMinText.Text = "3";
+        _useLongFifteenMa20AboveCheck.IsChecked = true;
+        _useLongOneMinuteLowerBreakCheck.IsChecked = true;
+        _longOneMinuteLowerBreakMinText.Text = "0";
+        _useFifteenRsiWeakeningCheck.IsChecked = false;
+        _stopOnDieCheck.IsChecked = true;
+        _prevH4DirectionCombo.SelectedIndex = 0;
+        _prevH4LowMiddleCombo.SelectedIndex = 0;
+        _currentH4LowMiddleCombo.SelectedIndex = 0;
+    }
     private void ApplyQuickFifteenShortChecks()
     {
         ApplySharedQuickShortChecks();
@@ -676,8 +1550,18 @@ public sealed class ResultExtractionWindow : Window
         _useFifteenRsiWeakeningCheck.IsChecked = false;
     }
 
+
+    private void ApplyQuickFifteenH4LowShortChecks()
+    {
+        ApplySharedQuickShortChecks();
+        _useFifteenRsiWeakeningCheck.IsChecked = false;
+    }
     private void ApplySharedQuickShortChecks()
     {
+        _useCloseMa20DistanceCheck.IsChecked = false;
+        _useCurrentH4Ma10MiddleDistanceFilterCheck.IsChecked = false;
+        _useCurrentH4Ma10MiddleDistanceMaxFilterCheck.IsChecked = false;
+        _usePrevFifteenBreakCheck.IsChecked = false;
         _useQuickH4LowRsiReboundPattern = false;
         _allowMaxReEntryCheck.IsChecked = true;
         _lossCooldownCheck.IsChecked = false;
@@ -695,6 +1579,11 @@ public sealed class ResultExtractionWindow : Window
         _useWeeklyRiskFifteenAdjustCheck.IsChecked = true;
         _useH4NotCrossedFifteenAdjustCheck.IsChecked = false;
         _useH4MiddleFifteenAdjustCheck.IsChecked = false;
+        _useH4CurrentMiddleBelowFifteenRsiAdjustCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = false;
+        _useH4LowerBelowFifteenRsiMinAdjustCheck.IsChecked = false;
+        _useH4UpperExtraFilterCheck.IsChecked = false;
         _useFiveMinuteBreakFilterCheck.IsChecked = false;
         _useFiveMinuteBreakMaxFilterCheck.IsChecked = false;
         _useThreeMinuteBreakFilterCheck.IsChecked = false;
@@ -705,17 +1594,65 @@ public sealed class ResultExtractionWindow : Window
         _useH1BreakMaxFilterCheck.IsChecked = false;
         _useFifteenGapFilterCheck.IsChecked = false;
         _useFifteenGapMaxFilterCheck.IsChecked = false;
+        _useFifteenLowMa5Check.IsChecked = false;
+        _fifteenLowMa5DistanceText.Text = "0";
+        _useFifteenLowMa10Check.IsChecked = false;
+        _fifteenLowMa10DistanceText.Text = "0";
+        _useFifteenLowUpperCheck.IsChecked = false;
+        _fifteenLowUpperDistanceText.Text = "0";
+        _useFifteenCposFilterCheck.IsChecked = false;
+        _useFifteenCposMaxFilterCheck.IsChecked = false;
         _useFifteenBodyMinFilterCheck.IsChecked = false;
         _useFifteenBodyFilterCheck.IsChecked = true;
         _useH1BodyFilterCheck.IsChecked = false;
         _useH4BodyFilterCheck.IsChecked = false;
         _stopOnDieCheck.IsChecked = true;
+        _prevH4DirectionCombo.SelectedIndex = 0;
         _prevH4LowMiddleCombo.SelectedIndex = 0;
         _currentH4LowMiddleCombo.SelectedIndex = 0;
     }
 
+    private void ClearEntryFilters()
+    {
+        // Entry filter toggles share this prefix; preserve exit safety and logging controls.
+        foreach (var (key, control) in GetSettingControls())
+        {
+            if (control is CheckBox check && key.StartsWith("_use", StringComparison.Ordinal) &&
+                key != nameof(_useStopLossCheck) && key != nameof(_useEarlyFifteenStopCheck) &&
+                key != nameof(_useAverageIndicatorLogCheck))
+                check.IsChecked = false;
+        }
+        _useQuickH4LowRsiReboundPattern = false;
+        _lossCooldownCheck.IsChecked = false;
+        _globalLossCooldownCheck.IsChecked = false;
+        _cooldownHoursText.Text = "0";
+        _skipStoredBreakPrefilterCheck.IsChecked = true;
+        _ignoreH4InMaxCheck.IsChecked = true;
+        _entryPriceModeCombo.SelectedIndex = 0;
+        _entryTimingModeCombo.SelectedIndex = 0;
+        _prevH4DirectionCombo.SelectedIndex = 0;
+        _prevH4LowMiddleCombo.SelectedIndex = 0;
+        _currentH4LowMiddleCombo.SelectedIndex = 0;
+        _minBandBreakText.Text = "-200";
+        _maxH4BreakText.Text = "0";
+        _minH4RsiText.Text = "0";
+        _maxH4RsiText.Text = "0";
+        _minPrevFifteenRsiText.Text = "0";
+        _minCurrentFifteenRsiText.Text = "0";
+        _maxCurrentFifteenRsiText.Text = "100";
+        _minH4ElapsedMinutesText.Text = "0";
+        _minH4RecentFifteenBreakCountText.Text = "0";
+        _fifteenHighReapproachPctText.Text = "0";
+        _oneMinFilterModeCombo.SelectedIndex = 1;
+        _oneMinRsiDirectionCombo.SelectedIndex = 0;
+        _maxRsiText.Text = "100";
+        _upperRsiText.Text = "100";
+        _minOneMinBreakText.Text = "0";
+    }
+
     private void ApplyCommonShortPreset()
     {
+        _primaryEntryBandCombo.SelectedIndex = _isLong ? 0 : 1;
         ApplySharedQuickShortChecks();
         _minD1BreakText.Text = "3";
         _maxFifteenBodyText.Text = "15";
@@ -735,6 +1672,12 @@ public sealed class ResultExtractionWindow : Window
         _maxH1BreakText.Text = "0";
         _minFifteenGapText.Text = "0";
         _maxFifteenGapText.Text = "0";
+        _minFifteenCposText.Text = "0";
+        _maxFifteenCposText.Text = "0";
+        _h4UpperMinFifteenBreakText.Text = "0";
+        _h4UpperMaxH4BreakText.Text = "0";
+        _h4UpperMaxFifteenGapText.Text = "0";
+        _h4UpperMaxFifteenBodyText.Text = "0";
         _minFifteenBodyText.Text = "0";
         _maxRsiText.Text = "0";
         _upperRsiText.Text = "0";
@@ -749,11 +1692,171 @@ public sealed class ResultExtractionWindow : Window
         _experiments.Add(new ExtractionExperimentRow
         {
             Order = order,
-            Name = $"Ω««Ë {order}",
-            ChangeText = "«ˆ¿Á º≥¡§",
-            Status = "¥Î±‚",
+            Name = $"Ïã§Ìóò {order}",
+            ChangeText = "ÌòÑÏû¨ ÏÑ§Ï†ï",
+            Status = "ÎåÄÍ∏∞",
             Settings = snapshot
         });
+    }
+
+    private readonly Dictionary<string, string> _additionalSweepKeys = new(StringComparer.Ordinal);
+
+    private IEnumerable<(string Label, string Key)> GetAdditionalSweepVariables()
+    {
+        yield return ("Ï¢ÖÍ∞Ä-MA20 ÌïÑÌÑ∞ ON/OFF", nameof(_useCloseMa20DistanceCheck));
+        yield return ("Ï¢ÖÍ∞Ä-MA20 ÏãúÍ∞ÑÎ¥â", nameof(_closeMa20FrameCombo));
+        yield return ("Ï¢ÖÍ∞Ä-MA20 ÏµúÏÜå%", nameof(_closeMa20MinText));
+        yield return ("Ï¢ÖÍ∞Ä-MA20 ÏµúÎåÄ%", nameof(_closeMa20MaxText));
+        yield return (_isLong ? "H4ÌïòÎã®ÏïÑÎûò 15Î∂ÑÏµúÏÜå%" : "H4ÏÉÅÎã®ÏúÑ 15Î∂ÑÏµúÏÜå%", nameof(_h4UpperMinFifteenBreakText));
+        yield return (_isLong ? "H4ÌïòÎã®ÏïÑÎûò H4ÏµúÎåÄ%" : "H4ÏÉÅÎã®ÏúÑ H4ÏµúÎåÄ%", nameof(_h4UpperMaxH4BreakText));
+        yield return (_isLong ? "H4ÌïòÎã®ÏïÑÎûò GapÏµúÎåÄ%" : "H4ÏÉÅÎã®ÏúÑ GapÏµúÎåÄ%", nameof(_h4UpperMaxFifteenGapText));
+        yield return (_isLong ? "H4ÌïòÎã®ÏïÑÎûò BodyÏµúÎåÄ%" : "H4ÏÉÅÎã®ÏúÑ BodyÏµúÎåÄ%", nameof(_h4UpperMaxFifteenBodyText));
+        yield return ("Ï¥àÍ∏∞ Ìà¨ÏûêÍ∏à", nameof(_initialCapitalText));
+        yield return ("Î™©Ìëú ÏùµÏ†àÎ•†%", nameof(_targetTpText));
+        yield return ("1Î∂Ñ RSI ÌïòÌïú", nameof(_maxRsiText));
+        yield return ("1Î∂Ñ RSI ÏÉÅÌïú", nameof(_upperRsiText));
+        yield return ("Ï£ºÎ¥â ÏóÜÏùåÏãú 15Î∂Ñ%", nameof(_weeklyNoBollingerFifteenBreakText));
+        yield return ("Ï£ºÎ¥â ÌïòÎã®Ïãú 15Î∂Ñ%", nameof(_weeklyLowerBreakFifteenBreakText));
+        yield return ("H4 ÎØ∏ÎèåÌååÏãú 15Î∂Ñ%", nameof(_h4NotCrossedFifteenBreakText));
+        yield return ("H4 Ï§ëÎã®ÏïÑÎûòÏãú 15Î∂Ñ%", nameof(_h4MiddleBelowFifteenBreakText));
+        yield return ("Ï§ëÎã®Í∑ºÏ†ë%", nameof(_h4MiddleNearFifteenRsiPctText));
+        yield return ("ÌòÑÏû¨H4 Ï§ëÎã®ÏïÑÎûò 15RSIÏµúÎåÄ", nameof(_h4CurrentMiddleBelowMaxFifteenRsiText));
+        yield return ("ÌòÑÏû¨H4 ÌïòÎã®ÏïÑÎûò 15RSIÏµúÏÜå", nameof(_h4LowerBelowMinFifteenRsiText));
+        yield return ("ÏãúÎìú Î∂ÑÌï†Í∞í", nameof(_entryDivisorText));
+        yield return ("Î†àÎ≤ÑÎ¶¨ÏßÄ Î∞∞Ïàò", nameof(_leverageText));
+        yield return ("ÎèôÏùºÏ¢ÖÎ™© Ïû¨ÏßÑÏûÖ ÎåÄÍ∏∞(h)", nameof(_cooldownHoursText));
+        yield return ("ÏµúÎåÄ ÎèôÏãúÎ≥¥Ïú†", nameof(_maxConcurrentPositionsText));
+        yield return ("ÏÜêÏ†àÏ¢ÖÎ™© Í∏àÏßÄÏùº", nameof(_lossCooldownDaysText));
+        yield return ("Ï†ÑÏ≤¥Ï§ëÏßÄÏùº", nameof(_globalLossCooldownDaysText));
+        yield return ("Í≤∞Í≥º ÏãúÏûëÏùº(KST)", nameof(_extractStartDatePicker));
+        yield return ("Í≤∞Í≥º Ï¢ÖÎ£åÏùº(KST)", nameof(_extractEndDatePicker));
+        yield return ("ÏàòÏùµ Î∞òÏòÅ Î∞©Ïãù", nameof(_interestModeCombo));
+        yield return ("ÏßÑÏûÖÍ∞Ä Í∏∞Ï§Ä", nameof(_entryPriceModeCombo));
+        yield return ("Ï£º ÏßÑÏûÖ Î∞¥Îìú", nameof(_primaryEntryBandCombo));
+        yield return ("ÌÉÄÏ†ê Ï°∞Í±¥", nameof(_entryTimingModeCombo));
+        yield return (_isLong ? "ÏßÅÏ†Ñ 4ÏãúÍ∞Ñ Í≥†Í∞Ä/Ï§ëÎã®" : "ÏßÅÏ†Ñ 4ÏãúÍ∞Ñ Ï†ÄÍ∞Ä/Ï§ëÎã®", nameof(_prevH4LowMiddleCombo));
+        yield return (_isLong ? "ÌòÑÏû¨ 4ÏãúÍ∞Ñ Í≥†Í∞Ä/Ï§ëÎã®" : "ÌòÑÏû¨ 4ÏãúÍ∞Ñ Ï†ÄÍ∞Ä/Ï§ëÎã®", nameof(_currentH4LowMiddleCombo));
+        yield return ("ÎèôÏãú Ïã†Ìò∏ Ï≤òÎ¶¨", nameof(_duplicateModeCombo));
+        yield return ("1Î∂Ñ RSI Ï°∞Í±¥", nameof(_oneMinRsiDirectionCombo));
+        yield return ($"{_usePrevFifteenBreakCheck.Content} ON/OFF", nameof(_usePrevFifteenBreakCheck));
+        yield return ($"{_allowMaxReEntryCheck.Content} ON/OFF", nameof(_allowMaxReEntryCheck));
+        yield return ($"{_lossCooldownCheck.Content} ON/OFF", nameof(_lossCooldownCheck));
+        yield return ($"{_globalLossCooldownCheck.Content} ON/OFF", nameof(_globalLossCooldownCheck));
+        yield return ($"{_useD1BreakFilterCheck.Content} ON/OFF", nameof(_useD1BreakFilterCheck));
+        yield return ($"{_useD1BodyFilterCheck.Content} ON/OFF", nameof(_useD1BodyFilterCheck));
+        yield return ($"{_useD1HighBreakBlockCheck.Content} ON/OFF", nameof(_useD1HighBreakBlockCheck));
+        yield return ($"{_useD1HighNearBlockCheck.Content} ON/OFF", nameof(_useD1HighNearBlockCheck));
+        yield return ($"{_useRolling24hChangeBlockCheck.Content} ON/OFF", nameof(_useRolling24hChangeBlockCheck));
+        yield return ($"{_useRolling24hRankFilterCheck.Content} ON/OFF", nameof(_useRolling24hRankFilterCheck));
+        yield return ($"{_skipStoredBreakPrefilterCheck.Content} ON/OFF", nameof(_skipStoredBreakPrefilterCheck));
+        yield return ($"{_ignoreH4InMaxCheck.Content} ON/OFF", nameof(_ignoreH4InMaxCheck));
+        yield return ($"{_useStopLossCheck.Content} ON/OFF", nameof(_useStopLossCheck));
+        yield return ($"{_useEarlyFifteenStopCheck.Content} ON/OFF", nameof(_useEarlyFifteenStopCheck));
+        yield return ($"{_useWeeklyRiskFifteenAdjustCheck.Content} ON/OFF", nameof(_useWeeklyRiskFifteenAdjustCheck));
+        yield return ($"{_useH4NotCrossedFifteenAdjustCheck.Content} ON/OFF", nameof(_useH4NotCrossedFifteenAdjustCheck));
+        yield return ($"{_useH4MiddleFifteenAdjustCheck.Content} ON/OFF", nameof(_useH4MiddleFifteenAdjustCheck));
+        yield return ($"{_useH4CurrentMiddleBelowFifteenRsiAdjustCheck.Content} ON/OFF", nameof(_useH4CurrentMiddleBelowFifteenRsiAdjustCheck));
+        yield return ($"{_useCurrentH4LowMiddleDistanceFilterCheck.Content} ON/OFF", nameof(_useCurrentH4LowMiddleDistanceFilterCheck));
+        yield return ($"{_useCurrentH4Ma10MiddleDistanceFilterCheck.Content} ON/OFF", nameof(_useCurrentH4Ma10MiddleDistanceFilterCheck));
+        yield return ($"{_useCurrentH4LowMiddleDistanceMaxFilterCheck.Content} ON/OFF", nameof(_useCurrentH4LowMiddleDistanceMaxFilterCheck));
+        yield return ($"{_useCurrentH4Ma10MiddleDistanceMaxFilterCheck.Content} ON/OFF", nameof(_useCurrentH4Ma10MiddleDistanceMaxFilterCheck));
+        yield return ($"{_useH4LowerBelowFifteenRsiMinAdjustCheck.Content} ON/OFF", nameof(_useH4LowerBelowFifteenRsiMinAdjustCheck));
+        yield return ($"{_useH4UpperExtraFilterCheck.Content} ON/OFF", nameof(_useH4UpperExtraFilterCheck));
+        yield return ($"{_useFifteenRsiWeakeningCheck.Content} ON/OFF", nameof(_useFifteenRsiWeakeningCheck));
+        yield return ($"{_useFiveMinuteBreakFilterCheck.Content} ON/OFF", nameof(_useFiveMinuteBreakFilterCheck));
+        yield return ($"{_useFiveMinuteBreakMaxFilterCheck.Content} ON/OFF", nameof(_useFiveMinuteBreakMaxFilterCheck));
+        yield return ($"{_useThreeMinuteBreakFilterCheck.Content} ON/OFF", nameof(_useThreeMinuteBreakFilterCheck));
+        yield return ($"{_useThreeMinuteBreakMaxFilterCheck.Content} ON/OFF", nameof(_useThreeMinuteBreakMaxFilterCheck));
+        yield return ($"{_useFifteenMinuteBreakFilterCheck.Content} ON/OFF", nameof(_useFifteenMinuteBreakFilterCheck));
+        yield return ($"{_useFifteenMinuteBreakMaxFilterCheck.Content} ON/OFF", nameof(_useFifteenMinuteBreakMaxFilterCheck));
+        yield return ($"{_useH1BreakFilterCheck.Content} ON/OFF", nameof(_useH1BreakFilterCheck));
+        yield return ($"{_useH1BreakMaxFilterCheck.Content} ON/OFF", nameof(_useH1BreakMaxFilterCheck));
+        yield return ($"{_useFifteenGapFilterCheck.Content} ON/OFF", nameof(_useFifteenGapFilterCheck));
+        yield return ($"{_useFifteenGapMaxFilterCheck.Content} ON/OFF", nameof(_useFifteenGapMaxFilterCheck));
+        yield return ($"{_useFifteenLowMa5Check.Content} ON/OFF", nameof(_useFifteenLowMa5Check));
+        yield return ($"{_useFifteenLowMa10Check.Content} ON/OFF", nameof(_useFifteenLowMa10Check));
+        yield return ($"{_useFifteenLowUpperCheck.Content} ON/OFF", nameof(_useFifteenLowUpperCheck));
+        yield return ($"{_useFifteenCposFilterCheck.Content} ON/OFF", nameof(_useFifteenCposFilterCheck));
+        yield return ($"{_useFifteenCposMaxFilterCheck.Content} ON/OFF", nameof(_useFifteenCposMaxFilterCheck));
+        yield return ($"{_useFifteenBodyMinFilterCheck.Content} ON/OFF", nameof(_useFifteenBodyMinFilterCheck));
+        yield return ($"{_useFifteenBodyFilterCheck.Content} ON/OFF", nameof(_useFifteenBodyFilterCheck));
+        yield return ($"{_useH1BodyFilterCheck.Content} ON/OFF", nameof(_useH1BodyFilterCheck));
+        yield return ($"{_useH4BodyFilterCheck.Content} ON/OFF", nameof(_useH4BodyFilterCheck));
+        yield return ($"{_useAverageIndicatorLogCheck.Content} ON/OFF", nameof(_useAverageIndicatorLogCheck));
+        yield return ($"{_useAverageIndicatorFilterCheck.Content} ON/OFF", nameof(_useAverageIndicatorFilterCheck));
+        if (_isLong)
+            yield return ($"{_useLongD1CloseAboveMiddleCheck.Content} ON/OFF", nameof(_useLongD1CloseAboveMiddleCheck));
+        if (_isLong)
+            yield return ($"{_useLongH4CloseAboveMiddleCheck.Content} ON/OFF", nameof(_useLongH4CloseAboveMiddleCheck));
+        if (_isLong)
+            yield return ($"{_useLongFifteenCloseAboveMiddleCheck.Content} ON/OFF", nameof(_useLongFifteenCloseAboveMiddleCheck));
+        if (_isLong)
+            yield return ($"{_useLongOneMinuteCloseAboveMiddleCheck.Content} ON/OFF", nameof(_useLongOneMinuteCloseAboveMiddleCheck));
+        if (_isLong)
+            yield return ($"{_useLongH4BreakCheck.Content} ON/OFF", nameof(_useLongH4BreakCheck));
+        if (_isLong)
+            yield return ($"{_useLongFifteenMa20AboveCheck.Content} ON/OFF", nameof(_useLongFifteenMa20AboveCheck));
+        if (_isLong)
+            yield return ($"{_useLongOneMinuteLowerBreakCheck.Content} ON/OFF", nameof(_useLongOneMinuteLowerBreakCheck));
+        yield return ($"{_includeNoEntryDetailCheck.Content} ON/OFF", nameof(_includeNoEntryDetailCheck));
+        yield return ($"{_stopOnDieCheck.Content} ON/OFF", nameof(_stopOnDieCheck));
+    }
+
+    private void RegisterAdditionalSweepVariables()
+    {
+        foreach (var item in GetAdditionalSweepVariables())
+        {
+            _additionalSweepKeys.Add(item.Label, item.Key);
+            _experimentVariableCombo.Items.Add(item.Label);
+        }
+        _experimentVariableCombo.SelectionChanged += (_, _) => UpdateSweepValueHint();
+        UpdateSweepValueHint();
+    }
+
+    private void UpdateSweepValueHint()
+    {
+        string? key = GetExperimentVariableKey(_experimentVariableCombo.SelectedItem?.ToString() ?? "");
+        var control = GetSettingControls().FirstOrDefault(x => x.Key == key).Control;
+        _experimentValuesText.ToolTip = control switch
+        {
+            CheckBox => "0=OFF, 1=ON (false/true)",
+            ComboBox combo => string.Join("; ", combo.Items.Cast<object>().Select((item, index) => $"{index}={item}")),
+            DatePicker => "yyyy-MM-dd, yyyy-MM-dd",
+            _ => "92,94,96"
+        };
+    }
+
+    private static bool TryNormalizeSweepValue(Control control, string value, out string normalized)
+    {
+        normalized = value;
+        switch (control)
+        {
+            case CheckBox:
+                if (value == "1" || value.Equals("ON", StringComparison.OrdinalIgnoreCase)) normalized = bool.TrueString;
+                if (value == "0" || value.Equals("OFF", StringComparison.OrdinalIgnoreCase)) normalized = bool.FalseString;
+                return bool.TryParse(normalized, out _);
+            case ComboBox combo:
+                if (int.TryParse(value, out int index) && index >= 0 && index < combo.Items.Count)
+                {
+                    normalized = index.ToString(CultureInfo.InvariantCulture);
+                    return true;
+                }
+                for (int i = 0; i < combo.Items.Count; i++)
+                    if (string.Equals(combo.Items[i]?.ToString(), value, StringComparison.OrdinalIgnoreCase))
+                    {
+                        normalized = i.ToString(CultureInfo.InvariantCulture);
+                        return true;
+                    }
+                return false;
+            case DatePicker:
+                if (!DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) return false;
+                normalized = date.ToString("O", CultureInfo.InvariantCulture);
+                return true;
+            case TextBox:
+                return decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+            default:
+                return false;
+        }
     }
 
     private void AddSweepExperiments()
@@ -766,10 +1869,18 @@ public sealed class ResultExtractionWindow : Window
         if (string.IsNullOrWhiteSpace(key))
             return;
 
-        var values = _experimentValuesText.Text
-            .Split(new[] { ',', ' ', '\r', '\n', '\t', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
+        var control = GetSettingControls().First(x => x.Key == key).Control;
+        var separators = control is ComboBox ? new[] { ',', '\r', '\n', ';' } : new[] { ',', ' ', '\r', '\n', '\t', ';' };
+        var values = new List<string>();
+        foreach (var raw in _experimentValuesText.Text.Split(separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (!TryNormalizeSweepValue(control, raw, out var normalized))
+            {
+                MessageBox.Show($"{variable}: ÏûòÎ™ªÎêú Ïä§Ïúï Í∞í '{raw}'", "Ïä§Ïúï Í∞í ÌôïÏù∏");
+                return;
+            }
+            if (!values.Contains(normalized)) values.Add(normalized);
+        }
 
         if (values.Count == 0)
             return;
@@ -781,6 +1892,19 @@ public sealed class ResultExtractionWindow : Window
             {
                 [key] = value
             };
+            if (key == nameof(_minPrevFifteenBreakText))
+                snapshot[nameof(_usePrevFifteenBreakCheck)] = bool.TrueString;
+            if (key == nameof(_minCurrentH4LowMiddleDistancePctText))
+                snapshot[nameof(_useCurrentH4LowMiddleDistanceFilterCheck)] = bool.TrueString;
+            if (key == nameof(_maxCurrentH4LowMiddleDistancePctText))
+                snapshot[nameof(_useCurrentH4LowMiddleDistanceMaxFilterCheck)] = bool.TrueString;
+            if (key == nameof(_maxCurrentH4Ma10MiddleDistancePctText))
+                snapshot[nameof(_useCurrentH4Ma10MiddleDistanceMaxFilterCheck)] = bool.TrueString;
+            if (key == nameof(_minCurrentH4Ma10MiddleDistancePctText))
+                snapshot[nameof(_useCurrentH4Ma10MiddleDistanceFilterCheck)] = bool.TrueString;
+            if (key == nameof(_closeMa20MinText) || key == nameof(_closeMa20MaxText) ||
+                key == nameof(_closeMa20FrameCombo))
+                snapshot[nameof(_useCloseMa20DistanceCheck)] = bool.TrueString;
 
             var order = _experiments.Count + 1;
             _experiments.Add(new ExtractionExperimentRow
@@ -788,7 +1912,7 @@ public sealed class ResultExtractionWindow : Window
                 Order = order,
                 Name = $"{variable} {value}",
                 ChangeText = $"{variable}={value}",
-                Status = "¥Î±‚",
+                Status = "ÎåÄÍ∏∞",
                 Settings = snapshot
             });
         }
@@ -828,31 +1952,31 @@ public sealed class ResultExtractionWindow : Window
 
         try
         {
-            foreach (var experiment in _experiments.Where(e => e.Status is "¥Î±‚" or "Ω«∆–" or "√Îº“"))
+            foreach (var experiment in _experiments.Where(e => e.Status is "ÎåÄÍ∏∞" or "Ïã§Ìå®" or "Ï∑®ÏÜå"))
             {
                 ct.ThrowIfCancellationRequested();
                 ApplySettingsSnapshot(experiment.Settings);
-                experiment.Status = "Ω««‡¡ﬂ";
+                experiment.Status = "Ïã§ÌñâÏ§ë";
                 RefreshExperimentsGrid();
 
                 await CalculateAsync();
 
                 if (ct.IsCancellationRequested)
                 {
-                    experiment.Status = "√Îº“";
+                    experiment.Status = "Ï∑®ÏÜå";
                     RefreshExperimentsGrid();
                     break;
                 }
 
                 ApplyResultSummaryToExperiment(experiment, _resultText.Text);
-                experiment.Status = _resultText.Text.Contains("∞·∞˙√ﬂ√‚ ∞ËªÍ ø¿∑˘:", StringComparison.Ordinal) ? "Ω«∆–" : "øœ∑·";
+                experiment.Status = _resultText.Text.Contains("Í≤∞Í≥ºÏ∂îÏ∂ú Í≥ÑÏÇ∞ Ïò§Î•ò:", StringComparison.Ordinal) ? "Ïã§Ìå®" : "ÏôÑÎ£å";
                 RefreshExperimentsGrid();
             }
         }
         catch (OperationCanceledException)
         {
-            foreach (var experiment in _experiments.Where(e => e.Status == "Ω««‡¡ﬂ"))
-                experiment.Status = "√Îº“";
+            foreach (var experiment in _experiments.Where(e => e.Status == "Ïã§ÌñâÏ§ë"))
+                experiment.Status = "Ï∑®ÏÜå";
             RefreshExperimentsGrid();
         }
         finally
@@ -901,17 +2025,18 @@ public sealed class ResultExtractionWindow : Window
 
     private static void ApplyResultSummaryToExperiment(ExtractionExperimentRow experiment, string resultText)
     {
-        experiment.FinalAmount = MatchValue(resultText, @"√÷¡æ±›æ◊:\s*([0-9.]+)");
-        experiment.Wins = MatchValue(resultText, @"º∫∞¯ ¡¯¿‘:\s*([0-9]+)");
-        experiment.Losses = MatchValue(resultText, @"º’¿˝ πﬂª˝:\s*([0-9]+)");
-        experiment.TimeStops = MatchValue(resultText, @"∫∏¿Ø¿œºˆ º’¿˝:\s*([0-9]+)");
-        experiment.NetProfit = MatchValue(resultText, @"º¯º’¿Õ «’∞Ë:\s*(-?[0-9.]+)");
-        experiment.ResultPath = MatchValue(resultText, @"¿˙¿Â ∆ƒ¿œ:\s*(.+)");
+        experiment.FinalAmount = MatchValue(resultText, @"ÏµúÏ¢ÖÍ∏àÏï°:\s*([0-9.]+)");
+        experiment.Wins = MatchValue(resultText, @"ÏÑ±Í≥µ ÏßÑÏûÖ:\s*([0-9]+)");
+        experiment.Losses = MatchValue(resultText, @"ÏÜêÏ†à Î∞úÏÉù:\s*([0-9]+)");
+        experiment.TrailingLosses = MatchValue(resultText, @"Ìä∏Î†àÏùºÎßÅ ÏÜêÏã§ Ï≤≠ÏÇ∞:\s*([0-9]+)");
+        experiment.TimeStops = MatchValue(resultText, @"^Î≥¥Ïú†ÏùºÏàò ÏÜêÏ†à:\s*([0-9]+)\s*$", RegexOptions.Multiline);
+        experiment.NetProfit = MatchValue(resultText, @"ÏàúÏÜêÏùµ Ìï©Í≥Ñ:\s*(-?[0-9.]+)");
+        experiment.ResultPath = MatchValue(resultText, @"Ï†ÄÏû• ÌååÏùº:\s*(.+)");
     }
 
-    private static string MatchValue(string text, string pattern)
+    private static string MatchValue(string text, string pattern, RegexOptions options = RegexOptions.None)
     {
-        var match = Regex.Match(text, pattern);
+        var match = Regex.Match(text, pattern, options);
         return match.Success ? match.Groups[1].Value.Trim() : string.Empty;
     }
 
@@ -922,8 +2047,98 @@ public sealed class ResultExtractionWindow : Window
         return snapshot;
     }
 
+    private string TemporarySettingsPath => System.IO.Path.Combine(AppContext.BaseDirectory,
+        "settings", _isLong ? "temporary-long.json" : "temporary-short.json");
+
+    private void SaveTemporarySettings()
+    {
+        if (!_calcButton.IsEnabled) return;
+        try
+        {
+            var path = TemporarySettingsPath;
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            var pending = path + ".tmp";
+            System.IO.File.WriteAllText(pending, JsonSerializer.Serialize(CaptureSettingsSnapshot()));
+            System.IO.File.Move(pending, path, true);
+            MessageBox.Show(this, "ÌòÑÏû¨ ÏÑ§Ï†ïÏùÑ ÏûÑÏãúÏ†ÄÏû•ÌñàÏäµÎãàÎã§.", "ÏûÑÏãúÏ†ÄÏû•");
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "ÏûÑÏãúÏ†ÄÏû• Ïã§Ìå®"); }
+    }
+
+    private void LoadTemporarySettings()
+    {
+        if (!_calcButton.IsEnabled) return;
+        try
+        {
+            if (System.IO.File.Exists(TemporarySettingsPath))
+            {
+                var settings = JsonSerializer.Deserialize<Dictionary<string, string?>>(
+                    System.IO.File.ReadAllText(TemporarySettingsPath))
+                    ?? throw new InvalidOperationException("Ï†ÄÏû•Îêú ÏÑ§Ï†ïÏù¥ ÎπÑÏñ¥ ÏûàÏäµÎãàÎã§.");
+                ApplySettingsSnapshot(settings);
+                return;
+            }
+            if (_isLong)
+            {
+                MessageBox.Show(this, "Ï†ÄÏû•Îêú Î°± ÏÑ§Ï†ïÏù¥ ÏóÜÏäµÎãàÎã§.", "ÏûÑÏãúÏ†ÄÏû• Î∂àÎü¨Ïò§Í∏∞");
+                return;
+            }
+            ApplyQuickVer7ShortPreset();
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "ÏÑ§Ï†ï Î∂àÎü¨Ïò§Í∏∞ Ïã§Ìå®"); }
+    }
+
+    private void ApplyQuickVer7ShortPreset()
+    {
+        ClearEntryFilters();
+        _primaryEntryFrameCombo.SelectedIndex = 0;
+        _primaryEntryBandCombo.SelectedIndex = 1;
+        _minFifteenBreakText.Text = "3";
+        _minBandBreakText.Text = "-20";
+        _entryBreakText.Text = "-2";
+        _maxH4BreakText.Text = "500";
+        _minH4RsiText.Text = "85";
+        _maxH4RsiText.Text = "100";
+        _maxCurrentFifteenRsiText.Text = "88";
+        _skipStoredBreakPrefilterCheck.IsChecked = false;
+        _ignoreH4InMaxCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = true;
+        _maxCurrentH4LowMiddleDistancePctText.Text = "30";
+        _useFifteenBodyFilterCheck.IsChecked = true;
+        _maxFifteenBodyText.Text = "6";
+        _useFifteenGapFilterCheck.IsChecked = true;
+        _minFifteenGapText.Text = "3";
+        _useCloseMa20DistanceCheck.IsChecked = true;
+        _closeMa20FrameCombo.SelectedIndex = 5;
+        _closeMa20MinText.Text = "50";
+        _closeMa20MaxText.Text = "200";
+        _initialCapitalText.Text = "10000000";
+        _interestModeCombo.SelectedIndex = 0;
+        _entryDivisorText.Text = "20";
+        _leverageText.Text = "10";
+        _maxConcurrentPositionsText.Text = "3";
+        _duplicateModeCombo.SelectedIndex = 0;
+        _targetTpText.Text = "0";
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "1";
+        _trailStopText.Text = "3";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _useStopLossCheck.IsChecked = true;
+        _stopLossPctText.Text = "75";
+        _maxHoldingDaysText.Text = "2";
+        _useEarlyFifteenStopCheck.IsChecked = false;
+        _allowMaxReEntryCheck.IsChecked = true;
+        _stopOnDieCheck.IsChecked = true;
+    }
+
     private void ApplySettingsSnapshot(IReadOnlyDictionary<string, string?> snapshot)
     {
+        _useCloseMa20DistanceCheck.IsChecked = false;
+        _primaryEntryBandCombo.SelectedIndex = _isLong ? 0 : 1;
+        _useCurrentH4Ma10MiddleDistanceFilterCheck.IsChecked = false;
+        _useCurrentH4Ma10MiddleDistanceMaxFilterCheck.IsChecked = false;
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = false;
         foreach (var item in GetSettingControls())
         {
             if (snapshot.TryGetValue(item.Key, out var value))
@@ -935,6 +2150,10 @@ public sealed class ResultExtractionWindow : Window
 
     private IEnumerable<(string Key, Control Control)> GetSettingControls()
     {
+        yield return (nameof(_useCloseMa20DistanceCheck), _useCloseMa20DistanceCheck);
+        yield return (nameof(_closeMa20FrameCombo), _closeMa20FrameCombo);
+        yield return (nameof(_closeMa20MinText), _closeMa20MinText);
+        yield return (nameof(_closeMa20MaxText), _closeMa20MaxText);
         yield return (nameof(_initialCapitalText), _initialCapitalText);
         yield return (nameof(_targetTpText), _targetTpText);
         yield return (nameof(_trailMinProfitText), _trailMinProfitText);
@@ -946,9 +2165,14 @@ public sealed class ResultExtractionWindow : Window
         yield return (nameof(_maxH4RsiText), _maxH4RsiText);
         yield return (nameof(_minH4ElapsedMinutesText), _minH4ElapsedMinutesText);
         yield return (nameof(_minH4RecentFifteenBreakCountText), _minH4RecentFifteenBreakCountText);
+        yield return (nameof(_minCurrentH4LowMiddleDistancePctText), _minCurrentH4LowMiddleDistancePctText);
+        yield return (nameof(_minCurrentH4Ma10MiddleDistancePctText), _minCurrentH4Ma10MiddleDistancePctText);
+        yield return (nameof(_maxCurrentH4LowMiddleDistancePctText), _maxCurrentH4LowMiddleDistancePctText);
+        yield return (nameof(_maxCurrentH4Ma10MiddleDistancePctText), _maxCurrentH4Ma10MiddleDistancePctText);
         yield return (nameof(_fifteenHighReapproachPctText), _fifteenHighReapproachPctText);
         yield return (nameof(_minFifteenBreakText), _minFifteenBreakText);
         yield return (nameof(_minPrevFifteenRsiText), _minPrevFifteenRsiText);
+        yield return (nameof(_minPrevFifteenBreakText), _minPrevFifteenBreakText);
         yield return (nameof(_minCurrentFifteenRsiText), _minCurrentFifteenRsiText);
         yield return (nameof(_maxCurrentFifteenRsiText), _maxCurrentFifteenRsiText);
         yield return (nameof(_minFiveMinuteBreakText), _minFiveMinuteBreakText);
@@ -976,8 +2200,20 @@ public sealed class ResultExtractionWindow : Window
         yield return (nameof(_weeklyLowerBreakFifteenBreakText), _weeklyLowerBreakFifteenBreakText);
         yield return (nameof(_h4NotCrossedFifteenBreakText), _h4NotCrossedFifteenBreakText);
         yield return (nameof(_h4MiddleBelowFifteenBreakText), _h4MiddleBelowFifteenBreakText);
+        yield return (nameof(_h4MiddleNearFifteenRsiPctText), _h4MiddleNearFifteenRsiPctText);
+        yield return (nameof(_h4CurrentMiddleBelowMaxFifteenRsiText), _h4CurrentMiddleBelowMaxFifteenRsiText);
+        yield return (nameof(_h4LowerBelowMinFifteenRsiText), _h4LowerBelowMinFifteenRsiText);
+        yield return (nameof(_h4UpperMinFifteenBreakText), _h4UpperMinFifteenBreakText);
+        yield return (nameof(_h4UpperMaxH4BreakText), _h4UpperMaxH4BreakText);
+        yield return (nameof(_h4UpperMaxFifteenGapText), _h4UpperMaxFifteenGapText);
+        yield return (nameof(_h4UpperMaxFifteenBodyText), _h4UpperMaxFifteenBodyText);
         yield return (nameof(_minFifteenGapText), _minFifteenGapText);
         yield return (nameof(_maxFifteenGapText), _maxFifteenGapText);
+        yield return (nameof(_fifteenLowMa5DistanceText), _fifteenLowMa5DistanceText);
+        yield return (nameof(_fifteenLowMa10DistanceText), _fifteenLowMa10DistanceText);
+        yield return (nameof(_fifteenLowUpperDistanceText), _fifteenLowUpperDistanceText);
+        yield return (nameof(_minFifteenCposText), _minFifteenCposText);
+        yield return (nameof(_maxFifteenCposText), _maxFifteenCposText);
         yield return (nameof(_minFifteenBodyText), _minFifteenBodyText);
         yield return (nameof(_maxFifteenBodyText), _maxFifteenBodyText);
         yield return (nameof(_maxH1BodyText), _maxH1BodyText);
@@ -1005,15 +2241,18 @@ public sealed class ResultExtractionWindow : Window
         yield return (nameof(_interestModeCombo), _interestModeCombo);
         yield return (nameof(_entryPriceModeCombo), _entryPriceModeCombo);
         yield return (nameof(_primaryEntryFrameCombo), _primaryEntryFrameCombo);
+        yield return (nameof(_primaryEntryBandCombo), _primaryEntryBandCombo);
         yield return (nameof(_entryTimingModeCombo), _entryTimingModeCombo);
         yield return (nameof(_exitModeCombo), _exitModeCombo);
         yield return (nameof(_trailMaConditionCombo), _trailMaConditionCombo);
+        yield return (nameof(_prevH4DirectionCombo), _prevH4DirectionCombo);
         yield return (nameof(_prevH4LowMiddleCombo), _prevH4LowMiddleCombo);
         yield return (nameof(_currentH4LowMiddleCombo), _currentH4LowMiddleCombo);
         yield return (nameof(_duplicateModeCombo), _duplicateModeCombo);
         yield return (nameof(_oneMinFilterModeCombo), _oneMinFilterModeCombo);
         yield return (nameof(_oneMinRsiDirectionCombo), _oneMinRsiDirectionCombo);
         yield return (nameof(_averageIndicatorFrameCombo), _averageIndicatorFrameCombo);
+        yield return (nameof(_usePrevFifteenBreakCheck), _usePrevFifteenBreakCheck);
         yield return (nameof(_allowMaxReEntryCheck), _allowMaxReEntryCheck);
         yield return (nameof(_lossCooldownCheck), _lossCooldownCheck);
         yield return (nameof(_globalLossCooldownCheck), _globalLossCooldownCheck);
@@ -1030,6 +2269,13 @@ public sealed class ResultExtractionWindow : Window
         yield return (nameof(_useWeeklyRiskFifteenAdjustCheck), _useWeeklyRiskFifteenAdjustCheck);
         yield return (nameof(_useH4NotCrossedFifteenAdjustCheck), _useH4NotCrossedFifteenAdjustCheck);
         yield return (nameof(_useH4MiddleFifteenAdjustCheck), _useH4MiddleFifteenAdjustCheck);
+        yield return (nameof(_useH4CurrentMiddleBelowFifteenRsiAdjustCheck), _useH4CurrentMiddleBelowFifteenRsiAdjustCheck);
+        yield return (nameof(_useCurrentH4LowMiddleDistanceFilterCheck), _useCurrentH4LowMiddleDistanceFilterCheck);
+        yield return (nameof(_useCurrentH4Ma10MiddleDistanceFilterCheck), _useCurrentH4Ma10MiddleDistanceFilterCheck);
+        yield return (nameof(_useCurrentH4LowMiddleDistanceMaxFilterCheck), _useCurrentH4LowMiddleDistanceMaxFilterCheck);
+        yield return (nameof(_useCurrentH4Ma10MiddleDistanceMaxFilterCheck), _useCurrentH4Ma10MiddleDistanceMaxFilterCheck);
+        yield return (nameof(_useH4LowerBelowFifteenRsiMinAdjustCheck), _useH4LowerBelowFifteenRsiMinAdjustCheck);
+        yield return (nameof(_useH4UpperExtraFilterCheck), _useH4UpperExtraFilterCheck);
         yield return (nameof(_useFifteenRsiWeakeningCheck), _useFifteenRsiWeakeningCheck);
         yield return (nameof(_useFiveMinuteBreakFilterCheck), _useFiveMinuteBreakFilterCheck);
         yield return (nameof(_useFiveMinuteBreakMaxFilterCheck), _useFiveMinuteBreakMaxFilterCheck);
@@ -1041,12 +2287,29 @@ public sealed class ResultExtractionWindow : Window
         yield return (nameof(_useH1BreakMaxFilterCheck), _useH1BreakMaxFilterCheck);
         yield return (nameof(_useFifteenGapFilterCheck), _useFifteenGapFilterCheck);
         yield return (nameof(_useFifteenGapMaxFilterCheck), _useFifteenGapMaxFilterCheck);
+        yield return (nameof(_useFifteenLowMa5Check), _useFifteenLowMa5Check);
+        yield return (nameof(_useFifteenLowMa10Check), _useFifteenLowMa10Check);
+        yield return (nameof(_useFifteenLowUpperCheck), _useFifteenLowUpperCheck);
+        yield return (nameof(_useFifteenCposFilterCheck), _useFifteenCposFilterCheck);
+        yield return (nameof(_useFifteenCposMaxFilterCheck), _useFifteenCposMaxFilterCheck);
         yield return (nameof(_useFifteenBodyMinFilterCheck), _useFifteenBodyMinFilterCheck);
         yield return (nameof(_useFifteenBodyFilterCheck), _useFifteenBodyFilterCheck);
         yield return (nameof(_useH1BodyFilterCheck), _useH1BodyFilterCheck);
         yield return (nameof(_useH4BodyFilterCheck), _useH4BodyFilterCheck);
         yield return (nameof(_useAverageIndicatorLogCheck), _useAverageIndicatorLogCheck);
         yield return (nameof(_useAverageIndicatorFilterCheck), _useAverageIndicatorFilterCheck);
+        yield return (nameof(_useLongD1CloseAboveMiddleCheck), _useLongD1CloseAboveMiddleCheck);
+        yield return (nameof(_useLongH4CloseAboveMiddleCheck), _useLongH4CloseAboveMiddleCheck);
+        yield return (nameof(_useLongFifteenCloseAboveMiddleCheck), _useLongFifteenCloseAboveMiddleCheck);
+        yield return (nameof(_useLongOneMinuteCloseAboveMiddleCheck), _useLongOneMinuteCloseAboveMiddleCheck);
+        yield return (nameof(_useLongH4BreakCheck), _useLongH4BreakCheck);
+        yield return (nameof(_longH4BreakBandCombo), _longH4BreakBandCombo);
+        yield return (nameof(_longH4BreakPriceCombo), _longH4BreakPriceCombo);
+        yield return (nameof(_longH4BreakMinText), _longH4BreakMinText);
+        yield return (nameof(_useLongFifteenMa20AboveCheck), _useLongFifteenMa20AboveCheck);
+        yield return (nameof(_useLongOneMinuteLowerBreakCheck), _useLongOneMinuteLowerBreakCheck);
+        yield return (nameof(_longOneMinuteLowerBreakMinText), _longOneMinuteLowerBreakMinText);
+        yield return (nameof(_includeNoEntryDetailCheck), _includeNoEntryDetailCheck);
         yield return (nameof(_stopOnDieCheck), _stopOnDieCheck);
     }
 
@@ -1097,68 +2360,86 @@ public sealed class ResultExtractionWindow : Window
         }
     }
 
-    private static string? GetExperimentVariableKey(string variable)
+    private string? GetExperimentVariableKey(string variable)
     {
         return variable switch
         {
-            "«ˆ¿Á15∫– RSI √÷¥Î" => nameof(_maxCurrentFifteenRsiText),
-            "«ˆ¿Á15∫– RSI √÷º“" => nameof(_minCurrentFifteenRsiText),
-            "¡˜¿¸15∫– RSI √÷º“" => nameof(_minPrevFifteenRsiText),
-            "15∫– Body √÷º“" => nameof(_minFifteenBodyText),
-            "15∫– Body √÷¥Î" => nameof(_maxFifteenBodyText),
-            "1Ω√∞£ Body √÷¥Î" => nameof(_maxH1BodyText),
-            "4Ω√∞£ Body √÷¥Î" => nameof(_maxH4BodyText),
-            "D1 √÷º“ ¿Ã≈ª" => nameof(_minD1BreakText),
-            "D1 Body √÷¥Î" => nameof(_maxD1BodyText),
-            "D1 ∞Ì∞° √÷±Ÿ N¿œ" => nameof(_d1HighLookbackText),
-            "D1 ∞Ì∞° ±Ÿ¡¢%" => nameof(_d1HighNearPctText),
-            "24h ªÛΩ¬∑¸ √÷¥Î" => nameof(_rolling24hChangeBlockText),
-            "24h º¯¿ß ªÛ¿ß N" => nameof(_rolling24hRankBlockTopText),
-            "24h √÷º“ªÛΩ¬" => nameof(_rolling24hRankMinChangeText),
-            "4Ω√∞£ √÷¥Î ¿Ã≈ª" => nameof(_maxH4BreakText),
-            "4Ω√∞£ √÷º“ ¿Ã≈ª" => nameof(_minBandBreakText),
-            "4Ω√∞£ RSI √÷º“" => nameof(_minH4RsiText),
-            "4Ω√∞£ RSI √÷¥Î" => nameof(_maxH4RsiText),
-            "4Ω√∞£ ¡¯¿‘ ¿Ã≈ª" => nameof(_entryBreakText),
-            "H4 ∞Ê∞˙∫– √÷º“" => nameof(_minH4ElapsedMinutesText),
-            "√÷±Ÿ4H 15∫– ¿Ã≈ª»Ωºˆ" => nameof(_minH4RecentFifteenBreakCountText),
-            "¡÷ ¡¯¿‘ «¡∑π¿”" => nameof(_primaryEntryFrameCombo),
-            "¡÷ ¡¯¿‘ ¿Ã≈ª" => nameof(_minFifteenBreakText),
-            "≈∏¡° ¡∂∞«" => nameof(_entryTimingModeCombo),
-            "1∫– √÷º“ ¿Ã≈ª" => nameof(_minOneMinBreakText),
-            "1∫– ¡∂∞« πÊΩƒ" => nameof(_oneMinFilterModeCombo),
-            "5∫– √÷º“ ¿Ã≈ª" => nameof(_minFiveMinuteBreakText),
-            "5∫– √÷¥Î ¿Ã≈ª" => nameof(_maxFiveMinuteBreakText),
-            "3∫– √÷º“ ¿Ã≈ª" => nameof(_minThreeMinuteBreakText),
-            "3∫– √÷¥Î ¿Ã≈ª" => nameof(_maxThreeMinuteBreakText),
-            "15∫– « ≈Õ √÷º“ ¿Ã≈ª" => nameof(_minFifteenMinuteBreakFilterText),
-            "15∫– « ≈Õ √÷¥Î ¿Ã≈ª" => nameof(_maxFifteenMinuteBreakFilterText),
-            "1Ω√∞£ √÷º“ ¿Ã≈ª" => nameof(_minH1BreakText),
-            "1Ω√∞£ √÷¥Î ¿Ã≈ª" => nameof(_maxH1BreakText),
-            "15∫– Gap √÷º“" => nameof(_minFifteenGapText),
-            "15∫– Gap √÷¥Î" => nameof(_maxFifteenGapText),
-            "∆Ú±’ ±‚¡ÿ∫¿ºˆ" => nameof(_averageIndicatorLookbackText),
-            "∆Ú±’ «¡∑π¿”" => nameof(_averageIndicatorFrameCombo),
-            "∆Ú±’ Bx √÷º“" => nameof(_minAverageBreakRatioText),
-            "∆Ú±’ Bx √÷¥Î" => nameof(_maxAverageBreakRatioText),
-            "∆Ú±’ Rx √÷º“" => nameof(_minAverageRangeRatioText),
-            "∆Ú±’ Rx √÷¥Î" => nameof(_maxAverageRangeRatioText),
-            "15∫– ∞Ì¡° ¿Á¡¢±Ÿ" => nameof(_fifteenHighReapproachPctText),
-            "√÷º“¿Õ¿˝" => nameof(_trailMinProfitText),
-            "∆Æ∑π¿œ∏µ" => nameof(_trailStopText),
-            "1∫– MA ±‚∞£" => nameof(_trailMaPeriodText),
-            "º’¿˝∑¸" => nameof(_stopLossPctText),
-            "∫∏¿Ø¿œºˆ º’¿˝" => nameof(_maxHoldingDaysText),
-            "¡∂±‚º’¿˝ 15∫– ¿Ã≈ª" => nameof(_earlyFifteenStopBreakText),
-            "¡∂±‚º’¿˝ Body" => nameof(_earlyFifteenStopBodyText),
-            "¡∂±‚º’¿˝ º’Ω«∑¸" => nameof(_earlyFifteenStopProfitText),
-            "¡∂±‚º’¿˝ H4¿Ã≈ª" => nameof(_earlyFifteenStopH4BreakText),
-            "¡∂±‚º’¿˝ D1¿Ã≈ª" => nameof(_earlyFifteenStopD1BreakText),
-            "¡∂±‚º’¿˝ D1 Body" => nameof(_earlyFifteenStopD1BodyText),
-            "¡∂±‚º’¿˝ CPos" => nameof(_earlyFifteenStopCposText),
-            "¿Õ¿˝ πÊΩƒ" => nameof(_exitModeCombo),
-            "MA ¡∂∞«" => nameof(_trailMaConditionCombo),
-            _ => null
+            "ÌòÑÏû¨15Î∂Ñ RSI ÏµúÎåÄ" => nameof(_maxCurrentFifteenRsiText),
+            "ÌòÑÏû¨15Î∂Ñ RSI ÏµúÏÜå" => nameof(_minCurrentFifteenRsiText),
+            "ÏßÅÏ†Ñ15Î∂Ñ RSI ÏµúÏÜå" => nameof(_minPrevFifteenRsiText),
+            "ÏßÅÏ†Ñ15Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà" => nameof(_minPrevFifteenBreakText),
+            "15Î∂Ñ Body ÏµúÏÜå" => nameof(_minFifteenBodyText),
+            "15Î∂Ñ Body ÏµúÎåÄ" => nameof(_maxFifteenBodyText),
+            "1ÏãúÍ∞Ñ Body ÏµúÎåÄ" => nameof(_maxH1BodyText),
+            "4ÏãúÍ∞Ñ Body ÏµúÎåÄ" => nameof(_maxH4BodyText),
+            "D1 ÏµúÏÜå Ïù¥ÌÉà" => nameof(_minD1BreakText),
+            "D1 Body ÏµúÎåÄ" => nameof(_maxD1BodyText),
+            "D1 Í≥†Í∞Ä ÏµúÍ∑º NÏùº" => nameof(_d1HighLookbackText),
+            "D1 Í≥†Í∞Ä Í∑ºÏ†ë%" => nameof(_d1HighNearPctText),
+            "24h ÏÉÅÏäπÎ•† ÏµúÎåÄ" => nameof(_rolling24hChangeBlockText),
+            "24h ÏàúÏúÑ ÏÉÅÏúÑ N" => nameof(_rolling24hRankBlockTopText),
+            "24h ÏµúÏÜåÏÉÅÏäπ" => nameof(_rolling24hRankMinChangeText),
+            "4ÏãúÍ∞Ñ ÏµúÎåÄ Ïù¥ÌÉà" => nameof(_maxH4BreakText),
+            "ÏßÅÏ†Ñ H4 Ï∫îÎì§ Î∞©Ìñ•" => nameof(_prevH4DirectionCombo),
+            "4ÏãúÍ∞Ñ ÏµúÏÜå Ïù¥ÌÉà" => nameof(_minBandBreakText),
+            "ÌòÑÏû¨H4 Ï†ÄÍ∞Ä-Ï§ëÎã® Í±∞Î¶¨ ÏµúÏÜå" or "ÌòÑÏû¨H4 Í≥†Í∞Ä-Ï§ëÎã® Í±∞Î¶¨ ÏµúÏÜå" => nameof(_minCurrentH4LowMiddleDistancePctText),
+            "ÌòÑÏû¨H4 Ï†ÄÍ∞Ä-Ï§ëÎã® Í±∞Î¶¨ ÏµúÎåÄ" or "ÌòÑÏû¨H4 Í≥†Í∞Ä-Ï§ëÎã® Í±∞Î¶¨ ÏµúÎåÄ" => nameof(_maxCurrentH4LowMiddleDistancePctText),
+            "ÌòÑÏû¨H4 MA10-Ï§ëÎã® Í±∞Î¶¨ ÏµúÏÜå" => nameof(_minCurrentH4Ma10MiddleDistancePctText),
+            "ÌòÑÏû¨H4 MA10-Ï§ëÎã® Í±∞Î¶¨ ÏµúÎåÄ" => nameof(_maxCurrentH4Ma10MiddleDistancePctText),
+            "4ÏãúÍ∞Ñ RSI ÏµúÏÜå" => nameof(_minH4RsiText),
+            "4ÏãúÍ∞Ñ RSI ÏµúÎåÄ" => nameof(_maxH4RsiText),
+            "4ÏãúÍ∞Ñ ÏßÑÏûÖ Ïù¥ÌÉà" => nameof(_entryBreakText),
+            "H4 Í≤ΩÍ≥ºÎ∂Ñ ÏµúÏÜå" => nameof(_minH4ElapsedMinutesText),
+            "ÏµúÍ∑º4H 15Î∂Ñ Ïù¥ÌÉàÌöüÏàò" => nameof(_minH4RecentFifteenBreakCountText),
+            "H4ÏÉÅÎã®ÏúÑ 15Î∂ÑÏµúÏÜå" => nameof(_h4UpperMinFifteenBreakText),
+            "H4ÏÉÅÎã®ÏúÑ H4ÏµúÎåÄ" => nameof(_h4UpperMaxH4BreakText),
+            "H4ÏÉÅÎã®ÏúÑ GapÏµúÎåÄ" => nameof(_h4UpperMaxFifteenGapText),
+            "H4ÏÉÅÎã®ÏúÑ BodyÏµúÎåÄ" => nameof(_h4UpperMaxFifteenBodyText),
+            "Î°± H4 Ïù¥ÌÉà ÏµúÏÜå" => nameof(_longH4BreakMinText),
+            "Î°± H4 Í∏∞Ï§Ä Î∞¥Îìú" => nameof(_longH4BreakBandCombo),
+            "Î°± H4 Í∏∞Ï§Ä Í∞ÄÍ≤©" => nameof(_longH4BreakPriceCombo),
+            "Î°± 1Î∂Ñ ÌïòÎã® Ïù¥ÌÉà ÏµúÏÜå" => nameof(_longOneMinuteLowerBreakMinText),
+            "Ï£º ÏßÑÏûÖ ÌîÑÎ†àÏûÑ" => nameof(_primaryEntryFrameCombo),
+            "Ï£º ÏßÑÏûÖ Ïù¥ÌÉà" => nameof(_minFifteenBreakText),
+            "1Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà" => nameof(_minOneMinBreakText),
+            "1Î∂Ñ Ï°∞Í±¥ Î∞©Ïãù" => nameof(_oneMinFilterModeCombo),
+            "5Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà" => nameof(_minFiveMinuteBreakText),
+            "5Î∂Ñ ÏµúÎåÄ Ïù¥ÌÉà" => nameof(_maxFiveMinuteBreakText),
+            "3Î∂Ñ ÏµúÏÜå Ïù¥ÌÉà" => nameof(_minThreeMinuteBreakText),
+            "3Î∂Ñ ÏµúÎåÄ Ïù¥ÌÉà" => nameof(_maxThreeMinuteBreakText),
+            "15Î∂Ñ ÌïÑÌÑ∞ ÏµúÏÜå Ïù¥ÌÉà" => nameof(_minFifteenMinuteBreakFilterText),
+            "15Î∂Ñ ÌïÑÌÑ∞ ÏµúÎåÄ Ïù¥ÌÉà" => nameof(_maxFifteenMinuteBreakFilterText),
+            "1ÏãúÍ∞Ñ ÏµúÏÜå Ïù¥ÌÉà" => nameof(_minH1BreakText),
+            "1ÏãúÍ∞Ñ ÏµúÎåÄ Ïù¥ÌÉà" => nameof(_maxH1BreakText),
+            "15Î∂Ñ Gap ÏµúÏÜå" => nameof(_minFifteenGapText),
+            "15Î∂Ñ Gap ÏµúÎåÄ" => nameof(_maxFifteenGapText),
+            "15Î∂Ñ Ï†ÄÍ∞Ä MA5 Í±∞Î¶¨%" => nameof(_fifteenLowMa5DistanceText),
+            "15Î∂Ñ Ï†ÄÍ∞Ä MA10 Í±∞Î¶¨%" => nameof(_fifteenLowMa10DistanceText),
+            "15Î∂Ñ Ï†ÄÍ∞Ä Î≥ºÎ∞¥ÏÉÅÎã® Í±∞Î¶¨%" => nameof(_fifteenLowUpperDistanceText),
+            "15Î∂Ñ CPos ÏµúÏÜå" => nameof(_minFifteenCposText),
+            "15Î∂Ñ CPos ÏµúÎåÄ" => nameof(_maxFifteenCposText),
+            "ÌèâÍ∑† Í∏∞Ï§ÄÎ¥âÏàò" => nameof(_averageIndicatorLookbackText),
+            "ÌèâÍ∑† ÌîÑÎ†àÏûÑ" => nameof(_averageIndicatorFrameCombo),
+            "ÌèâÍ∑† Bx ÏµúÏÜå" => nameof(_minAverageBreakRatioText),
+            "ÌèâÍ∑† Bx ÏµúÎåÄ" => nameof(_maxAverageBreakRatioText),
+            "ÌèâÍ∑† Rx ÏµúÏÜå" => nameof(_minAverageRangeRatioText),
+            "ÌèâÍ∑† Rx ÏµúÎåÄ" => nameof(_maxAverageRangeRatioText),
+            "15Î∂Ñ Í≥†Ï†ê Ïû¨Ï†ëÍ∑º" => nameof(_fifteenHighReapproachPctText),
+            "ÏµúÏÜåÏùµÏ†à" => nameof(_trailMinProfitText),
+            "Ìä∏Î†àÏùºÎßÅ" => nameof(_trailStopText),
+            "1Î∂Ñ MA Í∏∞Í∞Ñ" => nameof(_trailMaPeriodText),
+            "ÏÜêÏ†àÎ•†" => nameof(_stopLossPctText),
+            "Î≥¥Ïú†ÏùºÏàò ÏÜêÏ†à" => nameof(_maxHoldingDaysText),
+            "Ï°∞Í∏∞ÏÜêÏ†à 15Î∂Ñ Ïù¥ÌÉà" => nameof(_earlyFifteenStopBreakText),
+            "Ï°∞Í∏∞ÏÜêÏ†à Body" => nameof(_earlyFifteenStopBodyText),
+            "Ï°∞Í∏∞ÏÜêÏ†à ÏÜêÏã§Î•†" => nameof(_earlyFifteenStopProfitText),
+            "Ï°∞Í∏∞ÏÜêÏ†à H4Ïù¥ÌÉà" => nameof(_earlyFifteenStopH4BreakText),
+            "Ï°∞Í∏∞ÏÜêÏ†à D1Ïù¥ÌÉà" => nameof(_earlyFifteenStopD1BreakText),
+            "Ï°∞Í∏∞ÏÜêÏ†à D1 Body" => nameof(_earlyFifteenStopD1BodyText),
+            "Ï°∞Í∏∞ÏÜêÏ†à CPos" => nameof(_earlyFifteenStopCposText),
+            "ÏùµÏ†à Î∞©Ïãù" => nameof(_exitModeCombo),
+            "MA Ï°∞Í±¥" => nameof(_trailMaConditionCombo),
+            _ => _additionalSweepKeys.TryGetValue(variable, out var key) ? key : null
         };
     }
 
@@ -1209,7 +2490,7 @@ public sealed class ResultExtractionWindow : Window
             return $">={min:0.####}";
         if (max > 0m)
             return $"<={max:0.####}";
-        return "¡¶«— æ¯¿Ω";
+        return "Ï†úÌïú ÏóÜÏùå";
     }
 
     private static StackPanel Labeled(string label, Control input)
@@ -1230,7 +2511,9 @@ public sealed class ResultExtractionWindow : Window
 
         try
         {
-            decimal initialCapital = ParseDecimal(_initialCapitalText.Text, 1_000_000m, 0m, decimal.MaxValue);
+            decimal initialCapital = ParseDecimal(_initialCapitalText.Text, 10_000_000m, 0m, decimal.MaxValue);
+            if (initialCapital <= 0m)
+                initialCapital = 10_000_000m;
             decimal targetTpPct = ParseDecimal(_targetTpText.Text, 0m, 0m, 10000m);
             decimal trailMinProfitPct = ParseDecimal(_trailMinProfitText.Text, 2m, 0m, 10000m);
             decimal trailStopPct = ParseDecimal(_trailStopText.Text, 1m, 0m, 10000m);
@@ -1243,6 +2526,8 @@ public sealed class ResultExtractionWindow : Window
             int minH4RecentFifteenBreakCount = (int)ParseDecimal(_minH4RecentFifteenBreakCountText.Text, 0m, 0m, 16m);
             decimal fifteenHighReapproachPct = ParseDecimal(_fifteenHighReapproachPctText.Text, 0m, 0m, 10000m);
             decimal minFifteenBreak = ParseDecimal(_minFifteenBreakText.Text, 6m, 0m, 10000m);
+            decimal? minPrevFifteenBreak = _usePrevFifteenBreakCheck.IsChecked == true
+                ? ParseDecimal(_minPrevFifteenBreakText.Text, 8m, -10000m, 10000m) : null;
             decimal minPrevFifteenRsi = ParseDecimal(_minPrevFifteenRsiText.Text, 0m, 0m, 100m);
             decimal minCurrentFifteenRsi = ParseDecimal(_minCurrentFifteenRsiText.Text, 0m, 0m, 100m);
             decimal maxCurrentFifteenRsi = ParseDecimal(_maxCurrentFifteenRsiText.Text, 0m, 0m, 100m);
@@ -1266,11 +2551,16 @@ public sealed class ResultExtractionWindow : Window
             decimal maxRsi = ParseDecimal(_maxRsiText.Text, 90m, 0m, 100m);
             decimal upperRsi = ParseDecimal(_upperRsiText.Text, 90m, 0m, 100m);
             decimal entryBreakPct = ParseDecimal(_entryBreakText.Text, 0m, -99.9999m, 10000m);
+            var closeMa20Filter = CaptureCloseMa20Filter();
             int entryPriceMode = _entryPriceModeCombo.SelectedIndex;
             int primaryEntryFrameMinutes = GetPrimaryEntryFrameMinutes();
             int entryTimingMode = _entryTimingModeCombo.SelectedIndex;
+            bool primaryEntryUsesLowerBand = _primaryEntryBandCombo.SelectedIndex == 0;
+            bool hasAlternatePrimaryBand = primaryEntryUsesLowerBand != _isLong;
+            ValidatePrimaryEntryTiming(hasAlternatePrimaryBand, entryTimingMode, entryPriceMode);
             bool ignoreH4InMax = _ignoreH4InMaxCheck.IsChecked == true && entryTimingMode == 0;
-            bool resolveTimingFromOneMinute = entryTimingMode is 1 or 2 or 3;
+            // This flag controls prefilter bypass, not the later entry-price reconstruction.
+            bool resolveTimingFromOneMinute = entryPriceMode == 0 && _skipStoredBreakPrefilterCheck.IsChecked == true;
             bool allowReEntryAfterWin = entryTimingMode is 1 or 2 || (_allowMaxReEntryCheck.IsChecked == true && entryTimingMode is 0 or 3);
             bool useStopLoss = _useStopLossCheck.IsChecked == true;
             decimal stopLossPct = ParseDecimal(_stopLossPctText.Text, 75m, 0m, 10000m);
@@ -1317,10 +2607,35 @@ public sealed class ResultExtractionWindow : Window
             bool compound = _interestModeCombo.SelectedIndex == 0;
             bool onePerTime = _duplicateModeCombo.SelectedIndex == 1;
             bool stopOnDie = _stopOnDieCheck.IsChecked == true;
+            bool useLongD1CloseAboveMiddle = _isLong && _useLongD1CloseAboveMiddleCheck.IsChecked == true;
+            bool useLongH4CloseAboveMiddle = _isLong && _useLongH4CloseAboveMiddleCheck.IsChecked == true;
+            bool useLongFifteenCloseAboveMiddle = _isLong && _useLongFifteenCloseAboveMiddleCheck.IsChecked == true;
+            bool useLongOneMinuteCloseAboveMiddle = _isLong && _useLongOneMinuteCloseAboveMiddleCheck.IsChecked == true;
+            bool useLongH4Break = _isLong && _useLongH4BreakCheck.IsChecked == true;
+            bool longH4UseLowerBand = _longH4BreakBandCombo.SelectedIndex == 1;
+            bool longH4UseClose = _longH4BreakPriceCombo.SelectedIndex == 1;
+            decimal longH4BreakMin = ParseDecimal(_longH4BreakMinText.Text, 3m, 0m, 10000m);
+            bool useLongFifteenMa20Above = _isLong && _useLongFifteenMa20AboveCheck.IsChecked == true;
+            bool useLongOneMinuteLowerBreak = _isLong && _useLongOneMinuteLowerBreakCheck.IsChecked == true;
+            decimal longOneMinuteLowerBreakMin = ParseDecimal(_longOneMinuteLowerBreakMinText.Text, 0m, 0m, 10000m);
+            bool includeNoEntryDetail = _includeNoEntryDetailCheck.IsChecked == true;
             bool useTrailingExit = _exitModeCombo.SelectedIndex == 1;
             int trailMaCondition = _trailMaConditionCombo.SelectedIndex;
+            int prevH4DirectionMode = _prevH4DirectionCombo.SelectedIndex;
             int prevH4LowMiddleMode = _prevH4LowMiddleCombo.SelectedIndex;
             int currentH4LowMiddleMode = _currentH4LowMiddleCombo.SelectedIndex;
+            bool useCurrentH4LowMiddleDistanceFilter = _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked == true;
+            decimal minCurrentH4LowMiddleDistancePct = ParseDecimal(_minCurrentH4LowMiddleDistancePctText.Text, 0m, -10000m, 10000m);
+            bool useCurrentH4LowMiddleDistanceMaxFilter = _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked == true;
+            decimal maxCurrentH4LowMiddleDistancePct = ParseDecimal(_maxCurrentH4LowMiddleDistancePctText.Text, 10m, -10000m, 10000m);
+            if (useCurrentH4LowMiddleDistanceFilter && useCurrentH4LowMiddleDistanceMaxFilter && minCurrentH4LowMiddleDistancePct > maxCurrentH4LowMiddleDistancePct)
+                throw new InvalidOperationException("H4 Ï§ëÎã®Í±∞Î¶¨ ÏµúÏÜåÍ∞íÏùÄ ÏµúÎåÄÍ∞íÎ≥¥Îã§ ÌÅ¥ Ïàò ÏóÜÏäµÎãàÎã§.");
+            bool useCurrentH4Ma10MiddleDistanceFilter = _useCurrentH4Ma10MiddleDistanceFilterCheck.IsChecked == true;
+            decimal minCurrentH4Ma10MiddleDistancePct = ParseDecimal(_minCurrentH4Ma10MiddleDistancePctText.Text, 0m, -10000m, 10000m);
+            bool useCurrentH4Ma10MiddleDistanceMaxFilter = _useCurrentH4Ma10MiddleDistanceMaxFilterCheck.IsChecked == true;
+            decimal maxCurrentH4Ma10MiddleDistancePct = ParseDecimal(_maxCurrentH4Ma10MiddleDistancePctText.Text, 10m, -10000m, 10000m);
+            if (useCurrentH4Ma10MiddleDistanceFilter && useCurrentH4Ma10MiddleDistanceMaxFilter && minCurrentH4Ma10MiddleDistancePct > maxCurrentH4Ma10MiddleDistancePct)
+                throw new InvalidOperationException("H4 MA10-Ï§ëÎã®Í±∞Î¶¨ ÏµúÏÜåÍ∞íÏùÄ ÏµúÎåÄÍ∞íÎ≥¥Îã§ ÌÅ¥ Ïàò ÏóÜÏäµÎãàÎã§.");
             bool useWeeklyRiskFifteenAdjust = _useWeeklyRiskFifteenAdjustCheck.IsChecked == true;
             decimal weeklyNoBollingerFifteenBreak = ParseDecimal(_weeklyNoBollingerFifteenBreakText.Text, minFifteenBreak, 0m, 10000m);
             decimal weeklyLowerBreakFifteenBreak = ParseDecimal(_weeklyLowerBreakFifteenBreakText.Text, minFifteenBreak, 0m, 10000m);
@@ -1336,12 +2651,33 @@ public sealed class ResultExtractionWindow : Window
             decimal h4NotCrossedFifteenBreak = ParseDecimal(_h4NotCrossedFifteenBreakText.Text, minFifteenBreak, 0m, 10000m);
             bool useH4MiddleFifteenAdjust = _useH4MiddleFifteenAdjustCheck.IsChecked == true;
             decimal h4MiddleBelowFifteenBreak = ParseDecimal(_h4MiddleBelowFifteenBreakText.Text, minFifteenBreak, 0m, 10000m);
+            bool useH4CurrentMiddleBelowFifteenRsiAdjust = _useH4CurrentMiddleBelowFifteenRsiAdjustCheck.IsChecked == true;
+            decimal h4MiddleNearFifteenRsiPct = ParseDecimal(_h4MiddleNearFifteenRsiPctText.Text, 0m, 0m, 10000m);
+            decimal h4CurrentMiddleBelowMaxFifteenRsi = ParseDecimal(_h4CurrentMiddleBelowMaxFifteenRsiText.Text, 0m, 0m, 100m);
+            bool useH4LowerBelowFifteenRsiMinAdjust = _useH4LowerBelowFifteenRsiMinAdjustCheck.IsChecked == true;
+            decimal h4LowerBelowMinFifteenRsi = ParseDecimal(_h4LowerBelowMinFifteenRsiText.Text, 0m, 0m, 100m);
+            bool useH4UpperExtraFilter = _useH4UpperExtraFilterCheck.IsChecked == true;
+            decimal h4UpperMinFifteenBreak = ParseDecimal(_h4UpperMinFifteenBreakText.Text, 0m, 0m, 10000m);
+            decimal h4UpperMaxH4Break = ParseDecimal(_h4UpperMaxH4BreakText.Text, 0m, 0m, 10000m);
+            decimal h4UpperMaxFifteenGap = ParseDecimal(_h4UpperMaxFifteenGapText.Text, 0m, 0m, 10000m);
+            decimal h4UpperMaxFifteenBody = ParseDecimal(_h4UpperMaxFifteenBodyText.Text, 0m, 0m, 10000m);
+            bool hasH4UpperExtraCondition =
+                h4UpperMinFifteenBreak > 0m ||
+                h4UpperMaxH4Break > 0m ||
+                h4UpperMaxFifteenGap > 0m ||
+                h4UpperMaxFifteenBody > 0m;
             bool useFifteenRsiWeakening = _useFifteenRsiWeakeningCheck.IsChecked == true;
             bool useQuickH4LowRsiReboundPattern = _useQuickH4LowRsiReboundPattern;
             bool useFifteenGapFilter = _useFifteenGapFilterCheck.IsChecked == true;
             decimal minFifteenGapPct = ParseDecimal(_minFifteenGapText.Text, 0m, -10000m, 10000m);
             bool useFifteenGapMaxFilter = _useFifteenGapMaxFilterCheck.IsChecked == true;
             decimal maxFifteenGapPct = ParseDecimal(_maxFifteenGapText.Text, 0m, -10000m, 10000m);
+            int fifteenLowLineMask = (_useFifteenLowMa5Check.IsChecked == true ? 1 : 0) | (_useFifteenLowMa10Check.IsChecked == true ? 2 : 0) | (_useFifteenLowUpperCheck.IsChecked == true ? 4 : 0);
+            var fifteenLowDistances = (Ma5: ParseDecimal(_fifteenLowMa5DistanceText.Text, 0m, 0m, 10000m), Ma10: ParseDecimal(_fifteenLowMa10DistanceText.Text, 0m, 0m, 10000m), Upper: ParseDecimal(_fifteenLowUpperDistanceText.Text, 0m, 0m, 10000m));
+            bool useFifteenCposFilter = _useFifteenCposFilterCheck.IsChecked == true;
+            decimal minFifteenCpos = ParseDecimal(_minFifteenCposText.Text, 0m, -10000m, 10000m);
+            bool useFifteenCposMaxFilter = _useFifteenCposMaxFilterCheck.IsChecked == true;
+            decimal maxFifteenCpos = ParseDecimal(_maxFifteenCposText.Text, 0m, -10000m, 10000m);
             int oneMinFilterMode = _oneMinFilterModeCombo.SelectedIndex;
             int oneMinRsiDirection = _oneMinRsiDirectionCombo.SelectedIndex;
             DateTime? extractStartKst = _extractStartDatePicker.SelectedDate?.Date;
@@ -1349,13 +2685,13 @@ public sealed class ResultExtractionWindow : Window
 
             if (!useTrailingExit && targetTpPct <= 0m)
             {
-                _resultText.Text = "∏Ò«• ¿Õ¿˝∑¸%∞° 0¿Ã∏È WIN / DIE∏¶ ∞ËªÍ«“ ºˆ æ¯Ω¿¥œ¥Ÿ.\r\n0∫∏¥Ÿ ≈´ TP∏¶ ¿‘∑¬«ÿ ¡÷ººø‰.";
+                _resultText.Text = "Î™©Ìëú ÏùµÏ†àÎ•†%Í∞Ä 0Ïù¥Î©¥ WIN / DIEÎ•º Í≥ÑÏÇ∞Ìï† Ïàò ÏóÜÏäµÎãàÎã§.\r\n0Î≥¥Îã§ ÌÅ∞ TPÎ•º ÏûÖÎ†•Ìï¥ Ï£ºÏÑ∏Ïöî.";
                 return;
             }
 
             if (useTrailingExit && trailStopPct <= 0m)
             {
-                _resultText.Text = "∆Æ∑π¿œ∏µ πÊΩƒ¿∫ ∆Æ∑π¿œ∏µ%∞° 0∫∏¥Ÿ ƒøæﬂ «’¥œ¥Ÿ.";
+                _resultText.Text = "Ìä∏Î†àÏùºÎßÅ Î∞©ÏãùÏùÄ Ìä∏Î†àÏùºÎßÅ%Í∞Ä 0Î≥¥Îã§ Ïª§Ïïº Ìï©ÎãàÎã§.";
                 return;
             }
 
@@ -1365,15 +2701,24 @@ public sealed class ResultExtractionWindow : Window
                 .Where(r => PassExtractionDateRange(GetTradeEntryTimeKst(r, entryPriceMode), extractStartKst, extractEndExclusiveKst))
                 .ToList();
 
+            bool useLongH4Prefilter = _isLong && useLongH4Break && _granularity == Granularity.H4;
             var filtered = dateFilteredRows
-                .Where(r => skipStoredBreakPrefilter || resolveTimingFromOneMinute || ignoreH4InMax || PassBandBreakFilter(r, minBandBreak, _isLong))
-                .Where(r => skipStoredBreakPrefilter || resolveTimingFromOneMinute || (GetFilterFifteenMinBreakPct(r).HasValue && GetFilterFifteenMinBreakPct(r)!.Value >= minFifteenBreak))
-                .Where(r => resolveTimingFromOneMinute || minPrevFifteenRsi <= 0m || (GetFilterPrevFifteenMinRsi(r).HasValue && GetFilterPrevFifteenMinRsi(r)!.Value >= minPrevFifteenRsi))
+                .Where(r => useLongH4Prefilter || skipStoredBreakPrefilter || resolveTimingFromOneMinute || ignoreH4InMax || !CanUseStoredBand(r.ScanFrameBand, _isLong) || PassBandBreakFilter(r, minBandBreak, _isLong))
+                .Where(r => useLongH4Prefilter || skipStoredBreakPrefilter || resolveTimingFromOneMinute || hasAlternatePrimaryBand || !CanUseStoredBand(r.ScanFifteenBand, primaryEntryUsesLowerBand) || PassStoredPrimaryBreakFilter(primaryEntryFrameMinutes, GetFilterFifteenMinBreakPct(r), minFifteenBreak))
+                .Where(r => entryPriceMode != 1 || resolveTimingFromOneMinute || minPrevFifteenRsi <= 0m || (GetFilterPrevFifteenMinRsi(r).HasValue && GetFilterPrevFifteenMinRsi(r)!.Value >= minPrevFifteenRsi))
                 .Where(r => resolveTimingFromOneMinute || PassOneMinuteFilter(r, minOneMinBreak, maxRsi, upperRsi, oneMinFilterMode, oneMinRsiDirection))
                 .OrderBy(r => GetTradeEntryTimeUtc(r, entryPriceMode))
                 .ThenByDescending(r => r.BandBreakPct)
                 .ThenBy(r => r.Symbol, StringComparer.Ordinal)
                 .ToList();
+
+            int longH4PrefilterExcluded = 0;
+            if (useLongH4Prefilter && !skipStoredBreakPrefilter)
+            {
+                int before = filtered.Count;
+                filtered = await FilterLongH4CandidatesAsync(api, filtered, longH4UseLowerBand, longH4UseClose, longH4BreakMin, ct);
+                longH4PrefilterExcluded = before - filtered.Count;
+            }
 
             if (onePerTime)
             {
@@ -1399,14 +2744,14 @@ public sealed class ResultExtractionWindow : Window
                 }).ToList();
             }
 
-            if (_granularity == Granularity.H4 && entryTimingMode != 2 && !ignoreH4InMax && !skipStoredBreakPrefilter)
+            if (!resolveTimingFromOneMinute && !useLongH4Prefilter && _granularity == Granularity.H4 && entryTimingMode != 2 && !ignoreH4InMax && !skipStoredBreakPrefilter)
                 filtered = await FilterByH4LowerBandExceptionAsync(api, filtered, ct);
 
             if (prevH4LowMiddleMode > 0 || currentH4LowMiddleMode > 0)
             {
                 if (_granularity != Granularity.H4)
                 {
-                    _resultText.Text = "¡˜¿¸/«ˆ¿Á H4 ¿˙∞° ¡∂∞«¿∫ H4 ≈« ∞·∞˙√ﬂ√‚ø°º≠∏∏ ªÁøÎ«“ ºˆ ¿÷Ω¿¥œ¥Ÿ.";
+                    _resultText.Text = "ÏßÅÏ†Ñ/ÌòÑÏû¨ H4 Ï†ÄÍ∞Ä Ï°∞Í±¥ÏùÄ H4 ÌÉ≠ Í≤∞Í≥ºÏ∂îÏ∂úÏóêÏÑúÎßå ÏÇ¨Ïö©Ìï† Ïàò ÏûàÏäµÎãàÎã§.";
                     return;
                 }
 
@@ -1420,12 +2765,14 @@ public sealed class ResultExtractionWindow : Window
             decimal totalWinProfit = 0m;
             decimal totalStopLossLoss = 0m;
             decimal totalRegularStopLossLoss = 0m;
+            decimal totalTrailingLoss = 0m;
             decimal totalEarlyStopLossLoss = 0m;
             decimal totalTimeStopPnl = 0m;
             decimal totalDieLoss = 0m;
             int wins = 0;
             int losses = 0;
             int regularLosses = 0;
+            int trailingLosses = 0;
             int earlyLosses = 0;
             int timeStops = 0;
             int deaths = 0;
@@ -1437,6 +2784,7 @@ public sealed class ResultExtractionWindow : Window
             int skippedCurrentH4LowMiddle = 0;
             int skippedD1Break = 0;
             int skippedD1Body = 0;
+            int skippedCloseMa20 = 0;
             int skippedD1HighBreak = 0;
             int skippedD1HighNear = 0;
             int skippedRolling24hChange = 0;
@@ -1457,7 +2805,7 @@ public sealed class ResultExtractionWindow : Window
             var rolling24hRankSymbols = new List<string>();
             if (useRolling24hRankFilter)
             {
-                _resultText.Text = "24h ªÛΩ¬∑¸ º¯¿ß « ≈Õ: Binance ¿¸√º Ω…∫º ∏Ò∑œ ¡∂»∏ ¡ﬂ...";
+                _resultText.Text = "24h ÏÉÅÏäπÎ•† ÏàúÏúÑ ÌïÑÌÑ∞: Binance Ï†ÑÏ≤¥ Ïã¨Î≥º Î™©Î°ù Ï°∞Ìöå Ï§ë...";
                 rolling24hRankSymbols = await api.GetAllSymbolsAsync(_productType, ct);
                 rolling24hRankSymbols = rolling24hRankSymbols
                     .Distinct(StringComparer.Ordinal)
@@ -1466,8 +2814,8 @@ public sealed class ResultExtractionWindow : Window
             }
 
             string liveLogHeader =
-                $"∞·∞˙√ﬂ√‚ ∞ËªÍ Ω√¿€... ¥ÎªÛ {_granularity}, ¡∂∞« ≈Î∞˙ {filtered.Count}«‡\r\n" +
-                "∞≈∑° ∑Œ±◊\r\n" +
+                $"Í≤∞Í≥ºÏ∂îÏ∂ú Í≥ÑÏÇ∞ ÏãúÏûë... ÎåÄÏÉÅ {_granularity}, Ï°∞Í±¥ ÌÜµÍ≥º {filtered.Count}Ìñâ\r\n" +
+                "Í±∞Îûò Î°úÍ∑∏\r\n" +
                 "------------------------------------------------------------\r\n";
             _resultText.Text = liveLogHeader;
             DateTime lastLiveRenderUtc = DateTime.MinValue;
@@ -1475,26 +2823,19 @@ public sealed class ResultExtractionWindow : Window
             void RenderLiveLog(string statusLine, bool force = false)
             {
                 DateTime nowUtc = DateTime.UtcNow;
-                if (!force && (nowUtc - lastLiveRenderUtc).TotalMilliseconds < 250)
+                if (!force && (nowUtc - lastLiveRenderUtc).TotalMilliseconds < 1000)
                     return;
 
                 lastLiveRenderUtc = nowUtc;
-                var live = new StringBuilder();
-                live.AppendLine(statusLine);
-                live.Append(liveLogHeader);
-                foreach (var tradeLine in tradeLines)
-                    live.AppendLine(tradeLine);
-
-                _resultText.Text = live.ToString();
-                _resultText.ScrollToEnd();
+                _resultText.Text = BuildBoundedLiveLog(statusLine, liveLogHeader, tradeLines);
             }
 
-            RenderLiveLog("∞·∞˙√ﬂ√‚ ∞ËªÍ Ω√¿€...", force: true);
+            RenderLiveLog("Í≤∞Í≥ºÏ∂îÏ∂ú Í≥ÑÏÇ∞ ÏãúÏûë...", force: true);
 
             void AddTradeLine(string line)
             {
                 tradeLines.Add(line);
-                RenderLiveLog($"¡¯«‡¡ﬂ... {rechecked}/{filtered.Count} øœ∑·");
+                RenderLiveLog($"ÏßÑÌñâÏ§ë... {rechecked}/{filtered.Count} ÏôÑÎ£å");
             }
 
             void SettleDue(DateTime upToUtc)
@@ -1529,6 +2870,8 @@ public sealed class ResultExtractionWindow : Window
                     if (stopOnDie)
                     {
                         balance = 0m;
+                        if (!compound)
+                            simpleProfit = -initialCapital;
                         AddTradeLine(
                             $"{pending.EntryTimeKst:yyyy-MM-dd HH:mm}  {pending.Symbol,-16} DIE    " +
                             $"Before={beforeBalance:0.####} Entry={pending.EntryMargin:0.####} EntryPx={Format(pending.EntryPrice)} Notional={pending.Notional:0.####} " +
@@ -1542,7 +2885,7 @@ public sealed class ResultExtractionWindow : Window
                     if (compound)
                         balance = 0m;
                     else
-                        simpleProfit -= initialCapital;
+                        simpleProfit -= dieLoss;
 
                     AddTradeLine(
                         $"{pending.EntryTimeKst:yyyy-MM-dd HH:mm}  {pending.Symbol,-16} DIE    " +
@@ -1557,12 +2900,15 @@ public sealed class ResultExtractionWindow : Window
                 {
                     losses++;
                     bool isEarlyStop = tradeCheck.IsEarlyStop;
+                    bool isTrailingLoss = tradeCheck.IsTrailingExit;
                     if (isEarlyStop)
                         earlyLosses++;
+                    else if (isTrailingLoss)
+                        trailingLosses++;
                     else
                         regularLosses++;
 
-                    string lossLabel = isEarlyStop ? "EARLY_LOSS" : "LOSS";
+                    string lossLabel = isEarlyStop ? "EARLY_LOSS" : isTrailingLoss ? "TRAIL_LOSS" : "LOSS";
                     AddTradeSummary(tradeSummaries, pending.EntryTimeKst, pending.Symbol, lossLabel, pending.HoldDuration, tradeCheck);
                     decimal lossPct = tradeCheck.StopLossPct ?? stopLossPct;
                     decimal stopLossAmount = pending.BaseCapital / entryDivisor * leverage * (lossPct / 100m);
@@ -1571,6 +2917,8 @@ public sealed class ResultExtractionWindow : Window
                     totalStopLossLoss += stopLossAmount;
                     if (isEarlyStop)
                         totalEarlyStopLossLoss += stopLossAmount;
+                    else if (isTrailingLoss)
+                        totalTrailingLoss += stopLossAmount;
                     else
                         totalRegularStopLossLoss += stopLossAmount;
 
@@ -1587,7 +2935,7 @@ public sealed class ResultExtractionWindow : Window
                         $"{pending.EntryTimeKst:yyyy-MM-dd HH:mm}  {pending.Symbol,-16} {lossLabel,-10} " +
                         $"Before={beforeBalance:0.####} Entry={pending.EntryMargin:0.####} EntryPx={Format(pending.EntryPrice)} Notional={pending.Notional:0.####} " +
                         $"EntryInfo={pending.EntryDebugInfo} " +
-                        $"Loss=-{stopLossAmount:0.####} After={afterLossBalance:0.####} StopLoss={Format(lossPct)}% Hold={FormatDuration(pending.HoldDuration)} MaxProfit={Format(tradeCheck.MaxProfitPct)}% MinLoss={Format(tradeCheck.MaePct)}% " +
+                        $"Loss=-{stopLossAmount:0.####} After={afterLossBalance:0.####} {(isTrailingLoss ? "TrailingLossPct" : "StopLoss")}={Format(lossPct)}% Hold={FormatDuration(pending.HoldDuration)} MaxProfit={Format(tradeCheck.MaxProfitPct)}% MinLoss={Format(tradeCheck.MaePct)}% " +
                         $"Hit={FormatTime(tradeCheck.HitTimeKst)}{FormatTradeDebug(tradeCheck)}");
                     if (useLossCooldown && lossCooldownDays > 0m && tradeCheck.HitTimeKst.HasValue)
                     {
@@ -1661,18 +3009,20 @@ public sealed class ResultExtractionWindow : Window
             {
                 ct.ThrowIfCancellationRequested();
                 var row = filtered[i];
-                RenderLiveLog($"¡¯¿‘Ω√∞¢ ∞ËªÍ¡ﬂ... {i + 1}/{filtered.Count} {row.Symbol} {GetTradeEntryTimeKst(row, entryPriceMode):yyyy-MM-dd HH:mm}");
+                RenderLiveLog($"ÏßÑÏûÖÏãúÍ∞Å Í≥ÑÏÇ∞Ï§ë... {i + 1}/{filtered.Count} {row.Symbol} {GetTradeEntryTimeKst(row, entryPriceMode):yyyy-MM-dd HH:mm}");
 
                 void EntryResolveProgress(DateTime cursorUtc) =>
-                    RenderLiveLog($"¡¯¿‘Ω√∞¢ ∞ËªÍ¡ﬂ... {i + 1}/{filtered.Count} {row.Symbol} / ∫∏¡∂ ƒµµÈ¡∂»∏ {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
+                    RenderLiveLog($"ÏßÑÏûÖÏãúÍ∞Å Í≥ÑÏÇ∞Ï§ë... {i + 1}/{filtered.Count} {row.Symbol} / Î≥¥Ï°∞ Ï∫îÎì§Ï°∞Ìöå {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
 
                 var entry = await ResolveTradeEntryAsync(
                     api,
                     row,
                     entryPriceMode,
                     primaryEntryFrameMinutes,
+                    primaryEntryUsesLowerBand,
                     entryTimingMode,
                     entryBreakPct,
+                    prevH4DirectionMode,
                     minBandBreak,
                     maxH4Break,
                     minH4Rsi,
@@ -1682,6 +3032,8 @@ public sealed class ResultExtractionWindow : Window
                     fifteenHighReapproachPct,
                     useFifteenRsiWeakening,
                     minFifteenBreak,
+                    minPrevFifteenBreak,
+                    minPrevFifteenRsi,
                     minCurrentFifteenRsi,
                     maxCurrentFifteenRsi,
                     minOneMinBreak,
@@ -1707,6 +3059,14 @@ public sealed class ResultExtractionWindow : Window
                     rolling24hRankCache,
                     d1CalculationMode,
                     currentH4LowMiddleMode,
+                    useCurrentH4LowMiddleDistanceFilter,
+                    minCurrentH4LowMiddleDistancePct,
+                    useCurrentH4LowMiddleDistanceMaxFilter,
+                    maxCurrentH4LowMiddleDistancePct,
+                    useCurrentH4Ma10MiddleDistanceFilter,
+                    minCurrentH4Ma10MiddleDistancePct,
+                    useCurrentH4Ma10MiddleDistanceMaxFilter,
+                    maxCurrentH4Ma10MiddleDistancePct,
                     useWeeklyRiskFifteenAdjust,
                     weeklyNoBollingerFifteenBreak,
                     weeklyLowerBreakFifteenBreak,
@@ -1714,6 +3074,16 @@ public sealed class ResultExtractionWindow : Window
                     h4NotCrossedFifteenBreak,
                     useH4MiddleFifteenAdjust,
                     h4MiddleBelowFifteenBreak,
+                    useH4CurrentMiddleBelowFifteenRsiAdjust,
+                    h4MiddleNearFifteenRsiPct,
+                    h4CurrentMiddleBelowMaxFifteenRsi,
+                    useH4LowerBelowFifteenRsiMinAdjust,
+                    h4LowerBelowMinFifteenRsi,
+                    useH4UpperExtraFilter && hasH4UpperExtraCondition,
+                    h4UpperMinFifteenBreak,
+                    h4UpperMaxH4Break,
+                    h4UpperMaxFifteenGap,
+                    h4UpperMaxFifteenBody,
                     useQuickH4LowRsiReboundPattern,
                     weeklyRiskCandlesCache,
                     weeklyRiskOneMinuteCache,
@@ -1721,6 +3091,13 @@ public sealed class ResultExtractionWindow : Window
                     minFifteenGapPct,
                     useFifteenGapMaxFilter,
                     maxFifteenGapPct,
+                    useFifteenCposFilter,
+                    minFifteenCpos,
+                    useFifteenCposMaxFilter,
+                    maxFifteenCpos,
+                    fifteenLowLineMask,
+                    closeMa20Filter,
+                    fifteenLowDistances,
                     useFifteenBodyMinFilter,
                     minFifteenBodyPct,
                     useFifteenBodyFilter,
@@ -1753,6 +3130,18 @@ public sealed class ResultExtractionWindow : Window
                     maxAverageBreakRatio,
                     minAverageRangeRatio,
                     maxAverageRangeRatio,
+                    useLongD1CloseAboveMiddle,
+                    useLongH4CloseAboveMiddle,
+                    useLongFifteenCloseAboveMiddle,
+                    useLongOneMinuteCloseAboveMiddle,
+                    useLongH4Break,
+                    longH4UseLowerBand,
+                    longH4UseClose,
+                    longH4BreakMin,
+                    useLongFifteenMa20Above,
+                    useLongOneMinuteLowerBreak,
+                    longOneMinuteLowerBreakMin,
+                    includeNoEntryDetail,
                     EntryResolveProgress,
                     ct,
                     null);
@@ -1812,10 +3201,16 @@ public sealed class ResultExtractionWindow : Window
                 if (stopped)
                     break;
 
+                if (compound && balance <= 0m)
+                {
+                    stopped = true;
+                    break;
+                }
+
                 activePositions.RemoveAll(position => position.EndUtc <= entryTimeUtc);
 
                 void Progress(DateTime cursorUtc) =>
-                    RenderLiveLog($"¡¯«‡¡ﬂ... {i + 1}/{resolvedCandidates.Count} ¡∂»∏¡ﬂ: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm} / ƒµµÈ¡∂»∏ {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
+                    RenderLiveLog($"ÏßÑÌñâÏ§ë... {i + 1}/{resolvedCandidates.Count} Ï°∞ÌöåÏ§ë: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm} / Ï∫îÎì§Ï°∞Ìöå {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
 
                 if (entryPrice.HasValue &&
                     useGlobalLossCooldown &&
@@ -1841,6 +3236,26 @@ public sealed class ResultExtractionWindow : Window
                         $"{entryTimeKst:yyyy-MM-dd HH:mm}  {row.Symbol,-16} SKIP_LOSS_COOLDOWN " +
                         $"EntryPx={Format(entryPrice)} BlockedUntil={blockedUntilUtc.AddHours(9):yyyy-MM-dd HH:mm} Reason=recent stop loss");
                     continue;
+                }
+
+                if (entryPrice.HasValue && closeMa20Filter.Enabled)
+                {
+                    var distanceCandles = await LoadCandlesAsync(api, row.Symbol, closeMa20Filter.Frame,
+                        entryTimeUtc.Add(-GetGranularityDuration(closeMa20Filter.Frame) * 22),
+                        entryTimeUtc.AddMinutes(1), Progress, ct);
+                    var finalDistance = CalculateCloseMa20Distance(distanceCandles, entryTimeUtc,
+                        GetGranularityDuration(closeMa20Filter.Frame), entryPrice.Value);
+                    if (!finalDistance.HasValue || finalDistance.Value < closeMa20Filter.Min ||
+                        finalDistance.Value > closeMa20Filter.Max)
+                    {
+                        skippedCloseMa20++;
+                        AddTradeLine($"{entryTimeKst:yyyy-MM-dd HH:mm} {row.Symbol} SKIP_CLOSE_MA20 EntryPx={Format(entryPrice)} Reason=range/history");
+                        continue;
+                    }
+                    entry = entry with
+                    {
+                        DebugInfo = entry.DebugInfo + $", CloseMA20[{closeMa20Filter.Frame}]={Format(finalDistance)}%"
+                    };
                 }
 
                 if (entryPrice.HasValue && (useD1BreakFilter || useD1BodyFilter || useD1HighBreakBlock || useD1HighNearBlock))
@@ -1994,11 +3409,11 @@ public sealed class ResultExtractionWindow : Window
                     continue;
                 }
 
-                _resultText.Text = $"∞·∞˙√ﬂ√‚ ¿Á∞ËªÍ ¡ﬂ... {i + 1}/{resolvedCandidates.Count}\r\n" +
-                                   $"«ˆ¿Á: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm}\r\n" +
-                                   "∏Ò«• ¿Õ¿˝∑¸¿ª ±‚¡ÿ¿∏∑Œ TP / Die Ω√¡°¿ª ¥ŸΩ√ ¡∂»∏«œ∞Ì ¿÷Ω¿¥œ¥Ÿ.";
+                _resultText.Text = $"Í≤∞Í≥ºÏ∂îÏ∂ú Ïû¨Í≥ÑÏÇ∞ Ï§ë... {i + 1}/{resolvedCandidates.Count}\r\n" +
+                                   $"ÌòÑÏû¨: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm}\r\n" +
+                                   "Î™©Ìëú ÏùµÏ†àÎ•†ÏùÑ Í∏∞Ï§ÄÏúºÎ°ú TP / Die ÏãúÏ†êÏùÑ Îã§Ïãú Ï°∞ÌöåÌïòÍ≥† ÏûàÏäµÎãàÎã§.";
 
-                RenderLiveLog($"¡¯«‡¡ﬂ... {i + 1}/{resolvedCandidates.Count} ¡∂»∏¡ﬂ: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm}");
+                RenderLiveLog($"ÏßÑÌñâÏ§ë... {i + 1}/{resolvedCandidates.Count} Ï°∞ÌöåÏ§ë: {row.Symbol} {entryTimeKst:yyyy-MM-dd HH:mm}");
 
                 var tradeCheck = !entryPrice.HasValue
                     ? new TradeCheckResult(TradeOutcome.NoEntry, null, null, null, null)
@@ -2085,15 +3500,17 @@ public sealed class ResultExtractionWindow : Window
                     if (nextSearchStartUtc < rowWindowEndUtc)
                     {
                         void ReEntryResolveProgress(DateTime cursorUtc) =>
-                            RenderLiveLog($"REENTRY ≈Ωªˆ¡ﬂ... {row.Symbol} / ∫∏¡∂ ƒµµÈ¡∂»∏ {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
+                            RenderLiveLog($"REENTRY ÌÉêÏÉâÏ§ë... {row.Symbol} / Î≥¥Ï°∞ Ï∫îÎì§Ï°∞Ìöå {cursorUtc.AddHours(9):yyyy-MM-dd HH:mm}~");
 
                         var nextEntry = await ResolveTradeEntryAsync(
                             api,
                             row,
                             entryPriceMode,
                             primaryEntryFrameMinutes,
+                            primaryEntryUsesLowerBand,
                             entryTimingMode,
                             entryBreakPct,
+                    prevH4DirectionMode,
                             minBandBreak,
                             maxH4Break,
                             minH4Rsi,
@@ -2103,6 +3520,8 @@ public sealed class ResultExtractionWindow : Window
                             fifteenHighReapproachPct,
                             useFifteenRsiWeakening,
                             minFifteenBreak,
+                            minPrevFifteenBreak,
+                            minPrevFifteenRsi,
                             minCurrentFifteenRsi,
                             maxCurrentFifteenRsi,
                             minOneMinBreak,
@@ -2128,6 +3547,14 @@ public sealed class ResultExtractionWindow : Window
                             rolling24hRankCache,
                             d1CalculationMode,
                             currentH4LowMiddleMode,
+                            useCurrentH4LowMiddleDistanceFilter,
+                            minCurrentH4LowMiddleDistancePct,
+                            useCurrentH4LowMiddleDistanceMaxFilter,
+                            maxCurrentH4LowMiddleDistancePct,
+                            useCurrentH4Ma10MiddleDistanceFilter,
+                            minCurrentH4Ma10MiddleDistancePct,
+                            useCurrentH4Ma10MiddleDistanceMaxFilter,
+                            maxCurrentH4Ma10MiddleDistancePct,
                             useWeeklyRiskFifteenAdjust,
                             weeklyNoBollingerFifteenBreak,
                             weeklyLowerBreakFifteenBreak,
@@ -2135,6 +3562,16 @@ public sealed class ResultExtractionWindow : Window
                             h4NotCrossedFifteenBreak,
                             useH4MiddleFifteenAdjust,
                             h4MiddleBelowFifteenBreak,
+                            useH4CurrentMiddleBelowFifteenRsiAdjust,
+                            h4MiddleNearFifteenRsiPct,
+                            h4CurrentMiddleBelowMaxFifteenRsi,
+                            useH4LowerBelowFifteenRsiMinAdjust,
+                            h4LowerBelowMinFifteenRsi,
+                            useH4UpperExtraFilter && hasH4UpperExtraCondition,
+                            h4UpperMinFifteenBreak,
+                            h4UpperMaxH4Break,
+                            h4UpperMaxFifteenGap,
+                            h4UpperMaxFifteenBody,
                             useQuickH4LowRsiReboundPattern,
                             weeklyRiskCandlesCache,
                             weeklyRiskOneMinuteCache,
@@ -2142,6 +3579,13 @@ public sealed class ResultExtractionWindow : Window
                             minFifteenGapPct,
                             useFifteenGapMaxFilter,
                             maxFifteenGapPct,
+                            useFifteenCposFilter,
+                            minFifteenCpos,
+                            useFifteenCposMaxFilter,
+                            maxFifteenCpos,
+                            fifteenLowLineMask,
+                            closeMa20Filter,
+                            fifteenLowDistances,
                             useFifteenBodyMinFilter,
                             minFifteenBodyPct,
                             useFifteenBodyFilter,
@@ -2174,6 +3618,18 @@ public sealed class ResultExtractionWindow : Window
                             maxAverageBreakRatio,
                             minAverageRangeRatio,
                             maxAverageRangeRatio,
+                            useLongD1CloseAboveMiddle,
+                            useLongH4CloseAboveMiddle,
+                            useLongFifteenCloseAboveMiddle,
+                            useLongOneMinuteCloseAboveMiddle,
+                            useLongH4Break,
+                            longH4UseLowerBand,
+                            longH4UseClose,
+                            longH4BreakMin,
+                            useLongFifteenMa20Above,
+                            useLongOneMinuteLowerBreak,
+                            longOneMinuteLowerBreakMin,
+                            includeNoEntryDetail,
                             ReEntryResolveProgress,
                             ct,
                             nextSearchStartUtc);
@@ -2197,111 +3653,134 @@ public sealed class ResultExtractionWindow : Window
                 balance = initialCapital + simpleProfit;
 
             var sb = new StringBuilder();
-            sb.AppendLine($"¥ÎªÛ ≈«: {_granularity}");
-            sb.AppendLine($"ø¯∫ª ∞·∞˙ «‡: {_sourceRows.Count}");
-            sb.AppendLine($"∞·∞˙√ﬂ√‚ ±‚∞£ « ≈Õ «‡: {dateFilteredRows.Count}");
-            sb.AppendLine($"¡∂∞« ≈Î∞˙ «‡: {filtered.Count}");
-            sb.AppendLine($"TP ¿Á∞ËªÍ «‡: {rechecked}");
-            sb.AppendLine($"D1 ∞ËªÍ πÊΩƒ: {FormatD1CalculationMode()}");
+            sb.AppendLine($"ÎåÄÏÉÅ ÌÉ≠: {_granularity}");
+            sb.AppendLine($"ÏõêÎ≥∏ Í≤∞Í≥º Ìñâ: {_sourceRows.Count}");
+            sb.AppendLine($"Í≤∞Í≥ºÏ∂îÏ∂ú Í∏∞Í∞Ñ ÌïÑÌÑ∞ Ìñâ: {dateFilteredRows.Count}");
+            sb.AppendLine($"Ï°∞Í±¥ ÌÜµÍ≥º Ìñâ: {filtered.Count}");
+            sb.AppendLine($"TP Ïû¨Í≥ÑÏÇ∞ Ìñâ: {rechecked}");
+            sb.AppendLine($"D1 Í≥ÑÏÇ∞ Î∞©Ïãù: {FormatD1CalculationMode()}");
+            sb.AppendLine("Í≥ÑÏÇ∞Î™®Îç∏: accuracy-v2 / ÏßÑÏûÖÎ∂Ñ Î∂àÎ¶¨Ìïú Í≥†Ï†ÄÍ∞Ä ÏÜêÏ†à Ïö∞ÏÑ† Í∞ÄÏ†ï / MA Ï¢ÖÍ∞ÄÏ≤≠ÏÇ∞¬∑Î∂ÑÎßêÏ†ïÏÇ∞ / ÏßÅÏ†ÑÎ∂ÑÍπåÏßÄ ÌôúÏÑ±ÌôîÎêú Ìä∏Î†àÏùºÎßÅ Ï†ÅÏö©");
+            sb.AppendLine("Í∞ÄÍ≤©ÌÉêÏÉâ: 48Íµ¨Í∞Ñ ÏÉòÌîå + Í≤ΩÍ≥Ñ ÏÑ∏Î∂ÑÌôî (Ï¢ÅÏùÄ ÌÜµÍ≥ºÍµ¨Í∞Ñ ÎàÑÎùΩ Í∞ÄÎä•, Ìã± ÏàúÏÑú ÎØ∏Î≥µÏõê)");
 
             if (resolvedCandidates.Count > 0)
             {
-                sb.AppendLine($"√÷¿˙±‚∞£: {resolvedCandidates.Min(c => c.Entry.TimeUtc).AddHours(9):yyyy-MM-dd HH:mm}");
-                sb.AppendLine($"√÷¥Î±‚∞£: {resolvedCandidates.Max(c => c.Entry.TimeUtc).AddHours(9):yyyy-MM-dd HH:mm}");
+                sb.AppendLine($"ÏµúÏ†ÄÍ∏∞Í∞Ñ: {resolvedCandidates.Min(c => c.Entry.TimeUtc).AddHours(9):yyyy-MM-dd HH:mm}");
+                sb.AppendLine($"ÏµúÎåÄÍ∏∞Í∞Ñ: {resolvedCandidates.Max(c => c.Entry.TimeUtc).AddHours(9):yyyy-MM-dd HH:mm}");
             }
             else
             {
-                sb.AppendLine("√÷¿˙±‚∞£: -");
-                sb.AppendLine("√÷¥Î±‚∞£: -");
+                sb.AppendLine("ÏµúÏ†ÄÍ∏∞Í∞Ñ: -");
+                sb.AppendLine("ÏµúÎåÄÍ∏∞Í∞Ñ: -");
             }
 
             sb.AppendLine();
-            sb.AppendLine($"√ ±‚≈ı¿⁄±›: {initialCapital:0.####}");
-            sb.AppendLine($"√÷¡æ±›æ◊: {balance:0.####}");
-            sb.AppendLine($"√—ºˆ¿Õ: {balance - initialCapital:0.####}");
-            sb.AppendLine($"√—ºˆ¿Õ∑¸: {Percent(balance, initialCapital):0.####}%");
-            sb.AppendLine($"∞ËªÍπÊΩƒ: {(compound ? "∫π∏Æ" : "¥‹∏Æ")}");
+            sb.AppendLine($"Ï¥àÍ∏∞Ìà¨ÏûêÍ∏à: {initialCapital:0.####}");
+            sb.AppendLine($"ÏµúÏ¢ÖÍ∏àÏï°: {balance:0.####}");
+            sb.AppendLine($"Ï¥ùÏàòÏùµ: {balance - initialCapital:0.####}");
+            sb.AppendLine($"Ï¥ùÏàòÏùµÎ•†: {Percent(balance, initialCapital):0.####}%");
+            sb.AppendLine($"Í≥ÑÏÇ∞Î∞©Ïãù: {(compound ? "Î≥µÎ¶¨" : "Îã®Î¶¨")}");
             sb.AppendLine($"Target TP: {targetTpPct:0.####}%");
-            sb.AppendLine($"º’¿˝: {(useStopLoss ? $"ªÁøÎ, {stopLossPct:0.####}%" : "πÃªÁøÎ")}");
-            sb.AppendLine($"∫∏¿Ø¿œºˆ º’¿˝: {(maxHoldingDays > 0m ? $"{maxHoldingDays:0.####}¿œ" : "πÃªÁøÎ")}");
-            sb.AppendLine($"15∫– ¡∂±‚º’¿˝: {(useEarlyFifteenStop && earlyFifteenStopBreakPct > 0m && earlyFifteenStopBodyPct > 0m ? $"15∫–¿Ã≈ª {earlyFifteenStopBreakPct:0.####}% ¿ÃªÛ + Body {earlyFifteenStopBodyPct:0.####}% ¿ÃªÛ{(earlyFifteenStopProfitPct < 0m ? $" + ºˆ¿Õ∑¸ {earlyFifteenStopProfitPct:0.####}% ¿Ã«œ" : string.Empty)}{(earlyFifteenStopH4BreakPct > 0m ? $" + H4¿Ã≈ª {earlyFifteenStopH4BreakPct:0.####}% ¿ÃªÛ" : string.Empty)}{(earlyFifteenStopD1BreakPct > 0m ? $" + D1¿Ã≈ª {earlyFifteenStopD1BreakPct:0.####}% ¿ÃªÛ" : string.Empty)}{(earlyFifteenStopD1BodyPct > 0m ? $" + D1 Body {earlyFifteenStopD1BodyPct:0.####}% ¿ÃªÛ" : string.Empty)}{(earlyFifteenStopCpos > 0m ? $" + CPos {earlyFifteenStopCpos:0.####} ¿ÃªÛ" : string.Empty)}" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"¿Õ¿˝ πÊΩƒ: {(useTrailingExit ? $"√÷º“¿Õ¿˝ {trailMinProfitPct:0.####}% + ∆Æ∑π¿œ∏µ {trailStopPct:0.####}% + 1∫– MA{trailMaPeriod} {_trailMaConditionCombo.SelectedItem}" : "∞Ì¡§ TP")}");
+            sb.AppendLine($"ÏÜêÏ†à: {(useStopLoss ? $"ÏÇ¨Ïö©, {stopLossPct:0.####}%" : "ÎØ∏ÏÇ¨Ïö©")}");
+            sb.AppendLine($"Î≥¥Ïú†ÏùºÏàò ÏÜêÏ†à: {(maxHoldingDays > 0m ? $"{maxHoldingDays:0.####}Ïùº" : "ÎØ∏ÏÇ¨Ïö©")}");
+            sb.AppendLine($"15Î∂Ñ Ï°∞Í∏∞ÏÜêÏ†à: {(useEarlyFifteenStop && earlyFifteenStopBreakPct > 0m && earlyFifteenStopBodyPct > 0m ? $"15Î∂ÑÏù¥ÌÉà {earlyFifteenStopBreakPct:0.####}% Ïù¥ÏÉÅ + Body {earlyFifteenStopBodyPct:0.####}% Ïù¥ÏÉÅ{(earlyFifteenStopProfitPct < 0m ? $" + ÏàòÏùµÎ•† {earlyFifteenStopProfitPct:0.####}% Ïù¥Ìïò" : string.Empty)}{(earlyFifteenStopH4BreakPct > 0m ? $" + H4Ïù¥ÌÉà {earlyFifteenStopH4BreakPct:0.####}% Ïù¥ÏÉÅ" : string.Empty)}{(earlyFifteenStopD1BreakPct > 0m ? $" + D1Ïù¥ÌÉà {earlyFifteenStopD1BreakPct:0.####}% Ïù¥ÏÉÅ" : string.Empty)}{(earlyFifteenStopD1BodyPct > 0m ? $" + D1 Body {earlyFifteenStopD1BodyPct:0.####}% Ïù¥ÏÉÅ" : string.Empty)}{(earlyFifteenStopCpos > 0m ? $" + CPos {earlyFifteenStopCpos:0.####} Ïù¥ÏÉÅ" : string.Empty)}" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÏùµÏ†à Î∞©Ïãù: {(useTrailingExit ? $"ÏµúÏÜåÏùµÏ†à {trailMinProfitPct:0.####}% + Ìä∏Î†àÏùºÎßÅ {trailStopPct:0.####}% + 1Î∂Ñ MA{trailMaPeriod} {_trailMaConditionCombo.SelectedItem}" : "Í≥†Ï†ï TP")}");
             if (!useTrailingExit && targetTpPct != _scanTargetTpPct)
-                sb.AppendLine($"¬¸∞Ì: Ω∫ƒµ TP({_scanTargetTpPct:0.####}%)øÕ ¥ﬁ∂Ûº≠ ∞·∞˙√ﬂ√‚ø°º≠ º±≈√«— TP∑Œ ¥ŸΩ√ ¡∂»∏ π◊ ∞ËªÍ«ﬂΩ¿¥œ¥Ÿ.");
+                sb.AppendLine($"Ï∞∏Í≥†: Ïä§Ï∫î TP({_scanTargetTpPct:0.####}%)ÏôÄ Îã¨ÎùºÏÑú Í≤∞Í≥ºÏ∂îÏ∂úÏóêÏÑú ÏÑ†ÌÉùÌïú TPÎ°ú Îã§Ïãú Ï°∞Ìöå Î∞è Í≥ÑÏÇ∞ÌñàÏäµÎãàÎã§.");
             int effectiveSummaryRsiDirection = oneMinFilterMode is 4 or 5 or 6 ? 2 : oneMinRsiDirection;
-            sb.AppendLine($"« ≈Õ: ≈«¿Ã≈ª>={minBandBreak:0.####}%, ¡÷¡¯¿‘={FormatMinuteFrameLabel(primaryEntryFrameMinutes)} {minFifteenBreak:0.####}% ¿ÃªÛ, ¡˜¿¸15mRSI>={minPrevFifteenRsi:0.####}, «ˆ¿Á15mRSI>={minCurrentFifteenRsi:0.####}, «ˆ¿Á15mRSI<={FormatDisabledMax(maxCurrentFifteenRsi)}, 1m« ≈Õ={_oneMinFilterModeCombo.SelectedItem}, 1m¿Ã≈ª>={minOneMinBreak:0.####}%, {FormatRsiFilter(maxRsi, upperRsi, effectiveSummaryRsiDirection)}");
-            sb.AppendLine($"H4/15 ¿˙¿Â∞™ ªÁ¿¸« ≈Õ: {(skipStoredBreakPrefilter ? "ª˝∑´, 1∫–∫¿ ¡¯¿‘Ω√¡° ¿Á∞ËªÍ∏∏ ªÁøÎ" : "ªÁøÎ")}");
-            sb.AppendLine($"H4 ¿Ã≈ª∑¸ √÷¥Î « ≈Õ: {(maxH4Break > 0m ? $"{maxH4Break:0.####}% πÃ∏∏" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"H4 RSI « ≈Õ: √÷º“ {(minH4Rsi > 0m ? $"{minH4Rsi:0.####} ¿ÃªÛ" : "ªÁøÎ æ» «‘")} / √÷¥Î {(maxH4Rsi > 0m ? $"{maxH4Rsi:0.####} ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"H4 ∞Ê∞˙∫– √÷º“: {(minH4ElapsedMinutes > 0m ? $"{minH4ElapsedMinutes:0.####}∫– ¿ÃªÛ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"√÷±Ÿ4H 15∫– ¿Ã≈ª »Ωºˆ: {(minH4RecentFifteenBreakCount > 0 ? $"{minH4RecentFifteenBreakCount}»∏ ¿ÃªÛ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"15∫– ∞Ì¡° ¿Á¡¢±Ÿ: {(fifteenHighReapproachPct > 0m ? $"{fifteenHighReapproachPct:0.####}% ¿Ã≥ª" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"15∫– RSI æ‡»≠: {(useFifteenRsiWeakening ? "ªÁøÎ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"5∫– ¿Ã≈ª « ≈Õ: {(useFiveMinuteBreakFilter ? $"{minFiveMinuteBreakPct:0.####}% ¿ÃªÛ" : "ªÁøÎ æ» «‘")} / √÷¥Î {(useFiveMinuteBreakMaxFilter ? $"{maxFiveMinuteBreakPct:0.####}% ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"3∫– ¿Ã≈ª « ≈Õ: {(useThreeMinuteBreakFilter ? $"{minThreeMinuteBreakPct:0.####}% ¿ÃªÛ" : "ªÁøÎ æ» «‘")} / √÷¥Î {(useThreeMinuteBreakMaxFilter ? $"{maxThreeMinuteBreakPct:0.####}% ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"15∫– ¿Ã≈ª « ≈Õ: {(useFifteenMinuteBreakFilter ? $"{minFifteenMinuteBreakPct:0.####}% ¿ÃªÛ" : "ªÁøÎ æ» «‘")} / √÷¥Î {(useFifteenMinuteBreakMaxFilter ? $"{maxFifteenMinuteBreakPct:0.####}% ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"1Ω√∞£ ¿Ã≈ª « ≈Õ: {(useH1BreakFilter ? $"{minH1BreakPct:0.####}% ¿ÃªÛ" : "ªÁøÎ æ» «‘")} / √÷¥Î {(useH1BreakMaxFilter ? $"{maxH1BreakPct:0.####}% ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"¡˜¿¸ H4 ¿˙∞° ¡∂∞«: {_prevH4LowMiddleCombo.SelectedItem}");
-            sb.AppendLine($"«ˆ¿Á H4 ¿˙∞° ¡∂∞«: {_currentH4LowMiddleCombo.SelectedItem}");
-            sb.AppendLine($"D1 ¿Ã≈ª∑¸ « ≈Õ: {(useD1BreakFilter ? $"{minD1Break:0.####}% ¿ÃªÛ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"D1 Body « ≈Õ: {(useD1BodyFilter && maxD1BodyPct > 0m ? $"{maxD1BodyPct:0.####}% ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"D1 ∞Ì∞° ∞ªΩ≈ ±›¡ˆ: {(useD1HighBreakBlock ? $"ªÁøÎ, √÷±Ÿ {d1HighLookback}¿œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"D1 ∞Ì∞° ±Ÿ¡¢ ±›¡ˆ: {(useD1HighNearBlock && d1HighNearPct > 0m ? $"ªÁøÎ, {d1HighNearPct:0.####}% ¿Ã≥ª" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"24h ªÛΩ¬∑¸ ±›¡ˆ: {(useRolling24hChangeBlock && rolling24hChangeBlockPct > 0m ? $"{rolling24hChangeBlockPct:0.####}% ¿ÃªÛ ±›¡ˆ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"24h ªÛΩ¬∑¸ º¯¿ß ±›¡ˆ: {(useRolling24hRankFilter ? $"ªÁøÎ, ªÛΩ¬∑¸ {rolling24hRankMinChangePct:0.####}% ¿ÃªÛ ¡ﬂ ªÛ¿ß {rolling24hRankBlockTop}¿ß ±›¡ˆ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"∆Ú±’¡ˆ«• ∑Œ±◊: {(useAverageIndicatorLog ? $"ªÁøÎ, √÷±Ÿ {averageIndicatorLookback}∫¿ ±‚¡ÿ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"∆Ú±’¡ˆ«• « ≈Õ: {(useAverageIndicatorFilter ? $"ªÁøÎ, {FormatMinuteFrameLabel(averageIndicatorFrameMinutes)}, √÷±Ÿ {averageIndicatorLookback}∫¿, Bx {FormatFilterRange(minAverageBreakRatio, maxAverageBreakRatio)}, Rx {FormatFilterRange(minAverageRangeRatio, maxAverageRangeRatio)}" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"15∫– Body « ≈Õ: √÷º“ {(useFifteenBodyMinFilter && minFifteenBodyPct > 0m ? $"{minFifteenBodyPct:0.####}% ¿ÃªÛ" : "ªÁøÎ æ» «‘")} / √÷¥Î {(useFifteenBodyFilter && maxFifteenBodyPct > 0m ? $"{maxFifteenBodyPct:0.####}% ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"15∫– Gap « ≈Õ: {(useFifteenGapFilter ? $"{minFifteenGapPct:0.####}% ¿ÃªÛ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"15∫– Gap √÷¥Î « ≈Õ: {(useFifteenGapMaxFilter ? $"{maxFifteenGapPct:0.####}% ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"1Ω√∞£ Body « ≈Õ: {(useH1BodyFilter && maxH1BodyPct > 0m ? $"{maxH1BodyPct:0.####}% ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"4Ω√∞£ Body « ≈Õ: {(useH4BodyFilter && maxH4BodyPct > 0m ? $"{maxH4BodyPct:0.####}% ¿Ã«œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"¡÷∫¿ 15m ∫∏¡§: {(useWeeklyRiskFifteenAdjust ? $"ªÁøÎ, ¡÷∫¿æ¯¿Ω {weeklyNoBollingerFifteenBreak:0.####}%, ¡÷∫¿«œ¥‹ {weeklyLowerBreakFifteenBreak:0.####}%" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"H4πÃµπ∆ƒ 15m ∫∏¡§: {(useH4NotCrossedFifteenAdjust ? $"ªÁøÎ, {h4NotCrossedFifteenBreak:0.####}%" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"H4¡ﬂ¥‹ 15m ∫∏¡§: {(useH4MiddleFifteenAdjust ? $"ªÁøÎ, ¡ﬂ¥‹æ∆∑° {h4MiddleBelowFifteenBreak:0.####}%" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"¡¯¿‘∫–«“/∑ππˆ∏Æ¡ˆ: 1/{entryDivisor:0.####}, {leverage:0.####}x");
-            sb.AppendLine($"≈∏¡° ¡∂∞«: {_entryTimingModeCombo.SelectedItem}");
-            sb.AppendLine($"∞·∞˙√ﬂ√‚ ±‚∞£(KST): {FormatDateRange(extractStartKst, extractEndExclusiveKst)}");
-            sb.AppendLine($"Die MAE ±‚¡ÿ: {dieMaePct:0.####}%");
-            sb.AppendLine($"µøΩ√¡¯¿‘: {(onePerTime ? "∞∞¿∫ Ω√∞¢ 1∞≥∏∏" : "¿¸∫Œ ¡¯¿‘")}");
-            sb.AppendLine($"µø¿œ¡æ∏Ò ƒ¥ŸøÓ: {cooldownHours:0.####}h");
-            sb.AppendLine($"º’¿˝¡æ∏Ò ¡¯¿‘±›¡ˆ: {(useLossCooldown && lossCooldownDays > 0m ? $"{lossCooldownDays:0.####}¿œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"º’¿˝»ƒ ¿¸√º ¡ﬂ¡ˆ: {(useGlobalLossCooldown && globalLossCooldownDays > 0m ? $"{globalLossCooldownDays:0.####}¿œ" : "ªÁøÎ æ» «‘")}");
-            sb.AppendLine($"√÷¥Î µøΩ√∫∏¿Ø: {(maxConcurrentPositions > 0 ? maxConcurrentPositions.ToString(CultureInfo.InvariantCulture) : "¡¶«— æ¯¿Ω")}");
-            sb.AppendLine($"¿Õ¿˝ »ƒ ¿Á¡¯¿‘: {(allowReEntryAfterWin ? "øπ" : "æ∆¥œø¿")}");
-            sb.AppendLine($"Die πﬂª˝ Ω√ ¡æ∑·: {(stopOnDie ? "øπ" : "æ∆¥œø¿")}");
+            sb.AppendLine($"ÌïÑÌÑ∞: ÌÉ≠Ïù¥ÌÉà>={minBandBreak:0.####}%, Ï£ºÏßÑÏûÖ={FormatMinuteFrameLabel(primaryEntryFrameMinutes)} {minFifteenBreak:0.####}% Ïù¥ÏÉÅ, ÏßÅÏ†Ñ15mRSI>={minPrevFifteenRsi:0.####}, ÌòÑÏû¨15mRSI>={minCurrentFifteenRsi:0.####}, ÌòÑÏû¨15mRSI<={FormatDisabledMax(maxCurrentFifteenRsi)}, 1mÌïÑÌÑ∞={_oneMinFilterModeCombo.SelectedItem}, 1mÏù¥ÌÉà>={minOneMinBreak:0.####}%, {FormatRsiFilter(maxRsi, upperRsi, effectiveSummaryRsiDirection)}");
+            sb.AppendLine($"ÏßÅÏ†Ñ15Î∂Ñ Ï¢ÖÍ∞Ä Ïù¥ÌÉà ÌïÑÌÑ∞: {(minPrevFifteenBreak.HasValue ? Format(minPrevFifteenBreak) + "% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"H4/15 Ï†ÄÏû•Í∞í ÏÇ¨Ï†ÑÌïÑÌÑ∞: {(skipStoredBreakPrefilter || (resolveTimingFromOneMinute && !useLongH4Prefilter) ? "ÏÉùÎûµ, 1Î∂ÑÎ¥â ÏßÑÏûÖÏãúÏ†ê Ïû¨Í≥ÑÏÇ∞Îßå ÏÇ¨Ïö©" : useLongH4Prefilter ? "Î°± H4 Í∞ÄÎä•Î≤îÏúÑ ÌïÑÌÑ∞Î°ú ÎåÄÏ≤¥" : "ÏÇ¨Ïö©")}");
+            if (useLongH4Prefilter && !skipStoredBreakPrefilter)
+                sb.AppendLine($"Î°± H4 ÏÇ¨Ï†ÑÌïÑÌÑ∞: {(longH4UseLowerBand ? "ÌïòÎã®" : "ÏÉÅÎã®")}/{(longH4UseClose ? "Ï¢ÖÍ∞Ä" : "Í≥†Í∞Ä")}, ÏµúÏÜå {Format(longH4BreakMin)}%, Ï†úÏô∏ {longH4PrefilterExcluded}Í±¥");
+            sb.AppendLine($"H4 Ïù¥ÌÉàÎ•† ÏµúÎåÄ ÌïÑÌÑ∞: {(maxH4Break > 0m ? $"{maxH4Break:0.####}% ÎØ∏Îßå" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"H4 RSI ÌïÑÌÑ∞: ÏµúÏÜå {(minH4Rsi > 0m ? $"{minH4Rsi:0.####} Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")} / ÏµúÎåÄ {(maxH4Rsi > 0m ? $"{maxH4Rsi:0.####} Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"H4 Í≤ΩÍ≥ºÎ∂Ñ ÏµúÏÜå: {(minH4ElapsedMinutes > 0m ? $"{minH4ElapsedMinutes:0.####}Î∂Ñ Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÏµúÍ∑º4H 15Î∂Ñ Ïù¥ÌÉà ÌöüÏàò: {(minH4RecentFifteenBreakCount > 0 ? $"{minH4RecentFifteenBreakCount}Ìöå Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"15Î∂Ñ Í≥†Ï†ê Ïû¨Ï†ëÍ∑º: {(fifteenHighReapproachPct > 0m ? $"{fifteenHighReapproachPct:0.####}% Ïù¥ÎÇ¥" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"15Î∂Ñ RSI ÏïΩÌôî: {(useFifteenRsiWeakening ? "ÏÇ¨Ïö©" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"5Î∂Ñ Ïù¥ÌÉà ÌïÑÌÑ∞: {(useFiveMinuteBreakFilter ? $"{minFiveMinuteBreakPct:0.####}% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")} / ÏµúÎåÄ {(useFiveMinuteBreakMaxFilter ? $"{maxFiveMinuteBreakPct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"3Î∂Ñ Ïù¥ÌÉà ÌïÑÌÑ∞: {(useThreeMinuteBreakFilter ? $"{minThreeMinuteBreakPct:0.####}% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")} / ÏµúÎåÄ {(useThreeMinuteBreakMaxFilter ? $"{maxThreeMinuteBreakPct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"15Î∂Ñ Ïù¥ÌÉà ÌïÑÌÑ∞: {(useFifteenMinuteBreakFilter ? $"{minFifteenMinuteBreakPct:0.####}% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")} / ÏµúÎåÄ {(useFifteenMinuteBreakMaxFilter ? $"{maxFifteenMinuteBreakPct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"1ÏãúÍ∞Ñ Ïù¥ÌÉà ÌïÑÌÑ∞: {(useH1BreakFilter ? $"{minH1BreakPct:0.####}% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")} / ÏµúÎåÄ {(useH1BreakMaxFilter ? $"{maxH1BreakPct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÏßÅÏ†Ñ H4 Ï∫îÎì§ Î∞©Ìñ•: {_prevH4DirectionCombo.SelectedItem}");
+            sb.AppendLine($"{(_isLong ? "ÏßÅÏ†Ñ H4 Í≥†Í∞Ä Ï°∞Í±¥" : "ÏßÅÏ†Ñ H4 Ï†ÄÍ∞Ä Ï°∞Í±¥")}: {_prevH4LowMiddleCombo.SelectedItem}");
+            sb.AppendLine($"{(_isLong ? "ÌòÑÏû¨ H4 Í≥†Í∞Ä Ï°∞Í±¥" : "ÌòÑÏû¨ H4 Ï†ÄÍ∞Ä Ï°∞Í±¥")}: {_currentH4LowMiddleCombo.SelectedItem}");
+            sb.AppendLine($"ÌòÑÏû¨H4 Ï§ëÎã® Í±∞Î¶¨ ÌïÑÌÑ∞: ÏµúÏÜå {(useCurrentH4LowMiddleDistanceFilter ? $"{minCurrentH4LowMiddleDistancePct:0.####}% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")} / ÏµúÎåÄ {(useCurrentH4LowMiddleDistanceMaxFilter ? $"{maxCurrentH4LowMiddleDistancePct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÌòÑÏû¨H4 MA10-Ï§ëÎã® Í±∞Î¶¨ ÌïÑÌÑ∞: ÏµúÏÜå {(useCurrentH4Ma10MiddleDistanceFilter ? $"{minCurrentH4Ma10MiddleDistancePct:0.####}% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")} / ÏµúÎåÄ {(useCurrentH4Ma10MiddleDistanceMaxFilter ? $"{maxCurrentH4Ma10MiddleDistancePct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"D1 Ïù¥ÌÉàÎ•† ÌïÑÌÑ∞: {(useD1BreakFilter ? $"{minD1Break:0.####}% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"D1 Body ÌïÑÌÑ∞: {(useD1BodyFilter && maxD1BodyPct > 0m ? $"{maxD1BodyPct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"D1 Í≥†Í∞Ä Í∞±Ïã† Í∏àÏßÄ: {(useD1HighBreakBlock ? $"ÏÇ¨Ïö©, ÏµúÍ∑º {d1HighLookback}Ïùº" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"D1 Í≥†Í∞Ä Í∑ºÏ†ë Í∏àÏßÄ: {(useD1HighNearBlock && d1HighNearPct > 0m ? $"ÏÇ¨Ïö©, {d1HighNearPct:0.####}% Ïù¥ÎÇ¥" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"24h ÏÉÅÏäπÎ•† Í∏àÏßÄ: {(useRolling24hChangeBlock && rolling24hChangeBlockPct > 0m ? $"{rolling24hChangeBlockPct:0.####}% Ïù¥ÏÉÅ Í∏àÏßÄ" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"24h ÏÉÅÏäπÎ•† ÏàúÏúÑ Í∏àÏßÄ: {(useRolling24hRankFilter ? $"ÏÇ¨Ïö©, ÏÉÅÏäπÎ•† {rolling24hRankMinChangePct:0.####}% Ïù¥ÏÉÅ Ï§ë ÏÉÅÏúÑ {rolling24hRankBlockTop}ÏúÑ Í∏àÏßÄ" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÌèâÍ∑†ÏßÄÌëú Î°úÍ∑∏: {(useAverageIndicatorLog ? $"ÏÇ¨Ïö©, ÏµúÍ∑º {averageIndicatorLookback}Î¥â Í∏∞Ï§Ä" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÌèâÍ∑†ÏßÄÌëú ÌïÑÌÑ∞: {(useAverageIndicatorFilter ? $"ÏÇ¨Ïö©, {FormatMinuteFrameLabel(averageIndicatorFrameMinutes)}, ÏµúÍ∑º {averageIndicatorLookback}Î¥â, Bx {FormatFilterRange(minAverageBreakRatio, maxAverageBreakRatio)}, Rx {FormatFilterRange(minAverageRangeRatio, maxAverageRangeRatio)}" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            if (_isLong)
+                sb.AppendLine($"Î°± Ï∂îÏÑ∏ Ï°∞Í±¥: D1Ï§ëÎã®={(useLongD1CloseAboveMiddle ? "ÏÇ¨Ïö©" : "ÏÇ¨Ïö© Ïïà Ìï®")}, H4Ï§ëÎã®={(useLongH4CloseAboveMiddle ? "ÏÇ¨Ïö©" : "ÏÇ¨Ïö© Ïïà Ìï®")}, 15Î∂ÑÏ§ëÎã®={(useLongFifteenCloseAboveMiddle ? "ÏÇ¨Ïö©" : "ÏÇ¨Ïö© Ïïà Ìï®")}, 1Î∂ÑMA20={(useLongOneMinuteCloseAboveMiddle ? "ÏÇ¨Ïö©" : "ÏÇ¨Ïö© Ïïà Ìï®")}, H4{(longH4UseClose ? "Ï¢ÖÍ∞Ä" : "Í≥†Í∞Ä")}{(longH4UseLowerBand ? "ÌïòÎã®" : "ÏÉÅÎã®")}Ïù¥ÌÉà={(useLongH4Break ? Format(longH4BreakMin) + "%" : "ÏÇ¨Ïö© Ïïà Ìï®")}, 15Î∂ÑMA20ÏúÑ={(useLongFifteenMa20Above ? "ÏÇ¨Ïö©" : "ÏÇ¨Ïö© Ïïà Ìï®")}, 1Î∂ÑÌïòÎã®Ïù¥ÌÉà={(useLongOneMinuteLowerBreak ? Format(longOneMinuteLowerBreakMin) + "%" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"15Î∂Ñ Body ÌïÑÌÑ∞: ÏµúÏÜå {(useFifteenBodyMinFilter && minFifteenBodyPct > 0m ? $"{minFifteenBodyPct:0.####}% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")} / ÏµúÎåÄ {(useFifteenBodyFilter && maxFifteenBodyPct > 0m ? $"{maxFifteenBodyPct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"15Î∂Ñ Gap ÌïÑÌÑ∞: {(useFifteenGapFilter ? $"{minFifteenGapPct:0.####}% Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"15Î∂Ñ Gap ÏµúÎåÄ ÌïÑÌÑ∞: {(useFifteenGapMaxFilter ? $"{maxFifteenGapPct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"15Î∂Ñ Ï†ÄÍ∞Ä Í∏∞Ï§ÄÏÑ† ÌïÑÌÑ∞: MA5={((fifteenLowLineMask & 1) != 0)}, MA10={((fifteenLowLineMask & 2) != 0)}, Î≥ºÎ∞¥ÏÉÅÎã®={((fifteenLowLineMask & 4) != 0)} Í±∞Î¶¨ MA5={fifteenLowDistances.Ma5}%, MA10={fifteenLowDistances.Ma10}%, ÏÉÅÎã®={fifteenLowDistances.Upper}% (0%Îäî Ï¥àÍ≥º, ÏñëÏàòÎäî Ïù¥ÏÉÅ)");
+            sb.AppendLine($"15Î∂Ñ CPos ÌïÑÌÑ∞: ÏµúÏÜå {(useFifteenCposFilter ? $"{minFifteenCpos:0.####} Ïù¥ÏÉÅ" : "ÏÇ¨Ïö© Ïïà Ìï®")} / ÏµúÎåÄ {(useFifteenCposMaxFilter ? $"{maxFifteenCpos:0.####} Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"1ÏãúÍ∞Ñ Body ÌïÑÌÑ∞: {(useH1BodyFilter && maxH1BodyPct > 0m ? $"{maxH1BodyPct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"4ÏãúÍ∞Ñ Body ÌïÑÌÑ∞: {(useH4BodyFilter && maxH4BodyPct > 0m ? $"{maxH4BodyPct:0.####}% Ïù¥Ìïò" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"Ï£ºÎ¥â 15m Î≥¥Ï†ï: {(useWeeklyRiskFifteenAdjust ? $"ÏÇ¨Ïö©, Ï£ºÎ¥âÏóÜÏùå {weeklyNoBollingerFifteenBreak:0.####}%, Ï£ºÎ¥âÌïòÎã® {weeklyLowerBreakFifteenBreak:0.####}%" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"H4ÎØ∏ÎèåÌåå 15m Î≥¥Ï†ï: {(useH4NotCrossedFifteenAdjust ? $"ÏÇ¨Ïö©, {h4NotCrossedFifteenBreak:0.####}%" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"H4Ï§ëÎã® 15m Î≥¥Ï†ï: {(useH4MiddleFifteenAdjust ? $"ÏÇ¨Ïö©, Ï§ëÎã®ÏïÑÎûò {h4MiddleBelowFifteenBreak:0.####}%" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÌòÑÏû¨H4 Ï§ëÎã®Í∑ºÏ≤ò 15m RSI Î≥¥Ï†ï: {(useH4CurrentMiddleBelowFifteenRsiAdjust && h4CurrentMiddleBelowMaxFifteenRsi > 0m ? $"ÏÇ¨Ïö©, Í∑ºÏ†ë {h4MiddleNearFifteenRsiPct:0.####}%, RSIÏµúÎåÄ {h4CurrentMiddleBelowMaxFifteenRsi:0.####}" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÌòÑÏû¨H4 ÌïòÎã®ÏïÑÎûò 15m RSI Î≥¥Ï†ï: {(useH4LowerBelowFifteenRsiMinAdjust && h4LowerBelowMinFifteenRsi > 0m ? $"ÏÇ¨Ïö©, RSIÏµúÏÜå {h4LowerBelowMinFifteenRsi:0.####}" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"{(_isLong ? "H4 ÌïòÎã® ÏïÑÎûò Ï∂îÍ∞Ä ÌïÑÌÑ∞" : "H4 ÏÉÅÎã® ÏúÑ Ï∂îÍ∞Ä ÌïÑÌÑ∞")}: {(useH4UpperExtraFilter && hasH4UpperExtraCondition ? $"ÏÇ¨Ïö©, 15mÏµúÏÜå {FormatDisabledMin(h4UpperMinFifteenBreak)}, H4ÏµúÎåÄ {FormatDisabledMax(h4UpperMaxH4Break)}, GapÏµúÎåÄ {FormatDisabledMax(h4UpperMaxFifteenGap)}, BodyÏµúÎåÄ {FormatDisabledMax(h4UpperMaxFifteenBody)}" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÏßÑÏûÖÎ∂ÑÌï†/Î†àÎ≤ÑÎ¶¨ÏßÄ: 1/{entryDivisor:0.####}, {leverage:0.####}x");
+            sb.AppendLine($"CloseMA20: Enabled={closeMa20Filter.Enabled}, Frame={closeMa20Filter.Frame}, Min={closeMa20Filter.Min}%, Max={closeMa20Filter.Max}% inclusive; (candidate/MA20-1)*100, completed19+candidate");
+            sb.AppendLine($"ÌÉÄÏ†ê Ï°∞Í±¥: {_entryTimingModeCombo.SelectedItem}");
+            sb.AppendLine($"Ï£º ÏßÑÏûÖ Î∞¥Îìú: {_primaryEntryBandCombo.SelectedItem} (Ï£º ÏßÑÏûÖ ÌîÑÎ†àÏûÑÏóêÎßå Ï†ÅÏö©; Ï≤≠ÏÇ∞/Í∏∞ÌÉÄ ÌïÑÌÑ∞Îäî Îß§Îß§ Î∞©Ìñ• Ïú†ÏßÄ)");
+            if (hasAlternatePrimaryBand)
+                sb.AppendLine("Ï£ºÏùò: Ï†ÄÏû•Îêú Ï£º ÏßÑÏûÖ Ïù¥ÌÉàÎ•† ÏÇ¨Ï†ÑÌïÑÌÑ∞ ÏÉùÎûµ. Í∏∞Ï°¥ Ïä§Ï∫î Ï∫êÏãú ÌõÑÎ≥¥Îßå Ïû¨Í≤ÄÏÇ¨ÌïòÎ©∞, Ï∫êÏãúÏóê ÏóÜÎäî Î∞òÎåÄ Î∞¥Îìú ÎèåÌåå ÌõÑÎ≥¥Îäî Î≥µÏõêÌïòÏßÄ ÏïäÏäµÎãàÎã§.");
+            sb.AppendLine($"Í≤∞Í≥ºÏ∂îÏ∂ú Í∏∞Í∞Ñ(KST): {FormatDateRange(extractStartKst, extractEndExclusiveKst)}");
+            sb.AppendLine($"Die MAE Í∏∞Ï§Ä: {dieMaePct:0.####}%");
+            sb.AppendLine($"ÎèôÏãúÏßÑÏûÖ: {(onePerTime ? "Í∞ôÏùÄ ÏãúÍ∞Å 1Í∞úÎßå" : "Ï†ÑÎ∂Ä ÏßÑÏûÖ")}");
+            sb.AppendLine($"ÎèôÏùºÏ¢ÖÎ™© Ïø®Îã§Ïö¥: {cooldownHours:0.####}h");
+            sb.AppendLine($"ÏÜêÏ†àÏ¢ÖÎ™© ÏßÑÏûÖÍ∏àÏßÄ: {(useLossCooldown && lossCooldownDays > 0m ? $"{lossCooldownDays:0.####}Ïùº" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÏÜêÏ†àÌõÑ Ï†ÑÏ≤¥ Ï§ëÏßÄ: {(useGlobalLossCooldown && globalLossCooldownDays > 0m ? $"{globalLossCooldownDays:0.####}Ïùº" : "ÏÇ¨Ïö© Ïïà Ìï®")}");
+            sb.AppendLine($"ÏµúÎåÄ ÎèôÏãúÎ≥¥Ïú†: {(maxConcurrentPositions > 0 ? maxConcurrentPositions.ToString(CultureInfo.InvariantCulture) : "Ï†úÌïú ÏóÜÏùå")}");
+            sb.AppendLine($"ÏùµÏ†à ÌõÑ Ïû¨ÏßÑÏûÖ: {(allowReEntryAfterWin ? "Ïòà" : "ÏïÑÎãàÏò§")}");
+            sb.AppendLine($"Die Î∞úÏÉù Ïãú Ï¢ÖÎ£å: {(stopOnDie ? "Ïòà" : "ÏïÑÎãàÏò§")}");
             sb.AppendLine();
-            sb.AppendLine($"º∫∞¯ ¡¯¿‘: {wins}");
-            sb.AppendLine($"º’¿˝ πﬂª˝: {losses}");
-            sb.AppendLine($"  - ¿œπ› º’¿˝: {regularLosses}");
-            sb.AppendLine($"  - 15∫– ¡∂±‚º’¿˝: {earlyLosses}");
-            sb.AppendLine($"∫∏¿Ø¿œºˆ º’¿˝: {timeStops}");
-            sb.AppendLine($"Die πﬂª˝: {deaths}");
-            sb.AppendLine($"¡¯¿‘ Ω«∆– ¡¶ø‹: {skippedNoEntry}");
-            sb.AppendLine($"TP πÃµµ¥ﬁ ¡¶ø‹: {skippedNoTp}");
-            sb.AppendLine($"µøΩ√∫∏¿Ø ¡¶«— ¡¶ø‹: {skippedMaxConcurrent}");
-            sb.AppendLine($"µø¿œ¡æ∏Ò ∫∏¿Ø ¡ﬂ ¡¶ø‹: {skippedActiveSymbol}");
-            sb.AppendLine($"«ˆ¿Á H4 ¿˙∞° ¡∂∞« ¡¶ø‹: {skippedCurrentH4LowMiddle}");
-            sb.AppendLine($"D1 ¿Ã≈ª∑¸ « ≈Õ ¡¶ø‹: {skippedD1Break}");
-            sb.AppendLine($"D1 Body « ≈Õ ¡¶ø‹: {skippedD1Body}");
-            sb.AppendLine($"D1 ∞Ì∞° ∞ªΩ≈ ¡¶ø‹: {skippedD1HighBreak}");
-            sb.AppendLine($"D1 ∞Ì∞° ±Ÿ¡¢ ¡¶ø‹: {skippedD1HighNear}");
-            sb.AppendLine($"24h ªÛΩ¬∑¸ ¡¶ø‹: {skippedRolling24hChange}");
-            sb.AppendLine($"24h ªÛΩ¬∑¸ º¯¿ß ¡¶ø‹: {skippedRolling24hRank}");
-            sb.AppendLine($"º’¿˝¡æ∏Ò ¡¯¿‘±›¡ˆ ¡¶ø‹: {skippedLossCooldown}");
-            sb.AppendLine($"º’¿˝»ƒ ¿¸√º ¡ﬂ¡ˆ ¡¶ø‹: {skippedGlobalLossCooldown}");
-            sb.AppendLine($"¿Õ¿˝ ºˆ¿Õ «’∞Ë: {totalWinProfit:0.####}");
-            sb.AppendLine($"º’¿˝ º’Ω« «’∞Ë: -{totalStopLossLoss:0.####}");
-            sb.AppendLine($"  - ¿œπ› º’¿˝ º’Ω«: -{totalRegularStopLossLoss:0.####}");
-            sb.AppendLine($"  - 15∫– ¡∂±‚º’¿˝ º’Ω«: -{totalEarlyStopLossLoss:0.####}");
-            sb.AppendLine($"∫∏¿Ø¿œºˆ º’¿Õ «’∞Ë: {totalTimeStopPnl:0.####}");
-            sb.AppendLine($"Die º’Ω« «’∞Ë: -{totalDieLoss:0.####}");
-            sb.AppendLine($"º¯º’¿Õ «’∞Ë: {totalWinProfit - totalStopLossLoss + totalTimeStopPnl - totalDieLoss:0.####}");
-            sb.AppendLine($"¡ﬂ¥‹ ø©∫Œ: {(stopped ? "Die∑Œ ¡ﬂ¥‹" : "≥°±Ó¡ˆ ∞ËªÍ")}");
+            sb.AppendLine($"ÏÑ±Í≥µ ÏßÑÏûÖ: {wins}");
+            sb.AppendLine($"ÏÜêÏ†à Î∞úÏÉù: {regularLosses + earlyLosses}");
+            sb.AppendLine($"ÏÜêÏã§ Ï≤≠ÏÇ∞ Ìï©Í≥Ñ(Î≥¥Ïú†ÏùºÏàò Ï†úÏô∏): {losses}");
+            sb.AppendLine($"Ìä∏Î†àÏùºÎßÅ ÏÜêÏã§ Ï≤≠ÏÇ∞: {trailingLosses}");
+            sb.AppendLine($"  - ÏùºÎ∞ò ÏÜêÏ†à: {regularLosses}");
+            sb.AppendLine($"  - 15Î∂Ñ Ï°∞Í∏∞ÏÜêÏ†à: {earlyLosses}");
+            sb.AppendLine($"Î≥¥Ïú†ÏùºÏàò ÏÜêÏ†à: {timeStops}");
+            sb.AppendLine($"Die Î∞úÏÉù: {deaths}");
+            sb.AppendLine($"ÏßÑÏûÖ Ïã§Ìå® Ï†úÏô∏: {skippedNoEntry}");
+            sb.AppendLine($"TP ÎØ∏ÎèÑÎã¨ Ï†úÏô∏: {skippedNoTp}");
+            sb.AppendLine($"ÎèôÏãúÎ≥¥Ïú† Ï†úÌïú Ï†úÏô∏: {skippedMaxConcurrent}");
+            sb.AppendLine($"ÎèôÏùºÏ¢ÖÎ™© Î≥¥Ïú† Ï§ë Ï†úÏô∏: {skippedActiveSymbol}");
+            sb.AppendLine($"ÌòÑÏû¨ H4 Ï†ÄÍ∞Ä Ï°∞Í±¥ Ï†úÏô∏: {skippedCurrentH4LowMiddle}");
+            sb.AppendLine($"D1 Ïù¥ÌÉàÎ•† ÌïÑÌÑ∞ Ï†úÏô∏: {skippedD1Break}");
+            sb.AppendLine($"D1 Body ÌïÑÌÑ∞ Ï†úÏô∏: {skippedD1Body}");
+            sb.AppendLine($"Ï¢ÖÍ∞Ä-MA20 ÏµúÏ¢Ö Í≤ÄÏÇ¨ Ï†úÏô∏: {skippedCloseMa20}");
+            sb.AppendLine($"D1 Í≥†Í∞Ä Í∞±Ïã† Ï†úÏô∏: {skippedD1HighBreak}");
+            sb.AppendLine($"D1 Í≥†Í∞Ä Í∑ºÏ†ë Ï†úÏô∏: {skippedD1HighNear}");
+            sb.AppendLine($"24h ÏÉÅÏäπÎ•† Ï†úÏô∏: {skippedRolling24hChange}");
+            sb.AppendLine($"24h ÏÉÅÏäπÎ•† ÏàúÏúÑ Ï†úÏô∏: {skippedRolling24hRank}");
+            sb.AppendLine($"ÏÜêÏ†àÏ¢ÖÎ™© ÏßÑÏûÖÍ∏àÏßÄ Ï†úÏô∏: {skippedLossCooldown}");
+            sb.AppendLine($"ÏÜêÏ†àÌõÑ Ï†ÑÏ≤¥ Ï§ëÏßÄ Ï†úÏô∏: {skippedGlobalLossCooldown}");
+            sb.AppendLine($"ÏùµÏ†à ÏàòÏùµ Ìï©Í≥Ñ: {totalWinProfit:0.####}");
+            sb.AppendLine($"ÏÜêÏ†à ÏÜêÏã§ Ìï©Í≥Ñ: -{totalRegularStopLossLoss + totalEarlyStopLossLoss:0.####}");
+            sb.AppendLine($"Ìä∏Î†àÏùºÎßÅ Ï≤≠ÏÇ∞ ÏÜêÏã§ Ìï©Í≥Ñ: -{totalTrailingLoss:0.####}");
+            sb.AppendLine($"  - ÏùºÎ∞ò ÏÜêÏ†à ÏÜêÏã§: -{totalRegularStopLossLoss:0.####}");
+            sb.AppendLine($"  - 15Î∂Ñ Ï°∞Í∏∞ÏÜêÏ†à ÏÜêÏã§: -{totalEarlyStopLossLoss:0.####}");
+            sb.AppendLine($"Î≥¥Ïú†ÏùºÏàò ÏÜêÏùµ Ìï©Í≥Ñ: {totalTimeStopPnl:0.####}");
+            sb.AppendLine($"Die ÏÜêÏã§ Ìï©Í≥Ñ: -{totalDieLoss:0.####}");
+            sb.AppendLine($"ÏàúÏÜêÏùµ Ìï©Í≥Ñ: {totalWinProfit - totalStopLossLoss + totalTimeStopPnl - totalDieLoss:0.####}");
+            sb.AppendLine($"Ï§ëÎã® Ïó¨Î∂Ä: {(stopped ? "DieÎ°ú Ï§ëÎã®" : "ÎÅùÍπåÏßÄ Í≥ÑÏÇ∞")}");
             sb.AppendLine();
             AppendTopSections(sb, tradeSummaries);
             sb.AppendLine();
-            sb.AppendLine("∞≈∑° ∑Œ±◊");
+            sb.AppendLine("Í±∞Îûò Î°úÍ∑∏");
             sb.AppendLine("------------------------------------------------------------");
 
             foreach (var line in tradeLines)
@@ -2310,17 +3789,19 @@ public sealed class ResultExtractionWindow : Window
             string resultText = sb.ToString();
             string? savedPath = SaveResultHistory(resultText, _granularity, Percent(balance, initialCapital));
             if (!string.IsNullOrWhiteSpace(savedPath))
-                resultText += $"\r\n¿˙¿Â ∆ƒ¿œ: {savedPath}\r\n";
+                resultText += $"\r\nÏ†ÄÏû• ÌååÏùº: {savedPath}\r\n";
 
-            _resultText.Text = resultText;
+            _resultText.Text = resultText.Length <= 100000 ? resultText :
+                resultText.Substring(0, 100000) + "\r\n[ÌôîÎ©¥ ÌëúÏãú ÏÉùÎûµ] Ï†ÑÏ≤¥ Í≤∞Í≥º ÌååÏùº: " +
+                (savedPath ?? "Ï†ÄÏû• Ïã§Ìå®: Ï†ÑÏ≤¥ Í≤∞Í≥ºÎ•º ÌååÏùºÎ°ú Ï†ÄÏû•ÌïòÏßÄ Î™ªÌñàÏäµÎãàÎã§.");
         }
         catch (OperationCanceledException)
         {
-            _resultText.Text += "\r\n∞ËªÍ¿Ã √Îº“µ«æ˙Ω¿¥œ¥Ÿ.";
+            _resultText.Text += "\r\nÍ≥ÑÏÇ∞Ïù¥ Ï∑®ÏÜåÎêòÏóàÏäµÎãàÎã§.";
         }
         catch (Exception ex)
         {
-            _resultText.Text = $"∞·∞˙√ﬂ√‚ ∞ËªÍ ø¿∑˘: {ex.Message}";
+            _resultText.Text = $"Í≤∞Í≥ºÏ∂îÏ∂ú Í≥ÑÏÇ∞ Ïò§Î•ò: {ex.Message}";
         }
         finally
         {
@@ -2329,6 +3810,31 @@ public sealed class ResultExtractionWindow : Window
             _calcCts?.Dispose();
             _calcCts = null;
         }
+    }
+
+    private static string BuildBoundedLiveLog(string status, string header, IReadOnlyList<string> lines)
+    {
+        const int maxChars = 100000;
+        const int maxLines = 100;
+        int start = lines.Count;
+        int remaining = maxChars;
+        while (start > 0 && lines.Count - start < maxLines)
+        {
+            int length = Math.Min(lines[start - 1].Length, maxChars) + 2;
+            if (start < lines.Count && length > remaining)
+                break;
+            remaining -= length;
+            start--;
+        }
+        var text = new StringBuilder();
+        text.AppendLine(status);
+        text.Append(header);
+        for (int i = start; i < lines.Count; i++)
+        {
+            string line = lines[i];
+            text.AppendLine(line.Length <= maxChars ? line : line.Substring(0, maxChars));
+        }
+        return text.ToString();
     }
 
     private static bool IsDead(ScanResultRow row, decimal dieMaePct)
@@ -2372,7 +3878,7 @@ public sealed class ResultExtractionWindow : Window
         {
             ct.ThrowIfCancellationRequested();
             var row = rows[i];
-            _resultText.Text = $"¡˜¿¸ H4 ¿˙∞° ¡∂∞« »Æ¿Œ ¡ﬂ... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"ÏßÅÏ†Ñ H4 Ï†ÄÍ∞Ä Ï°∞Í±¥ ÌôïÏù∏ Ï§ë... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
 
             var key = (row.Symbol, row.WorstTimeUtc);
             if (!cache.TryGetValue(key, out bool ok))
@@ -2431,7 +3937,7 @@ public sealed class ResultExtractionWindow : Window
         {
             ct.ThrowIfCancellationRequested();
             var row = rows[i];
-            _resultText.Text = $"«ˆ¿Á H4 ¿˙∞° ¡∂∞« »Æ¿Œ ¡ﬂ... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"ÌòÑÏû¨ H4 Ï†ÄÍ∞Ä Ï°∞Í±¥ ÌôïÏù∏ Ï§ë... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
 
             var key = (row.Symbol, row.WorstTimeUtc);
             if (!cache.TryGetValue(key, out bool ok))
@@ -2481,7 +3987,7 @@ public sealed class ResultExtractionWindow : Window
         CancellationToken ct)
     {
         var passed = new List<ResolvedTradeCandidate>(candidates.Count);
-        var cache = new Dictionary<(string Symbol, DateTime EntryTimeUtc), bool>();
+        var cache = new Dictionary<(string Symbol, DateTime EntryTimeUtc, decimal EntryPrice), bool>();
 
         for (int i = 0; i < candidates.Count; i++)
         {
@@ -2495,12 +4001,12 @@ public sealed class ResultExtractionWindow : Window
             }
 
             DateTime entryTimeUtc = candidate.Entry.TimeUtc;
-            _resultText.Text = $"«ˆ¿Á H4 ¿˙∞° ¡∂∞« »Æ¿Œ ¡ﬂ... {i + 1}/{candidates.Count} {candidate.Row.Symbol} {entryTimeUtc.AddHours(9):yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"ÌòÑÏû¨ H4 Ï†ÄÍ∞Ä Ï°∞Í±¥ ÌôïÏù∏ Ï§ë... {i + 1}/{candidates.Count} {candidate.Row.Symbol} {entryTimeUtc.AddHours(9):yyyy-MM-dd HH:mm}";
 
-            var key = (candidate.Row.Symbol, entryTimeUtc);
+            var key = (candidate.Row.Symbol, entryTimeUtc, candidate.Entry.Price.Value);
             if (!cache.TryGetValue(key, out bool ok))
             {
-                ok = await CheckRealtimeCurrentH4LowMiddleAsync(api, candidate.Row.Symbol, entryTimeUtc, mode, ct);
+                ok = await CheckRealtimeCurrentH4LowMiddleAsync(api, candidate.Row.Symbol, entryTimeUtc, candidate.Entry.Price.Value, mode, ct);
                 cache[key] = ok;
             }
 
@@ -2515,6 +4021,7 @@ public sealed class ResultExtractionWindow : Window
         BinanceApi api,
         string symbol,
         DateTime entryTimeUtc,
+        decimal entryPrice,
         int mode,
         CancellationToken ct)
     {
@@ -2526,16 +4033,13 @@ public sealed class ResultExtractionWindow : Window
         if (candlesH4.Count < 20 || candles1m.Count == 0)
             return false;
 
-        var currentBb = BuildRealtimeHigherBollinger(candlesH4, candles1m, h4TimeUtc, entryTimeUtc);
-        if (currentBb is null)
+        var currentBb = BuildRealtimeHigherBollingerAtPrice(candlesH4, candles1m, h4TimeUtc, entryTimeUtc, entryPrice);
+        var currentCandle = BuildRealtimeHigherCandleAtPrice(candles1m, h4TimeUtc, entryTimeUtc, entryPrice);
+        if (currentBb is null || currentCandle is null)
             return false;
 
-        decimal currentLow = candles1m
-            .Where(c => c.TimeUtc >= h4TimeUtc && c.TimeUtc <= entryTimeUtc)
-            .Min(c => c.Low);
-        decimal currentHigh = candles1m
-            .Where(c => c.TimeUtc >= h4TimeUtc && c.TimeUtc <= entryTimeUtc)
-            .Max(c => c.High);
+        decimal currentLow = currentCandle.Low;
+        decimal currentHigh = currentCandle.High;
 
         return mode switch
         {
@@ -2680,7 +4184,7 @@ public sealed class ResultExtractionWindow : Window
         {
             ct.ThrowIfCancellationRequested();
             var row = rows[i];
-            _resultText.Text = $"H4 «œ¥‹ øπø‹ ¡∂∞« »Æ¿Œ ¡ﬂ... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"H4 ÌïòÎã® ÏòàÏô∏ Ï°∞Í±¥ ÌôïÏù∏ Ï§ë... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
 
             var key = (row.Symbol, row.WorstTimeUtc);
             if (!cache.TryGetValue(key, out bool ok))
@@ -2746,7 +4250,7 @@ public sealed class ResultExtractionWindow : Window
         {
             ct.ThrowIfCancellationRequested();
             var row = rows[i];
-            _resultText.Text = $"Custom2 H4/D1 «œ¥‹ ¡∂∞« »Æ¿Œ ¡ﬂ... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
+            _resultText.Text = $"Custom2 H4/D1 ÌïòÎã® Ï°∞Í±¥ ÌôïÏù∏ Ï§ë... {i + 1}/{rows.Count} {row.Symbol} {row.WorstTimeKst:yyyy-MM-dd HH:mm}";
 
             var key = (row.Symbol, row.WorstTimeUtc);
             if (!cache.TryGetValue(key, out bool ok))
@@ -2911,6 +4415,14 @@ public sealed class ResultExtractionWindow : Window
         IReadOnlyList<Candle> oneMinuteCandles,
         DateTime entryTimeUtc,
         bool isLong)
+        => GetH4MiddleState(h4Candles, oneMinuteCandles, entryTimeUtc, isLong, null);
+
+    private static H4MiddleState GetH4MiddleState(
+        IReadOnlyList<Candle> h4Candles,
+        IReadOnlyList<Candle> oneMinuteCandles,
+        DateTime entryTimeUtc,
+        bool isLong,
+        decimal? candidatePrice)
     {
         DateTime h4TimeUtc = FloorToMinutes(entryTimeUtc, 240);
         var h4BbByTime = Bollinger.Compute(h4Candles, 20, 2m).ToDictionary(p => p.TimeUtc);
@@ -2925,14 +4437,22 @@ public sealed class ResultExtractionWindow : Window
         decimal? prevMiddle = hasPrev ? prevBb!.Middle : null;
         bool prevRiskSideMiddle = hasPrev && (isLong ? prevExtreme > prevMiddle : prevExtreme < prevMiddle);
 
-        var currentBb = BuildRealtimeHigherBollinger(h4Candles, oneMinuteCandles, h4TimeUtc, entryTimeUtc);
+        var currentBb = candidatePrice.HasValue
+            ? BuildRealtimeHigherBollingerAtPrice(h4Candles, oneMinuteCandles, h4TimeUtc, entryTimeUtc, candidatePrice.Value)
+            : BuildRealtimeHigherBollinger(h4Candles, oneMinuteCandles, h4TimeUtc, entryTimeUtc);
+        var currentCandle = candidatePrice.HasValue
+            ? BuildRealtimeHigherCandleAtPrice(oneMinuteCandles, h4TimeUtc, entryTimeUtc, candidatePrice.Value)
+            : null;
         var currentOneMinutes = oneMinuteCandles
             .Where(c => c.TimeUtc >= h4TimeUtc && c.TimeUtc <= entryTimeUtc)
             .ToList();
 
-        bool hasCurrent = currentBb is not null && currentOneMinutes.Count > 0;
+        bool hasCurrent = currentBb is not null &&
+            (candidatePrice.HasValue ? currentCandle is not null : currentOneMinutes.Count > 0);
         decimal? currentExtreme = hasCurrent
-            ? isLong ? currentOneMinutes.Max(c => c.High) : currentOneMinutes.Min(c => c.Low)
+            ? candidatePrice.HasValue
+                ? isLong ? currentCandle!.High : currentCandle!.Low
+                : isLong ? currentOneMinutes.Max(c => c.High) : currentOneMinutes.Min(c => c.Low)
             : null;
         decimal? currentMiddle = hasCurrent ? currentBb!.Middle : null;
         bool currentRiskSideMiddle = hasCurrent && (isLong ? currentExtreme > currentMiddle : currentExtreme < currentMiddle);
@@ -2948,12 +4468,43 @@ public sealed class ResultExtractionWindow : Window
             currentMiddle);
     }
 
+    private static (decimal MinBreak, decimal MaxRsi) GetH4MiddleAdjustedLimits(
+        H4MiddleState state, decimal baseMinBreak, decimal baseMaxRsi,
+        bool adjustBreak, decimal riskMinBreak, bool adjustRsi, decimal riskMaxRsi,
+        decimal nearPct, bool isLong)
+    {
+        decimal minBreak = adjustBreak && (state.PrevBelowMiddle || state.CurrentBelowMiddle)
+            ? Math.Max(baseMinBreak, riskMinBreak) : baseMinBreak;
+        decimal maxRsi = baseMaxRsi;
+        if (adjustRsi && riskMaxRsi > 0m && IsCurrentH4NearOrRiskSideMiddle(state, nearPct, isLong))
+            maxRsi = maxRsi > 0m ? Math.Min(maxRsi, riskMaxRsi) : riskMaxRsi;
+        return (minBreak, maxRsi);
+    }
+
     private static string FormatMiddleSide(bool hasValue, bool belowMiddle)
     {
         if (!hasValue)
             return "NA";
 
         return belowMiddle ? "Below" : "Above";
+    }
+
+    private static bool IsCurrentH4NearOrRiskSideMiddle(H4MiddleState state, decimal nearPct, bool isLong)
+    {
+        if (!state.HasCurrent || !state.CurrentLow.HasValue || !state.CurrentMiddle.HasValue || state.CurrentMiddle.Value <= 0m)
+            return false;
+
+        if (state.CurrentBelowMiddle)
+            return true;
+
+        if (nearPct <= 0m)
+            return false;
+
+        decimal middle = state.CurrentMiddle.Value;
+        decimal currentExtreme = state.CurrentLow.Value;
+        return isLong
+            ? currentExtreme >= middle * (1m - nearPct / 100m)
+            : currentExtreme <= middle * (1m + nearPct / 100m);
     }
 
     private static string FormatBandDebug(Candle? candle, BollingerPoint? bb, decimal entryPrice, bool isLong)
@@ -3163,8 +4714,10 @@ public sealed class ResultExtractionWindow : Window
         ScanResultRow row,
         int entryPriceMode,
         int primaryEntryFrameMinutes,
+        bool primaryEntryUsesLowerBand,
         int entryTimingMode,
         decimal entryBreakPct,
+        int prevH4DirectionMode,
         decimal minBandBreak,
         decimal maxH4Break,
         decimal minH4Rsi,
@@ -3174,6 +4727,8 @@ public sealed class ResultExtractionWindow : Window
         decimal fifteenHighReapproachPct,
         bool useFifteenRsiWeakening,
         decimal minFifteenBreak,
+        decimal? minPrevFifteenBreak,
+        decimal minPrevFifteenRsi,
         decimal minCurrentFifteenRsi,
         decimal maxCurrentFifteenRsi,
         decimal minOneMinBreak,
@@ -3199,6 +4754,14 @@ public sealed class ResultExtractionWindow : Window
         Dictionary<DateTime, Dictionary<string, Rolling24hRankState>> rolling24hRankCache,
         int d1CalculationMode,
         int currentH4LowMiddleMode,
+        bool useCurrentH4LowMiddleDistanceFilter,
+        decimal minCurrentH4LowMiddleDistancePct,
+        bool useCurrentH4LowMiddleDistanceMaxFilter,
+        decimal maxCurrentH4LowMiddleDistancePct,
+        bool useCurrentH4Ma10MiddleDistanceFilter,
+        decimal minCurrentH4Ma10MiddleDistancePct,
+        bool useCurrentH4Ma10MiddleDistanceMaxFilter,
+        decimal maxCurrentH4Ma10MiddleDistancePct,
         bool useWeeklyRiskFifteenAdjust,
         decimal weeklyNoBollingerFifteenBreak,
         decimal weeklyLowerBreakFifteenBreak,
@@ -3206,6 +4769,16 @@ public sealed class ResultExtractionWindow : Window
         decimal h4NotCrossedFifteenBreak,
         bool useH4MiddleFifteenAdjust,
         decimal h4MiddleBelowFifteenBreak,
+        bool useH4CurrentMiddleBelowFifteenRsiAdjust,
+        decimal h4MiddleNearFifteenRsiPct,
+        decimal h4CurrentMiddleBelowMaxFifteenRsi,
+        bool useH4LowerBelowFifteenRsiMinAdjust,
+        decimal h4LowerBelowMinFifteenRsi,
+        bool useH4UpperExtraFilter,
+        decimal h4UpperMinFifteenBreak,
+        decimal h4UpperMaxH4Break,
+        decimal h4UpperMaxFifteenGap,
+        decimal h4UpperMaxFifteenBody,
         bool useQuickH4LowRsiReboundPattern,
         Dictionary<string, IReadOnlyList<Candle>> weeklyRiskCandlesCache,
         Dictionary<string, IReadOnlyList<Candle>> weeklyRiskOneMinuteCache,
@@ -3213,6 +4786,13 @@ public sealed class ResultExtractionWindow : Window
         decimal minFifteenGapPct,
         bool useFifteenGapMaxFilter,
         decimal maxFifteenGapPct,
+        bool useFifteenCposFilter,
+        decimal minFifteenCpos,
+        bool useFifteenCposMaxFilter,
+        decimal maxFifteenCpos,
+        int fifteenLowLineMask,
+        CloseMa20Filter closeMa20Filter,
+        (decimal Ma5, decimal Ma10, decimal Upper) fifteenLowDistances,
         bool useFifteenBodyMinFilter,
         decimal minFifteenBodyPct,
         bool useFifteenBodyFilter,
@@ -3245,24 +4825,46 @@ public sealed class ResultExtractionWindow : Window
         decimal maxAverageBreakRatio,
         decimal minAverageRangeRatio,
         decimal maxAverageRangeRatio,
+        bool useLongD1CloseAboveMiddle,
+        bool useLongH4CloseAboveMiddle,
+        bool useLongFifteenCloseAboveMiddle,
+        bool useLongOneMinuteCloseAboveMiddle,
+        bool useLongH4Break,
+        bool longH4UseLowerBand,
+        bool longH4UseClose,
+        decimal longH4BreakMin,
+        bool useLongFifteenMa20Above,
+        bool useLongOneMinuteLowerBreak,
+        decimal longOneMinuteLowerBreakMin,
+        bool includeNoEntryDetail,
         Action<DateTime>? progress,
         CancellationToken ct,
         DateTime? searchStartUtc)
     {
+        bool hasAlternatePrimaryBand = primaryEntryUsesLowerBand != _isLong;
+        ValidatePrimaryEntryTiming(hasAlternatePrimaryBand, entryTimingMode, entryPriceMode);
         if (entryPriceMode == 1)
         {
             decimal? signalPrice = row.EntrySignalPrice ?? row.EntryPriceUpperNPct;
             DateTime signalTime = row.EntrySignalTimeUtc ?? row.WorstTimeUtc;
             bool hasSignal = row.EntrySignalTimeUtc.HasValue && row.EntrySignalPrice.HasValue;
-            return new EntryDecision(signalPrice, signalTime, hasSignal, "Saved 1m signal");
+            if (!hasSignal || signalPrice is null || signalPrice <= 0m)
+                return new EntryDecision(signalPrice, signalTime, false, "Missing saved 1m signal");
+            if (!closeMa20Filter.Enabled && fifteenLowLineMask == 0 &&
+                !useCurrentH4LowMiddleDistanceFilter && !useCurrentH4LowMiddleDistanceMaxFilter &&
+                !useCurrentH4Ma10MiddleDistanceFilter && !useCurrentH4Ma10MiddleDistanceMaxFilter)
+                return new EntryDecision(signalPrice, signalTime, true, "Saved 1m signal");
         }
 
-        DateTime windowStartUtc = row.WorstTimeUtc;
-        DateTime windowEndUtc = windowStartUtc + GetGranularityDuration(_granularity);
+        DateTime windowStartUtc = entryPriceMode == 1
+            ? FloorToMinutes(row.EntrySignalTimeUtc!.Value, 240) : row.WorstTimeUtc;
+        DateTime windowEndUtc = entryPriceMode == 1
+            ? row.EntrySignalTimeUtc!.Value.AddMinutes(1)
+            : windowStartUtc + GetGranularityDuration(_granularity);
         DateTime effectiveSearchStartUtc = searchStartUtc.HasValue && searchStartUtc.Value > windowStartUtc
             ? searchStartUtc.Value
             : windowStartUtc;
-        bool useH4EntryPrice = !ignoreH4InMax || entryTimingMode is 1 or 2;
+        bool useH4EntryPrice = entryPriceMode != 1 && (!ignoreH4InMax || entryTimingMode is 1 or 2);
         decimal? h4EntryPrice = useH4EntryPrice ? GetTradeEntryPrice(row, entryPriceMode, entryBreakPct, _isLong) : 0m;
         if (useH4EntryPrice && (!h4EntryPrice.HasValue || h4EntryPrice.Value <= 0m))
             return new EntryDecision(null, effectiveSearchStartUtc, false, "No H4 entry price");
@@ -3304,6 +4906,18 @@ public sealed class ResultExtractionWindow : Window
                 .ToDictionary(g => g.Key, g => g.Last());
         }
         var candles1mByTime = candles1m.ToDictionary(c => c.TimeUtc);
+        var closeMa20Candles = closeMa20Filter.Enabled
+            ? await LoadCandlesAsync(api, row.Symbol, closeMa20Filter.Frame,
+                windowStartUtc.Add(-GetGranularityDuration(closeMa20Filter.Frame) * 22), windowEndUtc, progress, ct)
+            : new List<Candle>();
+        int closeMa20Reject = 0;
+        bool PassCloseMa20(decimal price, DateTime time)
+        {
+            bool pass = !closeMa20Filter.Enabled || PassCloseMa20Distance(closeMa20Candles, time,
+                GetGranularityDuration(closeMa20Filter.Frame), price, closeMa20Filter.Min, closeMa20Filter.Max);
+            if (!pass) closeMa20Reject++;
+            return pass;
+        }
         var candles15mByTime = candles15m.ToDictionary(c => c.TimeUtc);
         var bb1m = Bollinger.Compute(candles1m, 20, 2m).ToDictionary(p => p.TimeUtc);
         var bb15m = Bollinger.Compute(candles15m, 20, 2m).ToDictionary(p => p.TimeUtc);
@@ -3351,14 +4965,24 @@ public sealed class ResultExtractionWindow : Window
         int h4RecentFifteenBreakCountReject = 0;
         int fifteenHighReapproachReject = 0;
         int fifteenRsiWeakeningReject = 0;
+        int previousFifteenBreakReject = 0;
+        int previousFifteenRsiReject = 0;
+        int previousFifteenRsiPass = 0;
+        decimal? lastRejectedPreviousFifteenRsi = null;
+        DateTime? lastPreviousFifteenRsiRejectTimeUtc = null;
         int fiveMinuteBreakReject = 0;
         int threeMinuteBreakReject = 0;
         int fifteenMinuteBreakReject = 0;
         int h1BreakReject = 0;
         int h4RsiReject = 0;
+        int h4MiddleDistanceReject = 0;
+        int h4UpperExtraReject = 0;
         int fifteenGapReject = 0;
+        int fifteenCposReject = 0;
+        int normalSearchUnresolved = 0;
         int fifteenBodyReject = 0;
         int averageIndicatorReject = 0;
+        int longTrendReject = 0;
         int h4LowRsiReboundPatternReject = 0;
         int h1BodyReject = 0;
         int h4BodyReject = 0;
@@ -3454,6 +5078,168 @@ public sealed class ResultExtractionWindow : Window
             return true;
         }
 
+        async Task<bool> PassD1FiltersForProbeAsync(decimal candidatePrice, DateTime candidateTimeUtc)
+        {
+            if (useD1BreakFilter)
+            {
+                decimal? d1Break = await GetRealtimeD1BreakPctAsync(
+                    api,
+                    row.Symbol,
+                    candidatePrice,
+                    candidateTimeUtc,
+                    d1SessionOneMinuteCache,
+                    d1CalculationMode,
+                    progress,
+                    ct);
+
+                if (d1Break.HasValue && (!maxSeenD1Break.HasValue || d1Break.Value > maxSeenD1Break.Value))
+                    maxSeenD1Break = d1Break.Value;
+
+                if (!d1Break.HasValue || d1Break.Value < minD1Break)
+                    return false;
+            }
+
+            if (useD1BodyFilter && maxD1BodyPct > 0m)
+            {
+                decimal? d1Body = await GetRealtimeD1BodyPctAsync(
+                    api,
+                    row.Symbol,
+                    candidatePrice,
+                    candidateTimeUtc,
+                    d1SessionOneMinuteCache,
+                    progress,
+                    ct);
+                if (!d1Body.HasValue || d1Body.Value > maxD1BodyPct)
+                    return false;
+            }
+
+            if (useD1HighBreakBlock || useD1HighNearBlock)
+            {
+                var state = await GetRealtimeD1ExtremeStateAsync(
+                    api,
+                    row.Symbol,
+                    candidatePrice,
+                    candidateTimeUtc,
+                    d1HighLookback,
+                    d1SessionOneMinuteCache,
+                    progress,
+                    ct);
+
+                if (state is null)
+                    return false;
+
+                if (useD1HighBreakBlock && state.Value.BreaksRecentExtreme)
+                    return false;
+
+                if (useD1HighNearBlock &&
+                    d1HighNearPct > 0m &&
+                    state.Value.EntryDistanceFromCurrentExtremePct.HasValue &&
+                    state.Value.EntryDistanceFromCurrentExtremePct.Value <= d1HighNearPct)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        async Task<(bool Pass, string Debug)> PassLongTrendFiltersAsync(decimal candidatePrice, DateTime candidateTimeUtc, DateTime candidateFifteenTimeUtc, BollingerPoint? candidateFifteenBb)
+        {
+            if (!_isLong || (!useLongD1CloseAboveMiddle && !useLongH4CloseAboveMiddle && !useLongFifteenCloseAboveMiddle && !useLongOneMinuteCloseAboveMiddle && !useLongH4Break && !useLongFifteenMa20Above && !useLongOneMinuteLowerBreak))
+                return (true, string.Empty);
+
+            var parts = new List<string>();
+
+            static (Candle? Candle, BollingerPoint? Band) GetClosedFrameState(
+                IReadOnlyList<Candle> frameCandles,
+                DateTime currentFrameTimeUtc)
+            {
+                var completed = frameCandles
+                    .Where(c => c.TimeUtc < currentFrameTimeUtc)
+                    .OrderBy(c => c.TimeUtc)
+                    .TakeLast(20)
+                    .ToList();
+
+                if (completed.Count < 20)
+                    return (null, null);
+
+                var band = Bollinger.Compute(completed, 20, 2m).LastOrDefault();
+                return (completed[^1], band);
+            }
+
+            if (useLongH4Break)
+            {
+                var h4Break = CheckLongH4Break(candlesH4, candles1m, candidateTimeUtc, candidatePrice, longH4BreakMin, longH4UseLowerBand, longH4UseClose);
+                if (!h4Break.Pass)
+                    return (false, $", LongTrend={h4Break.Debug}");
+
+                parts.Add(h4Break.Debug);
+            }
+
+            if (useLongFifteenMa20Above)
+            {
+                var fifteenBb = candidateFifteenBb ?? BuildRealtimeFifteenBollingerAtPrice(candles15m, candles1m, candidateFifteenTimeUtc, candidateTimeUtc, candidatePrice);
+                if (fifteenBb is null || candidatePrice <= fifteenBb.Middle)
+                    return (false, $", LongTrend=15m<=MA20({Format(candidatePrice)}/{Format(fifteenBb?.Middle)})");
+
+                parts.Add($"15m>MA20({Format(fifteenBb.Middle)})");
+            }
+
+            if (useLongOneMinuteLowerBreak)
+            {
+                var oneMinuteBb = BuildRealtimeOneMinuteBollingerAtPrice(candles1m, candidateTimeUtc, candidatePrice);
+                if (oneMinuteBb is null || oneMinuteBb.Lower <= 0m)
+                    return (false, ", LongTrend=1mLowerBreakNA");
+
+                decimal oneMinuteLowerBreak = CalcBreakPct(oneMinuteBb, candidatePrice, true);
+                if (oneMinuteLowerBreak < longOneMinuteLowerBreakMin)
+                    return (false, $", LongTrend=1mLowerBreak<{Format(longOneMinuteLowerBreakMin)}({Format(oneMinuteLowerBreak)})");
+
+                parts.Add($"1mLowerBr={Format(oneMinuteLowerBreak)}");
+            }
+
+            if (useLongFifteenCloseAboveMiddle)
+            {
+                var state = GetClosedFrameState(candles15m, candidateFifteenTimeUtc);
+                if (state.Candle is null || state.Band is null || state.Candle.Close <= state.Band.Middle)
+                    return (false, $", LongTrend=Prev15mClose<=Mid({Format(state.Candle?.Close)}/{Format(state.Band?.Middle)})");
+
+                parts.Add($"Prev15m>{Format(state.Band.Middle)}");
+            }
+
+            if (useLongOneMinuteCloseAboveMiddle)
+            {
+                var oneMinuteBb = BuildRealtimeOneMinuteBollingerAtPrice(candles1m, candidateTimeUtc, candidatePrice);
+                if (oneMinuteBb is null || candidatePrice <= oneMinuteBb.Middle)
+                    return (false, $", LongTrend=1mClose<=MA20({Format(candidatePrice)}/{Format(oneMinuteBb?.Middle)})");
+
+                parts.Add($"1m>{Format(oneMinuteBb.Middle)}");
+            }
+
+            if (useLongH4CloseAboveMiddle)
+            {
+                DateTime h4TimeUtc = FloorToMinutes(candidateTimeUtc, 240);
+                var state = GetClosedFrameState(candlesH4, h4TimeUtc);
+                if (state.Candle is null || state.Band is null || state.Candle.Close <= state.Band.Middle)
+                    return (false, $", LongTrend=PrevH4Close<=Mid({Format(state.Candle?.Close)}/{Format(state.Band?.Middle)})");
+
+                parts.Add($"PrevH4>{Format(state.Band.Middle)}");
+            }
+
+            if (useLongD1CloseAboveMiddle)
+            {
+                DateTime d1TimeUtc = await ResolveFrameTimeUtcAsync(api, row.Symbol, Granularity.D1, candidateTimeUtc, progress, ct);
+                var d1Candles = await LoadCandlesAsync(api, row.Symbol, Granularity.D1, d1TimeUtc.AddDays(-90), candidateTimeUtc.AddMinutes(1), progress, ct);
+                var state = GetClosedFrameState(d1Candles, d1TimeUtc);
+                if (state.Candle is null || state.Band is null || state.Candle.Close <= state.Band.Middle)
+                    return (false, $", LongTrend=PrevD1Close<=Mid({Format(state.Candle?.Close)}/{Format(state.Band?.Middle)})");
+
+                parts.Add($"PrevD1>{Format(state.Band.Middle)}");
+            }
+
+            return parts.Count == 0
+                ? (true, string.Empty)
+                : (true, $", LongTrend={string.Join("/", parts)}");
+        }
         async Task<(bool Pass, string Debug)> PassRolling24hRankForEntryAsync(decimal candidatePrice, DateTime candidateTimeUtc)
         {
             if (!useRolling24hRankFilter)
@@ -3505,7 +5291,7 @@ public sealed class ResultExtractionWindow : Window
             return (true, debug);
         }
 
-        bool PassCurrentH4LowMiddleForEntry(DateTime candidateTimeUtc)
+        bool PassCurrentH4LowMiddleForEntry(decimal candidatePrice, DateTime candidateTimeUtc)
         {
             if (currentH4LowMiddleMode <= 0)
                 return true;
@@ -3517,24 +5303,16 @@ public sealed class ResultExtractionWindow : Window
                 return false;
             }
 
-            var currentBb = BuildRealtimeHigherBollinger(candlesH4, candles1m, h4TimeUtc, candidateTimeUtc);
-            if (currentBb is null)
+            var currentBb = BuildRealtimeHigherBollingerAtPrice(candlesH4, candles1m, h4TimeUtc, candidateTimeUtc, candidatePrice);
+            var currentCandle = BuildRealtimeHigherCandleAtPrice(candles1m, h4TimeUtc, candidateTimeUtc, candidatePrice);
+            if (currentBb is null || currentCandle is null)
             {
                 currentH4MiddleReject++;
                 return false;
             }
 
-            var currentOneMinutes = candles1m
-                .Where(c => c.TimeUtc >= h4TimeUtc && c.TimeUtc <= candidateTimeUtc)
-                .ToList();
-            if (currentOneMinutes.Count == 0)
-            {
-                currentH4MiddleReject++;
-                return false;
-            }
-
-            decimal currentLow = currentOneMinutes.Min(c => c.Low);
-            decimal currentHigh = currentOneMinutes.Max(c => c.High);
+            decimal currentLow = currentCandle.Low;
+            decimal currentHigh = currentCandle.High;
             bool ok = currentH4LowMiddleMode switch
             {
                 1 => _isLong ? currentHigh < currentBb.Middle : currentLow > currentBb.Middle,
@@ -3548,8 +5326,101 @@ public sealed class ResultExtractionWindow : Window
             return ok;
         }
 
+        bool PassCurrentH4LowMiddleDistanceForEntry(decimal candidatePrice, DateTime candidateTimeUtc, out string debug)
+        {
+            debug = string.Empty;
+            if (useCurrentH4Ma10MiddleDistanceFilter || useCurrentH4Ma10MiddleDistanceMaxFilter)
+            {
+                DateTime frameTime = FloorToMinutes(candidateTimeUtc, 240);
+                var previous = candlesH4.Where(c => c.TimeUtc < frameTime)
+                    .OrderBy(c => c.TimeUtc).TakeLast(19).ToList();
+                if (candidatePrice <= 0m || previous.Count != 19 || previous.Any(c => c.Close <= 0m))
+                {
+                    h4MiddleDistanceReject++;
+                    debug = ", H4Ma10MidDist=NA";
+                    return false;
+                }
+
+                // Only completed closes and the current candidate price enter both averages.
+                decimal ma10 = (previous.TakeLast(9).Sum(c => c.Close) + candidatePrice) / 10m;
+                decimal middle = (previous.Sum(c => c.Close) + candidatePrice) / 20m;
+                decimal distance = (ma10 - middle) / middle * 100m;
+                debug = $", H4Ma10MidDist={Format(distance)}%";
+                if (!PassH4MiddleDistanceRange(distance, useCurrentH4Ma10MiddleDistanceFilter,
+                    minCurrentH4Ma10MiddleDistancePct, useCurrentH4Ma10MiddleDistanceMaxFilter,
+                    maxCurrentH4Ma10MiddleDistancePct))
+                {
+                    h4MiddleDistanceReject++;
+                    return false;
+                }
+            }
+            if (!useCurrentH4LowMiddleDistanceFilter && !useCurrentH4LowMiddleDistanceMaxFilter)
+                return true;
+
+            DateTime h4TimeUtc = FloorToMinutes(candidateTimeUtc, 240);
+            var currentBb = BuildRealtimeHigherBollingerAtPrice(candlesH4, candles1m, h4TimeUtc, candidateTimeUtc, candidatePrice);
+            var currentH4 = BuildRealtimeHigherCandleAtPrice(candles1m, h4TimeUtc, candidateTimeUtc, candidatePrice);
+            if (currentBb is null || currentH4 is null || currentBb.Middle <= 0m)
+            {
+                h4MiddleDistanceReject++;
+                debug += ", H4MidDist=NA";
+                return false;
+            }
+
+            decimal distancePct = _isLong
+                ? (currentBb.Middle - currentH4.High) / currentBb.Middle * 100m
+                : (currentH4.Low - currentBb.Middle) / currentBb.Middle * 100m;
+            debug += $", H4MidDist={Format(distancePct)}%({Format(currentH4.Low)}/{Format(currentBb.Middle)})";
+
+            if (!PassH4MiddleDistanceRange(distancePct, useCurrentH4LowMiddleDistanceFilter, minCurrentH4LowMiddleDistancePct,
+                useCurrentH4LowMiddleDistanceMaxFilter, maxCurrentH4LowMiddleDistancePct))
+            {
+                h4MiddleDistanceReject++;
+                return false;
+            }
+
+            return true;
+        }
+
+        bool IsCurrentH4BelowLowerAtPrice(decimal candidatePrice, DateTime candidateTimeUtc)
+        {
+            if (!useH4LowerBelowFifteenRsiMinAdjust || h4LowerBelowMinFifteenRsi <= 0m)
+                return false;
+
+            DateTime h4TimeUtc = FloorToMinutes(candidateTimeUtc, 240);
+            var currentBb = BuildRealtimeHigherBollingerAtPrice(candlesH4, candles1m, h4TimeUtc, candidateTimeUtc, candidatePrice);
+            var currentH4 = BuildRealtimeHigherCandleAtPrice(candles1m, h4TimeUtc, candidateTimeUtc, candidatePrice);
+            return currentBb is not null && currentH4 is not null && currentH4.Low < currentBb.Lower;
+        }
+
+        if (entryPriceMode == 1)
+        {
+            decimal signalPrice = row.EntrySignalPrice!.Value;
+            DateTime signalTime = row.EntrySignalTimeUtc!.Value;
+            if (!PassCloseMa20(signalPrice, signalTime))
+                return new EntryDecision(null, signalTime, false, "Saved 1m signal: CloseMA20 rejected (range/history)");
+            if (!PassFifteenLowLineFilter(candles15m, candles1m, FloorToMinutes(signalTime, 15),
+                signalTime, signalPrice, fifteenLowLineMask, fifteenLowDistances))
+                return new EntryDecision(signalPrice, signalTime, false, "Saved 1m signal: 15m low-line rejected");
+            bool distancePass = PassCurrentH4LowMiddleDistanceForEntry(signalPrice, signalTime, out var distanceInfo);
+            return new EntryDecision(signalPrice, signalTime, distancePass,
+                (distancePass ? "Saved 1m signal: distance filters passed" : "Saved 1m signal: H4 distance rejected") + distanceInfo);
+        }
+
+        int prevH4DirectionReject = 0;
+        var h4DirectionByTime = candlesH4.GroupBy(c => c.TimeUtc).ToDictionary(g => g.Key, g => g.Last());
         foreach (var candle in candles1m.Where(c => c.TimeUtc >= effectiveSearchStartUtc && c.TimeUtc < windowEndUtc))
         {
+            if (prevH4DirectionMode > 0)
+            {
+                var previousTime = FloorToMinutes(candle.TimeUtc, 240).AddHours(-4);
+                if (!h4DirectionByTime.TryGetValue(previousTime, out var previousH4) ||
+                    !PassPreviousH4Direction(previousH4.Open, previousH4.Close, prevH4DirectionMode))
+                {
+                    prevH4DirectionReject++;
+                    continue;
+                }
+            }
             DateTime time15m = FloorToMinutes(candle.TimeUtc, 15);
             if (!bb1m.TryGetValue(candle.TimeUtc, out var bb1))
             {
@@ -3617,6 +5488,8 @@ public sealed class ResultExtractionWindow : Window
                         customH4Pass++;
                     }
                     h4Required = realtimeH4Entry.Value.Price;
+                    if (!_isLong)
+                        h4Required = Math.Max(h4Required, realtimeH4FilterEntry.Value.Price);
                     requiredPrice = h4Required;
                     if (h4Required > maxSeenH4Required)
                         maxSeenH4Required = h4Required;
@@ -3685,11 +5558,25 @@ public sealed class ResultExtractionWindow : Window
                 }
             }
 
-            DateTime prev15RsiTime = time15m.AddMinutes(-15);
+            decimal? previousClosedBreak = minPrevFifteenBreak.HasValue
+                ? GetClosedFifteenBreak(candles15mByTime, bb15m, time15m.AddMinutes(-15), _isLong) : null;
+            if (!PassPreviousFifteenBreakFilter(previousClosedBreak, minPrevFifteenBreak))
+            {
+                previousFifteenBreakReject++;
+                continue;
+            }
             DateTime prev1RsiTime = candle.TimeUtc.AddMinutes(-1);
             bool hasCurrent15Rsi = false;
             decimal current15Rsi = 0m;
-            rsi15m.TryGetValue(prev15RsiTime, out var prev15Rsi);
+            if (!PassPreviousFifteenRsiFilter(rsi15m, time15m, minPrevFifteenRsi, out var previousFifteenRsi))
+            {
+                previousFifteenRsiReject++;
+                lastRejectedPreviousFifteenRsi = previousFifteenRsi;
+                lastPreviousFifteenRsiRejectTimeUtc = candle.TimeUtc;
+                continue;
+            }
+            previousFifteenRsiPass++;
+            decimal prev15Rsi = previousFifteenRsi ?? 0m;
             rsi1m.TryGetValue(candle.TimeUtc, out var current1RsiForLog);
             rsi1m.TryGetValue(prev1RsiTime, out var prev1RsiForLog);
 
@@ -3751,29 +5638,26 @@ public sealed class ResultExtractionWindow : Window
                 h4NotCrossedAdjustInfo = $", H4NoCross15->{Format(effectiveMinFifteenBreak)}";
             }
 
-            string h4MiddleAdjustInfo;
-            var h4Middle = GetH4MiddleState(candlesH4, candles1m, candle.TimeUtc, _isLong);
-            if (h4Middle.HasPrev || h4Middle.HasCurrent)
-            {
-                bool riskSideMiddle = h4Middle.PrevBelowMiddle || h4Middle.CurrentBelowMiddle;
-                if (useH4MiddleFifteenAdjust && riskSideMiddle)
-                    effectiveMinFifteenBreak = Math.Max(effectiveMinFifteenBreak, h4MiddleBelowFifteenBreak);
+            // H4-middle limits are candidate-dependent; retain only unconditional prefilters here.
+            string h4MiddleAdjustInfo = string.Empty;
+            decimal effectiveMaxCurrentFifteenRsi = maxCurrentFifteenRsi;
 
-                h4MiddleAdjustInfo =
-                    $", H4Mid=Prev({Format(h4Middle.PrevLow)}/{Format(h4Middle.PrevMiddle)}:{FormatMiddleSide(h4Middle.HasPrev, h4Middle.PrevBelowMiddle)})" +
-                    $",Cur({Format(h4Middle.CurrentLow)}/{Format(h4Middle.CurrentMiddle)}:{FormatMiddleSide(h4Middle.HasCurrent, h4Middle.CurrentBelowMiddle)})";
-                if (useH4MiddleFifteenAdjust)
-                    h4MiddleAdjustInfo += $"->{Format(effectiveMinFifteenBreak)}";
-            }
-            else
+            // Candidate-dependent distances are checked at each final/probed price, not here.
+            string h4MiddleDistanceInfo = string.Empty;
+
+            decimal effectiveMinCurrentFifteenRsi = minCurrentFifteenRsi;
+            string h4LowerRsiAdjustInfo = string.Empty;
+            if (IsCurrentH4BelowLowerAtPrice(requiredPrice, candle.TimeUtc))
             {
-                h4MiddleAdjustInfo = ", H4Mid=NA";
+                effectiveMinCurrentFifteenRsi = Math.Max(effectiveMinCurrentFifteenRsi, h4LowerBelowMinFifteenRsi);
+                h4LowerRsiAdjustInfo = $", H4Lower15RsiMin->{Format(effectiveMinCurrentFifteenRsi)}";
             }
 
             decimal fifteenRequired;
             string entryFrameLabel = FormatMinuteFrameLabel(primaryEntryFrameMinutes);
             string entryFrameInfo = string.Empty;
-            string prevFifteenCloseTimingInfo = string.Empty;
+            string prevFifteenCloseTimingInfo = minPrevFifteenBreak.HasValue
+                ? $", Prev15ClosedBr={Format(previousClosedBreak)}, Prev15Min={Format(minPrevFifteenBreak)}" : string.Empty;
             if (entryTimingMode == 3 && primaryEntryFrameMinutes == 15)
             {
                 DateTime prev15TimeForTiming = time15m.AddMinutes(-15);
@@ -3841,7 +5725,7 @@ public sealed class ResultExtractionWindow : Window
                         effectiveMinFifteenBreak,
                         candle.Low,
                         candle.High,
-                        _isLong)
+                        primaryEntryUsesLowerBand)
                     : TryFindRealtimeMinuteFrameEntryPrice(
                         candles1m,
                         primaryEntryFrameMinutes,
@@ -3849,7 +5733,7 @@ public sealed class ResultExtractionWindow : Window
                         effectiveMinFifteenBreak,
                         candle.Low,
                         candle.High,
-                        _isLong);
+                        primaryEntryUsesLowerBand);
                 if (realtimePrimaryEntry is null)
                 {
                     fifteenEntryMiss++;
@@ -3860,10 +5744,21 @@ public sealed class ResultExtractionWindow : Window
                 if (primaryEntryFrameMinutes == 15)
                     bb15 = realtimePrimaryEntry.Value.Bollinger;
 
-                entryFrameInfo = $", EntryFrame={entryFrameLabel}, EntryFrameReq={Format(fifteenRequired)}, EntryFrameBr={Format(CalcBreakPct(realtimePrimaryEntry.Value.Bollinger, fifteenRequired, _isLong))}";
+                entryFrameInfo = $", EntryFrame={entryFrameLabel}, PrimaryBand={(primaryEntryUsesLowerBand ? "Lower" : "Upper")}, EntryFrameReq={Format(fifteenRequired)}, EntryFrameBr={Format(CalcBreakPct(realtimePrimaryEntry.Value.Bollinger, fifteenRequired, primaryEntryUsesLowerBand))}";
             }
 
-            requiredPrice = CombineRequiredPrice(requiredPrice, fifteenRequired, _isLong);
+            // Keep the trade-direction constraints separate from the primary band.
+            decimal tradeRequiredPrice = requiredPrice;
+            if (hasAlternatePrimaryBand)
+            {
+                var bounds = GetPrimaryEntryBounds(candle.Low, candle.High, tradeRequiredPrice,
+                    _isLong, fifteenRequired, primaryEntryUsesLowerBand);
+                if (bounds.Min > bounds.Max)
+                    continue;
+                requiredPrice = _isLong ? bounds.Max : bounds.Min;
+            }
+            else
+                requiredPrice = CombineRequiredPrice(requiredPrice, fifteenRequired, _isLong);
             if (primaryEntryFrameMinutes != 15 && requiredPrice > 0m)
             {
                 var required15Bb = BuildRealtimeFifteenBollingerAtPrice(candles15m, candles1m, time15m, candle.TimeUtc, requiredPrice);
@@ -3887,9 +5782,12 @@ public sealed class ResultExtractionWindow : Window
                     (minH4Rsi > 0m && realtimeH4Rsi.Value < minH4Rsi) ||
                     (maxH4Rsi > 0m && realtimeH4Rsi.Value > maxH4Rsi))
                 {
-                    h4RsiReject++;
-                    bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "H4RsiReject" : bestSameMinuteStage;
-                    continue;
+                    if (entryTimingMode is 1 or 2)
+                    {
+                        h4RsiReject++;
+                        bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "H4RsiReject" : bestSameMinuteStage;
+                        continue;
+                    }
                 }
             }
 
@@ -3919,7 +5817,7 @@ public sealed class ResultExtractionWindow : Window
             if (fifteenRequired > maxSeen15Required)
             {
                 maxSeen15Required = fifteenRequired;
-                maxSeenWeeklyAdjustInfo = weeklyAdjustInfo + h4NotCrossedAdjustInfo + h4MiddleAdjustInfo;
+                maxSeenWeeklyAdjustInfo = weeklyAdjustInfo + h4NotCrossedAdjustInfo + h4MiddleAdjustInfo + h4MiddleDistanceInfo + h4LowerRsiAdjustInfo;
             }
 
             decimal? realtimeCurrent15Rsi = BuildRealtimeFifteenRsiAtPrice(
@@ -3932,15 +5830,21 @@ public sealed class ResultExtractionWindow : Window
             if (hasCurrent15Rsi)
                 current15Rsi = realtimeCurrent15Rsi.GetValueOrDefault();
 
-            if (minCurrentFifteenRsi > 0m && (!hasCurrent15Rsi || current15Rsi < minCurrentFifteenRsi))
+            if (effectiveMinCurrentFifteenRsi > 0m && (!hasCurrent15Rsi || current15Rsi < effectiveMinCurrentFifteenRsi))
             {
-                bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "Cur15RsiMinReject" : bestSameMinuteStage;
-                continue;
+                if (entryTimingMode is 1 or 2)
+                {
+                    bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "Cur15RsiMinReject" : bestSameMinuteStage;
+                    continue;
+                }
             }
-            if (maxCurrentFifteenRsi > 0m && (!hasCurrent15Rsi || current15Rsi > maxCurrentFifteenRsi))
+            if (effectiveMaxCurrentFifteenRsi > 0m && (!hasCurrent15Rsi || current15Rsi > effectiveMaxCurrentFifteenRsi))
             {
-                bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "Cur15RsiMaxReject" : bestSameMinuteStage;
-                continue;
+                if (entryTimingMode is 1 or 2)
+                {
+                    bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "Cur15RsiMaxReject" : bestSameMinuteStage;
+                    continue;
+                }
             }
 
             string quickH4LowRsiPatternInfo = string.Empty;
@@ -3959,16 +5863,317 @@ public sealed class ResultExtractionWindow : Window
                     _isLong,
                     out quickH4LowRsiPatternInfo))
             {
-                h4LowRsiReboundPatternReject++;
-                bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "H4LowRsiPatternReject" : bestSameMinuteStage;
-                continue;
+                if (entryTimingMode is 1 or 2)
+                {
+                    h4LowRsiReboundPatternReject++;
+                    bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "H4LowRsiPatternReject" : bestSameMinuteStage;
+                    continue;
+                }
             }
 
             if (useFifteenRsiWeakening && (!hasCurrent15Rsi || !PassFifteenRsiWeakening(candles15m, rsi15m, h4FrameTimeUtc, time15m, current15Rsi, _isLong)))
             {
-                fifteenRsiWeakeningReject++;
-                bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "15RsiWeakReject" : bestSameMinuteStage;
-                continue;
+                if (entryTimingMode is 1 or 2)
+                {
+                    fifteenRsiWeakeningReject++;
+                    bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "15RsiWeakReject" : bestSameMinuteStage;
+                    continue;
+                }
+            }
+
+            (decimal MinBreak, decimal MaxRsi) H4MiddleLimitsAtPrice(decimal price)
+            {
+                var state = GetH4MiddleState(candlesH4, candles1m, candle.TimeUtc, _isLong, price);
+                return GetH4MiddleAdjustedLimits(state, effectiveMinFifteenBreak, maxCurrentFifteenRsi,
+                    useH4MiddleFifteenAdjust, h4MiddleBelowFifteenBreak,
+                    useH4CurrentMiddleBelowFifteenRsiAdjust, h4CurrentMiddleBelowMaxFifteenRsi,
+                    h4MiddleNearFifteenRsiPct, _isLong);
+            }
+
+            bool PassH4MiddleBreakAtPrice(decimal price, decimal minBreak, BollingerPoint current15Bb)
+            {
+                if (!useH4MiddleFifteenAdjust || minBreak <= effectiveMinFifteenBreak)
+                    return true;
+                if (entryTimingMode is 1 or 2)
+                {
+                    bool currentPass = CalcBreakPct(current15Bb, price, _isLong) > minBreak;
+                    DateTime previousTime = time15m.AddMinutes(-15);
+                    bool previousPass = previousTime >= windowStartUtc &&
+                        candles15mByTime.TryGetValue(previousTime, out var previous) &&
+                        bb15m.TryGetValue(previousTime, out var previousBb) &&
+                        GetBreakBand(previousBb, _isLong) > 0m &&
+                        CalcBreakPct(previousBb, previous.Close, _isLong) > minBreak;
+                    return currentPass || previousPass;
+                }
+                var entryBb = entryTimingMode == 3 && primaryEntryFrameMinutes == 15
+                    ? bb15
+                    : primaryEntryFrameMinutes == 15 ? current15Bb
+                    : primaryEntryFrameMinutes == 1 ? BuildRealtimeOneMinuteBollingerAtPrice(candles1m, candle.TimeUtc, price)
+                    : BuildRealtimeMinuteFrameBollingerAtPrice(candles1m, primaryEntryFrameMinutes, candle.TimeUtc, price);
+                return entryBb is not null && GetBreakBand(entryBb, primaryEntryUsesLowerBand) > 0m &&
+                    CalcBreakPct(entryBb, price, primaryEntryUsesLowerBand) >= minBreak;
+            }
+
+            async Task<NormalEntryProbe?> TryFindNormalPassingPriceAsync(decimal baseRequiredPrice)
+            {
+                if (entryTimingMode is 1 or 2 || baseRequiredPrice <= 0m)
+                    return null;
+
+                if (!hasAlternatePrimaryBand && !IsPriceTouched(candle.Low, candle.High, baseRequiredPrice, _isLong))
+                    return null;
+
+                var bounds = GetPrimaryEntryBounds(candle.Low, candle.High,
+                    hasAlternatePrimaryBand ? tradeRequiredPrice : baseRequiredPrice,
+                    _isLong, fifteenRequired, primaryEntryUsesLowerBand);
+                decimal minPrice = bounds.Min;
+                decimal maxPrice = bounds.Max;
+                if (minPrice <= 0m || maxPrice <= 0m || minPrice > maxPrice)
+                    return null;
+
+                async Task<NormalEntryProbe?> CheckPriceAsync(decimal probePrice)
+                {
+                    // This must run even when the H4-middle adjustment is disabled.
+                    if (hasAlternatePrimaryBand)
+                    {
+                        if (!PassPrimaryEntryAtPrice(candles15m, candles1m, primaryEntryFrameMinutes,
+                            candle.TimeUtc, probePrice, effectiveMinFifteenBreak, primaryEntryUsesLowerBand))
+                            return null;
+                    }
+                    var probe15Bb = BuildRealtimeFifteenBollingerAtPrice(candles15m, candles1m, time15m, candle.TimeUtc, probePrice) ?? bb15;
+                    if (probe15Bb is null || GetBreakBand(probe15Bb, _isLong) <= 0m)
+                        return null;
+
+                    decimal? probe15Rsi = BuildRealtimeFifteenRsiAtPrice(candles15m, candles1m, time15m, candle.TimeUtc, probePrice);
+                    decimal probeMinCurrentFifteenRsi = minCurrentFifteenRsi;
+                    string probeH4LowerRsiAdjustInfo = string.Empty;
+                    if (IsCurrentH4BelowLowerAtPrice(probePrice, candle.TimeUtc))
+                    {
+                        probeMinCurrentFifteenRsi = Math.Max(probeMinCurrentFifteenRsi, h4LowerBelowMinFifteenRsi);
+                        probeH4LowerRsiAdjustInfo = $", H4Lower15RsiMin->{Format(probeMinCurrentFifteenRsi)}";
+                    }
+
+                    if (probeMinCurrentFifteenRsi > 0m && (!probe15Rsi.HasValue || probe15Rsi.Value < probeMinCurrentFifteenRsi))
+                        return null;
+
+                    var probeMiddleLimits = H4MiddleLimitsAtPrice(probePrice);
+                    if (!PassH4MiddleBreakAtPrice(probePrice, probeMiddleLimits.MinBreak, probe15Bb))
+                        return null;
+                    if (probeMiddleLimits.MaxRsi > 0m && (!probe15Rsi.HasValue || probe15Rsi.Value > probeMiddleLimits.MaxRsi))
+                        return null;
+
+                    string probeH4RsiInfo = string.Empty;
+                    if (minH4Rsi > 0m || maxH4Rsi > 0m)
+                    {
+                        decimal? probeH4Rsi = BuildRealtimeHigherRsiAtPrice(candlesH4, candles1m, h4FrameTimeUtc, candle.TimeUtc, probePrice, 14);
+                        probeH4RsiInfo = $", H4RsiFilter={Format(probeH4Rsi)}";
+                        if (!probeH4Rsi.HasValue ||
+                            (minH4Rsi > 0m && probeH4Rsi.Value < minH4Rsi) ||
+                            (maxH4Rsi > 0m && probeH4Rsi.Value > maxH4Rsi))
+                        {
+                            return null;
+                        }
+                    }
+
+                    string probeQuickH4LowRsiPatternInfo = string.Empty;
+                    if (useQuickH4LowRsiReboundPattern &&
+                        (!probe15Rsi.HasValue ||
+                        !PassQuickH4LowRsiReboundPattern(
+                            candles15mByTime,
+                            bb15m,
+                            candles1m,
+                            h4FrameTimeUtc,
+                            time15m,
+                            candle.TimeUtc,
+                            probePrice,
+                            true,
+                            probe15Rsi.Value,
+                            prev15Rsi,
+                            _isLong,
+                            out probeQuickH4LowRsiPatternInfo)))
+                    {
+                        return null;
+                    }
+
+                    if (useFifteenRsiWeakening && (!probe15Rsi.HasValue || !PassFifteenRsiWeakening(candles15m, rsi15m, h4FrameTimeUtc, time15m, probe15Rsi.Value, _isLong)))
+                        return null;
+
+                    bool probeOneMinBreakPass = true;
+                    if (oneMinFilterMode is 0 or 2 or 3 or 5 or 6)
+                    {
+                        var probe1mBb = BuildRealtimeOneMinuteBollingerAtPrice(candles1m, candle.TimeUtc, probePrice);
+                        probeOneMinBreakPass =
+                            probe1mBb is not null &&
+                            GetBreakBand(probe1mBb, _isLong) > 0m &&
+                            CalcBreakPct(probe1mBb, probePrice, _isLong) >= minOneMinBreak;
+                    }
+
+                    decimal? probe1mRsi = BuildRealtimeOneMinuteRsiAtPrice(candles1m, candle.TimeUtc, probePrice);
+                    bool probeRsiPass = true;
+                    if (oneMinFilterMode is 1 or 2 or 3 or 4 or 5 or 6)
+                    {
+                        int effectiveRsiDirection = oneMinFilterMode is 4 or 5 or 6 ? 2 : oneMinRsiDirection;
+                        probeRsiPass = probe1mRsi.HasValue && IsRsiPass(probe1mRsi.Value, maxRsi, upperRsi, effectiveRsiDirection);
+                    }
+
+                    bool probeOneMinPass = oneMinFilterMode switch
+                    {
+                        0 => probeOneMinBreakPass,
+                        1 => probeRsiPass,
+                        2 => probeOneMinBreakPass && probeRsiPass,
+                        3 => probeOneMinBreakPass || probeRsiPass,
+                        4 => probeRsiPass,
+                        5 => probeOneMinBreakPass || probeRsiPass,
+                        6 => probeOneMinBreakPass && probeRsiPass,
+                        _ => probeOneMinBreakPass
+                    };
+                    if (!probeOneMinPass)
+                        return null;
+
+                    var probeFifteenBreakStats = BuildFifteenBreakStats(candles15mByTime, bb15m, probe15Bb, time15m, probePrice, _isLong);
+                    if (!PassFifteenGapFilter(probeFifteenBreakStats.Gap, useFifteenGapFilter, minFifteenGapPct, useFifteenGapMaxFilter, maxFifteenGapPct))
+                        return null;
+
+                    if (!PassCloseMa20(probePrice, candle.TimeUtc) ||
+                        !PassFifteenLowLineFilter(candles15m, candles1m, time15m, candle.TimeUtc, probePrice, fifteenLowLineMask, fifteenLowDistances) ||
+                    !PassFifteenCposFilter(candles1m, time15m, candle.TimeUtc, probePrice, useFifteenCposFilter, minFifteenCpos, useFifteenCposMaxFilter, maxFifteenCpos))
+                        return null;
+
+                    if (!PassFifteenBodyFilter(candles1m, time15m, candle.TimeUtc, probePrice, useFifteenBodyMinFilter, minFifteenBodyPct, useFifteenBodyFilter, maxFifteenBodyPct))
+                        return null;
+
+                    var probeH4UpperExtra = await PassH4UpperExtraFilterAsync(
+                        api,
+                        row.Symbol,
+                        candles1m,
+                        candles15mByTime,
+                        bb15m,
+                        candles15m,
+                        time15m,
+                        candle.TimeUtc,
+                        probePrice,
+                        probe15Bb,
+                        useH4UpperExtraFilter,
+                        h4UpperMinFifteenBreak,
+                        h4UpperMaxH4Break,
+                        h4UpperMaxFifteenGap,
+                        h4UpperMaxFifteenBody,
+                        progress,
+                        ct);
+                    if (!probeH4UpperExtra.Pass)
+                        return null;
+
+                    if (!PassHigherFrameBodyFilter(candles1m, candle.TimeUtc, probePrice, 60, useH1BodyFilter, maxH1BodyPct))
+                        return null;
+
+                    if (!PassHigherFrameBodyFilter(candles1m, candle.TimeUtc, probePrice, 240, useH4BodyFilter, maxH4BodyPct))
+                        return null;
+
+                    if (!PassRealtimeMinuteBreakFilter(candles1m, candle.TimeUtc, probePrice, 5, useFiveMinuteBreakFilter, minFiveMinuteBreakPct, useFiveMinuteBreakMaxFilter, maxFiveMinuteBreakPct, _isLong))
+                        return null;
+
+                    if (!PassRealtimeMinuteBreakFilter(candles1m, candle.TimeUtc, probePrice, 3, useThreeMinuteBreakFilter, minThreeMinuteBreakPct, useThreeMinuteBreakMaxFilter, maxThreeMinuteBreakPct, _isLong))
+                        return null;
+
+                    if (!PassRealtimeMinuteBreakFilter(candles1m, candle.TimeUtc, probePrice, 15, useFifteenMinuteBreakFilter, minFifteenMinuteBreakPct, useFifteenMinuteBreakMaxFilter, maxFifteenMinuteBreakPct, _isLong))
+                        return null;
+
+                    if (!PassRealtimeMinuteBreakFilter(candles1m, candle.TimeUtc, probePrice, 60, useH1BreakFilter, minH1BreakPct, useH1BreakMaxFilter, maxH1BreakPct, _isLong))
+                        return null;
+
+                    if (!await PassMaxH4BreakAsync(api, row.Symbol, candles1m, probePrice, candle.TimeUtc, maxH4Break, progress, ct, !_isLong && useH4EntryPrice && !h4NotCrossedThisMinute ? minBandBreak : (decimal?)null))
+                        return null;
+
+                    if (!await PassD1FiltersForProbeAsync(probePrice, candle.TimeUtc))
+                        return null;
+
+
+                    var probeLongTrend = await PassLongTrendFiltersAsync(probePrice, candle.TimeUtc, time15m, probe15Bb);
+                    if (!probeLongTrend.Pass)
+                    {
+                        longTrendReject++;
+                        return null;
+                    }
+                    if (!PassCurrentH4LowMiddleForEntry(probePrice, candle.TimeUtc))
+                        return null;
+
+                    var probeRolling24hChangeCheck = await PassRolling24hChangeForEntryAsync(probePrice, candle.TimeUtc);
+                    if (!probeRolling24hChangeCheck.Pass)
+                        return null;
+
+                    var probeRolling24hRankCheck = await PassRolling24hRankForEntryAsync(probePrice, candle.TimeUtc);
+                    if (!probeRolling24hRankCheck.Pass)
+                        return null;
+
+                    if (!PassCurrentH4LowMiddleDistanceForEntry(probePrice, candle.TimeUtc, out var probeH4MiddleDistanceInfo))
+                        return null;
+
+                    if (!PassAverageIndicatorFilter(candles1m, candlesH4, candle.TimeUtc, probePrice, averageIndicatorLookback, useAverageIndicatorFilter, averageIndicatorFrameMinutes, minAverageBreakRatio, maxAverageBreakRatio, minAverageRangeRatio, maxAverageRangeRatio, _isLong))
+                        return null;
+
+                    return new NormalEntryProbe(
+                        probePrice,
+                        probe15Rsi,
+                        probe1mRsi,
+                        probeOneMinBreakPass,
+                        probeRsiPass,
+                        probeFifteenBreakStats,
+                        probeH4RsiInfo,
+                        probeH4MiddleDistanceInfo + probeH4LowerRsiAdjustInfo +
+                            $", H4MidMinBreak={Format(probeMiddleLimits.MinBreak)},H4MidMaxRsi={Format(probeMiddleLimits.MaxRsi)}",
+                        probeQuickH4LowRsiPatternInfo,
+                        probeH4UpperExtra.Debug,
+                        probeLongTrend.Debug,
+                        probeRolling24hChangeCheck.Debug,
+                        probeRolling24hRankCheck.Debug);
+                }
+
+                NormalEntryProbe? firstPass = null;
+                decimal? lastFail = null;
+                const int coarseSteps = 48;
+                for (int i = 0; i <= coarseSteps; i++)
+                {
+                    decimal t = coarseSteps == 0 ? 0m : i / (decimal)coarseSteps;
+                    decimal probePrice = primaryEntryUsesLowerBand
+                        ? maxPrice - (maxPrice - minPrice) * t
+                        : minPrice + (maxPrice - minPrice) * t;
+
+                    var probe = await CheckPriceAsync(probePrice);
+                    if (probe is not null)
+                    {
+                        firstPass = probe;
+                        break;
+                    }
+
+                    lastFail = probePrice;
+                }
+
+                if (firstPass is null)
+                {
+                    normalSearchUnresolved++;
+                    return null;
+                }
+
+                if (lastFail.HasValue)
+                {
+                    decimal fail = lastFail.Value;
+                    decimal pass = firstPass.Value.Price;
+                    for (int i = 0; i < 24; i++)
+                    {
+                        decimal mid = (fail + pass) / 2m;
+                        var probe = await CheckPriceAsync(mid);
+                        if (probe is null)
+                        {
+                            fail = mid;
+                        }
+                        else
+                        {
+                            pass = mid;
+                            firstPass = probe;
+                        }
+                    }
+                }
+
+                return firstPass;
             }
 
             if (entryTimingMode is 1 or 2)
@@ -4109,15 +6314,65 @@ public sealed class ResultExtractionWindow : Window
                 }
 
                 var customFifteenBreakStats = BuildFifteenBreakStats(candles15mByTime, bb15m, customBb15ForGap, time15m, customRequired, _isLong);
+                var finalCustomRsi = BuildRealtimeFifteenRsiAtPrice(candles15m, candles1m, time15m, candle.TimeUtc, customRequired);
+                var finalCustomMiddleLimits = H4MiddleLimitsAtPrice(customRequired);
+                h4MiddleAdjustInfo = $", H4MidMinBreak={Format(finalCustomMiddleLimits.MinBreak)},H4MidMaxRsi={Format(finalCustomMiddleLimits.MaxRsi)}";
+                if (!PassH4MiddleBreakAtPrice(customRequired, finalCustomMiddleLimits.MinBreak, customBb15ForGap))
+                    continue;
+                decimal finalCustomMinRsi = IsCurrentH4BelowLowerAtPrice(customRequired, candle.TimeUtc)
+                    ? Math.Max(minCurrentFifteenRsi, h4LowerBelowMinFifteenRsi) : minCurrentFifteenRsi;
+                if ((finalCustomMinRsi > 0m && (!finalCustomRsi.HasValue || finalCustomRsi.Value < finalCustomMinRsi)) ||
+                    (finalCustomMiddleLimits.MaxRsi > 0m && (!finalCustomRsi.HasValue || finalCustomRsi.Value > finalCustomMiddleLimits.MaxRsi)))
+                    continue;
+                if (minH4Rsi > 0m || maxH4Rsi > 0m)
+                {
+                    var finalCustomH4Rsi = BuildRealtimeHigherRsiAtPrice(candlesH4, candles1m, h4FrameTimeUtc, candle.TimeUtc, customRequired, 14);
+                    if (!finalCustomH4Rsi.HasValue ||
+                        (minH4Rsi > 0m && finalCustomH4Rsi.Value < minH4Rsi) ||
+                        (maxH4Rsi > 0m && finalCustomH4Rsi.Value > maxH4Rsi))
+                        continue;
+                }
                 if (!PassFifteenGapFilter(customFifteenBreakStats.Gap, useFifteenGapFilter, minFifteenGapPct, useFifteenGapMaxFilter, maxFifteenGapPct))
                 {
                     fifteenGapReject++;
                     continue;
                 }
 
+                if (!PassCloseMa20(customRequired, candle.TimeUtc) ||
+                    !PassFifteenLowLineFilter(candles15m, candles1m, time15m, candle.TimeUtc, customRequired, fifteenLowLineMask, fifteenLowDistances) ||
+                    !PassFifteenCposFilter(candles1m, time15m, candle.TimeUtc, customRequired, useFifteenCposFilter, minFifteenCpos, useFifteenCposMaxFilter, maxFifteenCpos))
+                {
+                    fifteenCposReject++;
+                    continue;
+                }
+
                 if (!PassFifteenBodyFilter(candles1m, time15m, candle.TimeUtc, customRequired, useFifteenBodyMinFilter, minFifteenBodyPct, useFifteenBodyFilter, maxFifteenBodyPct))
                 {
                     fifteenBodyReject++;
+                    continue;
+                }
+
+                var customH4UpperExtra = await PassH4UpperExtraFilterAsync(
+                    api,
+                    row.Symbol,
+                    candles1m,
+                    candles15mByTime,
+                    bb15m,
+                    candles15m,
+                    time15m,
+                    candle.TimeUtc,
+                    customRequired,
+                    customBb15ForGap,
+                    useH4UpperExtraFilter,
+                    h4UpperMinFifteenBreak,
+                    h4UpperMaxH4Break,
+                    h4UpperMaxFifteenGap,
+                    h4UpperMaxFifteenBody,
+                    progress,
+                    ct);
+                if (!customH4UpperExtra.Pass)
+                {
+                    h4UpperExtraReject++;
                     continue;
                 }
 
@@ -4157,7 +6412,7 @@ public sealed class ResultExtractionWindow : Window
                     continue;
                 }
 
-                if (!await PassMaxH4BreakAsync(api, row.Symbol, candles1m, customRequired, candle.TimeUtc, maxH4Break, progress, ct))
+                if (!await PassMaxH4BreakAsync(api, row.Symbol, candles1m, customRequired, candle.TimeUtc, maxH4Break, progress, ct, !_isLong && useH4EntryPrice && !h4NotCrossedThisMinute ? minBandBreak : (decimal?)null))
                 {
                     h4MaxReject++;
                     continue;
@@ -4166,7 +6421,7 @@ public sealed class ResultExtractionWindow : Window
                 if (!await PassD1FiltersForEntryAsync(customRequired, candle.TimeUtc))
                     continue;
 
-                if (!PassCurrentH4LowMiddleForEntry(candle.TimeUtc))
+                if (!PassCurrentH4LowMiddleForEntry(customRequired, candle.TimeUtc))
                     continue;
 
                 var rolling24hChangeCheck = await PassRolling24hChangeForEntryAsync(customRequired, candle.TimeUtc);
@@ -4188,11 +6443,13 @@ public sealed class ResultExtractionWindow : Window
                 string extraDebugInfo = await BuildEntryExtraDebugAsync(api, row.Symbol, candles1m, candles15m, bb15m, candlesH4, time15m, customRequired, candle.TimeUtc, useAverageIndicatorLog, averageIndicatorLookback, progress, ct);
                 string customLabel = entryTimingMode == 2 ? "Custom2" : "Custom1";
                 string custom15Info = $"{customLabel}15=({cond15_0})";
+                if (!PassCurrentH4LowMiddleDistanceForEntry(customRequired, candle.TimeUtc, out h4MiddleDistanceInfo))
+                    continue;
                 return new EntryDecision(
                     customRequired,
                     candle.TimeUtc,
                     true,
-                    $"{custom15Info}, {customLabel}1=({cond1_0}/{cond1_1}/{cond1RsiDown}/{cond1RsiUp}), H4Req={Format(h4Required)}, FifteenReq={Format(fifteenRequired)}, FifteenHigh={Format(currentFifteenHigh)}, Prev15Req={Format(prevFifteenRequired)}, OneReq={Format(oneMinRequired)}, PrevOneReq={Format(prevOneMinRequired)}, LowerForceReq={Format(custom2LowerForceRequired)}, FillHigh={Format(fillHigh)}, Low={Format(candle.Low)}, High={Format(candle.High)}, PrevHigh={Format(prev1?.High)}, Cur15Rsi={Format(current15Rsi)}, Prev15Rsi={Format(prev15Rsi)}, Cur1Rsi={Format(current1RsiForLog)}, Prev1Rsi={Format(prev1RsiForLog)}{entryFrameInfo}{h4RsiFilterInfo}{quickH4LowRsiPatternInfo}{weeklyAdjustInfo}{h4NotCrossedAdjustInfo}{h4MiddleAdjustInfo}{prevFifteenCloseTimingInfo}{rolling24hChangeCheck.Debug}{rolling24hRankCheck.Debug}{customFifteenBreakStats.Debug}{trend15Info}{framesInfo}{extraDebugInfo}");
+                    $"{custom15Info}, {customLabel}1=({cond1_0}/{cond1_1}/{cond1RsiDown}/{cond1RsiUp}), H4Req={Format(h4Required)}, FifteenReq={Format(fifteenRequired)}, FifteenHigh={Format(currentFifteenHigh)}, Prev15Req={Format(prevFifteenRequired)}, OneReq={Format(oneMinRequired)}, PrevOneReq={Format(prevOneMinRequired)}, LowerForceReq={Format(custom2LowerForceRequired)}, FillHigh={Format(fillHigh)}, Low={Format(candle.Low)}, High={Format(candle.High)}, PrevHigh={Format(prev1?.High)}, Cur15Rsi={Format(current15Rsi)}, Prev15Rsi={Format(prev15Rsi)}, Cur1Rsi={Format(current1RsiForLog)}, Prev1Rsi={Format(prev1RsiForLog)}{entryFrameInfo}{h4RsiFilterInfo}{quickH4LowRsiPatternInfo}{weeklyAdjustInfo}{h4NotCrossedAdjustInfo}{h4MiddleAdjustInfo}{h4MiddleDistanceInfo}{h4LowerRsiAdjustInfo}{customH4UpperExtra.Debug}{prevFifteenCloseTimingInfo}{rolling24hChangeCheck.Debug}{rolling24hRankCheck.Debug}{customFifteenBreakStats.Debug}{trend15Info}{framesInfo}{extraDebugInfo}");
             }
 
             bool oneMinBreakPass = true;
@@ -4210,7 +6467,11 @@ public sealed class ResultExtractionWindow : Window
                     if (oneMinRequired > maxSeen1Required)
                         maxSeen1Required = oneMinRequired;
                     if (oneMinFilterMode is 0 or 2)
-                        requiredPrice = CombineRequiredPrice(requiredPrice, oneMinRequired, _isLong);
+                    {
+                        tradeRequiredPrice = CombineRequiredPrice(tradeRequiredPrice, oneMinRequired, _isLong);
+                        if (!hasAlternatePrimaryBand)
+                            requiredPrice = CombineRequiredPrice(requiredPrice, oneMinRequired, _isLong);
+                    }
                 }
             }
 
@@ -4242,6 +6503,37 @@ public sealed class ResultExtractionWindow : Window
                 _ => oneMinBreakPass
             };
 
+            var searchedNormalEntry = await TryFindNormalPassingPriceAsync(requiredPrice);
+            if (searchedNormalEntry is not null)
+            {
+                decimal searchedPrice = searchedNormalEntry.Value.Price;
+                if (!PassCloseMa20(searchedPrice, candle.TimeUtc))
+                    continue;
+                if (hasAlternatePrimaryBand)
+                {
+                    var finalPrimaryBb = BuildPrimaryEntryBollingerAtPrice(candles15m, candles1m,
+                        primaryEntryFrameMinutes, candle.TimeUtc, searchedPrice);
+                    entryFrameInfo = $", EntryFrame={entryFrameLabel}, PrimaryBand={(primaryEntryUsesLowerBand ? "Lower" : "Upper")}, EntryFrameReq={Format(fifteenRequired)}, EntryFrameBr={Format(finalPrimaryBb is null ? null : CalcBreakPct(finalPrimaryBb, searchedPrice, primaryEntryUsesLowerBand))}";
+                }
+                var searchedFifteenBb = BuildRealtimeFifteenBollingerAtPrice(candles15m, candles1m, time15m, candle.TimeUtc, searchedPrice) ?? bb15;
+                if (searchedFifteenBb is not null)
+                {
+                    string trend15Info = BuildFifteenTrendDebug(candles15m, candles15mByTime, bb15m, candles1m, time15m, candle.TimeUtc, searchedPrice, _isLong);
+                    string framesInfo = await BuildFramesDebugAsync(api, row.Symbol, candles1m, searchedPrice, candle.TimeUtc, d1CalculationMode, progress, ct);
+                    string extraDebugInfo = await BuildEntryExtraDebugAsync(api, row.Symbol, candles1m, candles15m, bb15m, candlesH4, time15m, searchedPrice, candle.TimeUtc, useAverageIndicatorLog, averageIndicatorLookback, progress, ct);
+                    return new EntryDecision(
+                        searchedPrice,
+                        candle.TimeUtc,
+                    true,
+                    $"SearchPx={Format(searchedPrice)}, BaseReq={Format(requiredPrice)}, H4Req={Format(h4Required)}, FifteenReq={Format(fifteenRequired)}, OneReq={Format(maxSeen1Required)}, Low={Format(candle.Low)}, High={Format(candle.High)}, Rsi={Format(searchedNormalEntry.Value.Current1Rsi)}, Cur15Rsi={Format(searchedNormalEntry.Value.Current15Rsi)}, Prev15Rsi={Format(prev15Rsi)}, Cur1Rsi={Format(searchedNormalEntry.Value.Current1Rsi)}, Prev1Rsi={Format(prev1RsiForLog)}, BreakPass={searchedNormalEntry.Value.OneMinBreakPass}, RsiPass={searchedNormalEntry.Value.RsiPass}{entryFrameInfo}{searchedNormalEntry.Value.H4RsiInfo}{searchedNormalEntry.Value.H4LowRsiPatternInfo}{weeklyAdjustInfo}{h4NotCrossedAdjustInfo}{h4MiddleAdjustInfo}{searchedNormalEntry.Value.H4MiddleDistanceInfo}{searchedNormalEntry.Value.H4UpperExtraInfo}{searchedNormalEntry.Value.LongTrendInfo}{prevFifteenCloseTimingInfo}{searchedNormalEntry.Value.Rolling24hChangeDebug}{searchedNormalEntry.Value.Rolling24hRankDebug}{searchedNormalEntry.Value.FifteenBreakStats.Debug}{trend15Info}{framesInfo}{extraDebugInfo}");
+                }
+            }
+            else if (hasAlternatePrimaryBand || (entryTimingMode is not 1 and not 2 && IsPriceTouched(candle.Low, candle.High, requiredPrice, _isLong)))
+            {
+                bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "NormalSearchReject" : bestSameMinuteStage;
+                continue;
+            }
+
             if (!oneMinPass)
             {
                 oneMinPassReject++;
@@ -4260,6 +6552,12 @@ public sealed class ResultExtractionWindow : Window
                 }
 
                 var fifteenBreakStats = BuildFifteenBreakStats(candles15mByTime, bb15m, entryFifteenBb, time15m, requiredPrice, _isLong);
+                var finalMiddleLimits = H4MiddleLimitsAtPrice(requiredPrice);
+                h4MiddleAdjustInfo = $", H4MidMinBreak={Format(finalMiddleLimits.MinBreak)},H4MidMaxRsi={Format(finalMiddleLimits.MaxRsi)}";
+                var finalMiddleRsi = BuildRealtimeFifteenRsiAtPrice(candles15m, candles1m, time15m, candle.TimeUtc, requiredPrice);
+                if (!PassH4MiddleBreakAtPrice(requiredPrice, finalMiddleLimits.MinBreak, entryFifteenBb) ||
+                    (finalMiddleLimits.MaxRsi > 0m && (!finalMiddleRsi.HasValue || finalMiddleRsi.Value > finalMiddleLimits.MaxRsi)))
+                    continue;
                 if (!PassFifteenGapFilter(fifteenBreakStats.Gap, useFifteenGapFilter, minFifteenGapPct, useFifteenGapMaxFilter, maxFifteenGapPct))
                 {
                     fifteenGapReject++;
@@ -4267,10 +6565,44 @@ public sealed class ResultExtractionWindow : Window
                     continue;
                 }
 
+                if (!PassCloseMa20(requiredPrice, candle.TimeUtc) ||
+                    !PassFifteenLowLineFilter(candles15m, candles1m, time15m, candle.TimeUtc, requiredPrice, fifteenLowLineMask, fifteenLowDistances) ||
+                    !PassFifteenCposFilter(candles1m, time15m, candle.TimeUtc, requiredPrice, useFifteenCposFilter, minFifteenCpos, useFifteenCposMaxFilter, maxFifteenCpos))
+                {
+                    fifteenCposReject++;
+                    bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "C15CPosOrLowLineReject" : bestSameMinuteStage;
+                    continue;
+                }
+
                 if (!PassFifteenBodyFilter(candles1m, time15m, candle.TimeUtc, requiredPrice, useFifteenBodyMinFilter, minFifteenBodyPct, useFifteenBodyFilter, maxFifteenBodyPct))
                 {
                     fifteenBodyReject++;
                     bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "Body15Reject" : bestSameMinuteStage;
+                    continue;
+                }
+
+                var h4UpperExtra = await PassH4UpperExtraFilterAsync(
+                    api,
+                    row.Symbol,
+                    candles1m,
+                    candles15mByTime,
+                    bb15m,
+                    candles15m,
+                    time15m,
+                    candle.TimeUtc,
+                    requiredPrice,
+                    entryFifteenBb,
+                    useH4UpperExtraFilter,
+                    h4UpperMinFifteenBreak,
+                    h4UpperMaxH4Break,
+                    h4UpperMaxFifteenGap,
+                    h4UpperMaxFifteenBody,
+                    progress,
+                    ct);
+                if (!h4UpperExtra.Pass)
+                {
+                    h4UpperExtraReject++;
+                    bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "H4UpperExtraReject" : bestSameMinuteStage;
                     continue;
                 }
 
@@ -4316,7 +6648,7 @@ public sealed class ResultExtractionWindow : Window
                     continue;
                 }
 
-                if (!await PassMaxH4BreakAsync(api, row.Symbol, candles1m, requiredPrice, candle.TimeUtc, maxH4Break, progress, ct))
+                if (!await PassMaxH4BreakAsync(api, row.Symbol, candles1m, requiredPrice, candle.TimeUtc, maxH4Break, progress, ct, !_isLong && useH4EntryPrice && !h4NotCrossedThisMinute ? minBandBreak : (decimal?)null))
                 {
                     h4MaxReject++;
                     bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "H4MaxReject" : bestSameMinuteStage;
@@ -4329,7 +6661,15 @@ public sealed class ResultExtractionWindow : Window
                     continue;
                 }
 
-                if (!PassCurrentH4LowMiddleForEntry(candle.TimeUtc))
+                var longTrend = await PassLongTrendFiltersAsync(requiredPrice, candle.TimeUtc, time15m, entryFifteenBb);
+                if (!longTrend.Pass)
+                {
+                    longTrendReject++;
+                    bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "LongTrendReject" : bestSameMinuteStage;
+                    continue;
+                }
+
+                if (!PassCurrentH4LowMiddleForEntry(requiredPrice, candle.TimeUtc))
                 {
                     bestSameMinuteStage = bestSameMinuteCandidateTimeUtc == candle.TimeUtc ? "H4MiddleReject" : bestSameMinuteStage;
                     continue;
@@ -4356,6 +6696,8 @@ public sealed class ResultExtractionWindow : Window
                     continue;
                 }
 
+                if (!PassCurrentH4LowMiddleDistanceForEntry(requiredPrice, candle.TimeUtc, out h4MiddleDistanceInfo))
+                    continue;
                 string trend15Info = BuildFifteenTrendDebug(candles15m, candles15mByTime, bb15m, candles1m, time15m, candle.TimeUtc, requiredPrice, _isLong);
                 string framesInfo = await BuildFramesDebugAsync(api, row.Symbol, candles1m, requiredPrice, candle.TimeUtc, d1CalculationMode, progress, ct);
                 string extraDebugInfo = await BuildEntryExtraDebugAsync(api, row.Symbol, candles1m, candles15m, bb15m, candlesH4, time15m, requiredPrice, candle.TimeUtc, useAverageIndicatorLog, averageIndicatorLookback, progress, ct);
@@ -4363,7 +6705,7 @@ public sealed class ResultExtractionWindow : Window
                     requiredPrice,
                     candle.TimeUtc,
                     true,
-                    $"H4Req={Format(h4Required)}, FifteenReq={Format(fifteenRequired)}, OneReq={Format(maxSeen1Required)}, Low={Format(candle.Low)}, High={Format(candle.High)}, Rsi={Format(currentRsi)}, Cur15Rsi={Format(current15Rsi)}, Prev15Rsi={Format(prev15Rsi)}, Cur1Rsi={Format(current1RsiForLog)}, Prev1Rsi={Format(prev1RsiForLog)}, BreakPass={oneMinBreakPass}, RsiPass={rsiPass}{entryFrameInfo}{h4RsiFilterInfo}{quickH4LowRsiPatternInfo}{weeklyAdjustInfo}{h4NotCrossedAdjustInfo}{h4MiddleAdjustInfo}{prevFifteenCloseTimingInfo}{rolling24hChangeCheck.Debug}{rolling24hRankCheck.Debug}{fifteenBreakStats.Debug}{trend15Info}{framesInfo}{extraDebugInfo}");
+                    $"H4Req={Format(h4Required)}, FifteenReq={Format(fifteenRequired)}, OneReq={Format(maxSeen1Required)}, Low={Format(candle.Low)}, High={Format(candle.High)}, Rsi={Format(currentRsi)}, Cur15Rsi={Format(current15Rsi)}, Prev15Rsi={Format(prev15Rsi)}, Cur1Rsi={Format(current1RsiForLog)}, Prev1Rsi={Format(prev1RsiForLog)}, BreakPass={oneMinBreakPass}, RsiPass={rsiPass}{entryFrameInfo}{h4RsiFilterInfo}{quickH4LowRsiPatternInfo}{weeklyAdjustInfo}{h4NotCrossedAdjustInfo}{h4MiddleAdjustInfo}{h4MiddleDistanceInfo}{h4LowerRsiAdjustInfo}{h4UpperExtra.Debug}{longTrend.Debug}{prevFifteenCloseTimingInfo}{rolling24hChangeCheck.Debug}{rolling24hRankCheck.Debug}{fifteenBreakStats.Debug}{trend15Info}{framesInfo}{extraDebugInfo}");
             }
 
             finalTouchReject++;
@@ -4391,6 +6733,7 @@ public sealed class ResultExtractionWindow : Window
             oneMinPassReject,
             finalTouchReject,
             h4MaxReject,
+            h4UpperExtraReject,
             d1BreakReject,
             d1BodyReject,
             currentH4MiddleReject,
@@ -4403,16 +6746,46 @@ public sealed class ResultExtractionWindow : Window
             fifteenMinuteBreakReject,
             h1BreakReject,
             fifteenGapReject,
+            fifteenCposReject,
             fifteenBodyReject,
             averageIndicatorReject,
             h1BodyReject,
             h4BodyReject);
 
+        if (previousFifteenRsiReject > 0 && previousFifteenRsiPass == 0)
+            noEntryDiagnosis = "PREV_15M_RSI_FILTER_REJECT";
+
+        string noEntryDebugInfo = includeNoEntryDetail
+            ? $"No same-1m AND match. DIAG={noEntryDiagnosis}, MaxHigh={Format(maxSeenHigh)}, MaxReq={Format(maxSeenRequired)}, H4Req={Format(maxSeenH4Required)}, Max15Req={Format(maxSeen15Required)}, Max1Req={Format(maxSeen1Required)}{maxSeenWeeklyAdjustInfo}, Same1m={bestSameMinuteStage}@{(bestSameMinuteCandidateTimeUtc.HasValue ? bestSameMinuteCandidateTimeUtc.Value.AddHours(9).ToString("yyyy-MM-dd HH:mm") : "-")}, SameReq={Format(bestSameMinuteRequired)}, SameLowHigh={Format(bestSameMinuteLow)}/{Format(bestSameMinuteHigh)}, SameH4Req={Format(bestSameMinuteH4Required)}, Same15Req={Format(bestSameMinute15Required)}, Same15Br={Format(bestSameMinute15Break)}, MaxRT15Br={Format(maxSeenRealtime15Break)}@{(maxSeenRealtime15BreakTimeUtc.HasValue ? maxSeenRealtime15BreakTimeUtc.Value.AddHours(9).ToString("yyyy-MM-dd HH:mm") : "-")}, RT15Px={Format(maxSeenRealtime15Price)}, RT15Band={Format(maxSeenRealtime15Band)}, H4PassRT15Br={Format(maxSeenH4PassRealtime15Break)}@{(maxSeenH4PassRealtime15BreakTimeUtc.HasValue ? maxSeenH4PassRealtime15BreakTimeUtc.Value.AddHours(9).ToString("yyyy-MM-dd HH:mm") : "-")}, H4PassRT15Px={Format(maxSeenH4PassRealtime15Price)}, H4PassRT15Band={Format(maxSeenH4PassRealtime15Band)}, MaxPrev15CloseBr={Format(maxSeenPrev15CloseBreak)}, MaxLowerForceReq={Format(maxSeenLowerForceRequired)}, Rejects=PrevH4Direction:{prevH4DirectionReject}/H4Filter:{h4FilterMiss}/H4Entry:{h4EntryMiss}/H4Rsi:{h4RsiReject}/H4MidDist:{h4MiddleDistanceReject}/H4Upper:{h4UpperExtraReject}/H4Elapsed:{h4ElapsedReject}/H4Recent15:{h4RecentFifteenBreakCountReject}/15ReHigh:{fifteenHighReapproachReject}/15RsiWeak:{fifteenRsiWeakeningReject}/H4LowRsiPattern:{h4LowRsiReboundPatternReject}/5mBr:{fiveMinuteBreakReject}/3mBr:{threeMinuteBreakReject}/15mBr:{fifteenMinuteBreakReject}/H1Br:{h1BreakReject}/15Gap:{fifteenGapReject}/15CPosOrLowLine:{fifteenCposReject}/LongTrend:{longTrendReject}/Avg:{averageIndicatorReject}/15Data:{fifteenDataMiss}/15Band:{fifteenBandMiss}/15Entry:{fifteenEntryMiss}/1m:{oneMinPassReject}/Body15:{fifteenBodyReject}/BodyH1:{h1BodyReject}/BodyH4:{h4BodyReject}/D1Body:{d1BodyReject}/D1High:{d1HighBreakReject}/D1Near:{d1HighNearReject}/Chg24h:{rolling24hChangeReject}/Rank24h:{rolling24hRankReject}/FinalTouch:{finalTouchReject}, MaxFinalReq={Format(maxSeenFinalTouchRequired)}@{(maxSeenFinalTouchTimeUtc.HasValue ? maxSeenFinalTouchTimeUtc.Value.AddHours(9).ToString("yyyy-MM-dd HH:mm") : "-")}, FinalLowHigh={Format(maxSeenFinalTouchLow)}/{Format(maxSeenFinalTouchHigh)}, CustomSeen={customSeen}, H4Pass={customH4Pass}, C15Pass={custom15Pass}, C1Pass={custom1Pass}, H4MaxReject={h4MaxReject}, H4RsiReject={h4RsiReject}, H4MidDistReject={h4MiddleDistanceReject}, H4UpperReject={h4UpperExtraReject}, D1Reject={d1BreakReject}, D1BodyReject={d1BodyReject}, D1HighReject={d1HighBreakReject}, D1NearReject={d1HighNearReject}, Chg24hReject={rolling24hChangeReject}, Rank24hReject={rolling24hRankReject}, H4MidReject={currentH4MiddleReject}, H4ElapsedReject={h4ElapsedReject}, H4Recent15Reject={h4RecentFifteenBreakCountReject}, FifteenReHighReject={fifteenHighReapproachReject}, FifteenRsiWeakReject={fifteenRsiWeakeningReject}, FiveMinuteBreakReject={fiveMinuteBreakReject}, ThreeMinuteBreakReject={threeMinuteBreakReject}, FifteenMinuteBreakReject={fifteenMinuteBreakReject}, H1BreakReject={h1BreakReject}, H4LowRsiPatternReject={h4LowRsiReboundPatternReject}, FifteenGapReject={fifteenGapReject}, FifteenCPosOrLowLineReject={fifteenCposReject}, AverageIndicatorReject={averageIndicatorReject}, BodyReject={fifteenBodyReject}, H1BodyReject={h1BodyReject}, H4BodyReject={h4BodyReject}, MaxD1Br={Format(maxSeenD1Break)}, LowerDataMiss={customLowerForceMissing}, FillFail={customFillFail}"
+            : $"No same-1m AND match. DIAG={noEntryDiagnosis}";
+
+        if (minPrevFifteenBreak.HasValue)
+            noEntryDebugInfo += $", Prev15BreakReject={previousFifteenBreakReject}, Prev15BreakMin={Format(minPrevFifteenBreak)}";
+        if (closeMa20Filter.Enabled)
+            noEntryDebugInfo += $", CloseMa20Reject={closeMa20Reject}";
+        if (normalSearchUnresolved > 0)
+            noEntryDebugInfo += $", SampledSearchNoMatch={normalSearchUnresolved}, SearchGrid=48, SearchNotExhaustive=True";
+        if (includeNoEntryDetail && minPrevFifteenRsi > 0m)
+            noEntryDebugInfo += $", Prev15RsiReject={previousFifteenRsiReject}, Prev15RsiMin={Format(minPrevFifteenRsi)}, LastRejectedPrev15Rsi={Format(lastRejectedPreviousFifteenRsi)}@{FormatTime(lastPreviousFifteenRsiRejectTimeUtc?.AddHours(9))}";
+
         return new EntryDecision(
             null,
             effectiveSearchStartUtc,
             false,
-            $"No same-1m AND match. DIAG={noEntryDiagnosis}, MaxHigh={Format(maxSeenHigh)}, MaxReq={Format(maxSeenRequired)}, H4Req={Format(maxSeenH4Required)}, Max15Req={Format(maxSeen15Required)}, Max1Req={Format(maxSeen1Required)}{maxSeenWeeklyAdjustInfo}, Same1m={bestSameMinuteStage}@{(bestSameMinuteCandidateTimeUtc.HasValue ? bestSameMinuteCandidateTimeUtc.Value.AddHours(9).ToString("yyyy-MM-dd HH:mm") : "-")}, SameReq={Format(bestSameMinuteRequired)}, SameLowHigh={Format(bestSameMinuteLow)}/{Format(bestSameMinuteHigh)}, SameH4Req={Format(bestSameMinuteH4Required)}, Same15Req={Format(bestSameMinute15Required)}, Same15Br={Format(bestSameMinute15Break)}, MaxRT15Br={Format(maxSeenRealtime15Break)}@{(maxSeenRealtime15BreakTimeUtc.HasValue ? maxSeenRealtime15BreakTimeUtc.Value.AddHours(9).ToString("yyyy-MM-dd HH:mm") : "-")}, RT15Px={Format(maxSeenRealtime15Price)}, RT15Band={Format(maxSeenRealtime15Band)}, H4PassRT15Br={Format(maxSeenH4PassRealtime15Break)}@{(maxSeenH4PassRealtime15BreakTimeUtc.HasValue ? maxSeenH4PassRealtime15BreakTimeUtc.Value.AddHours(9).ToString("yyyy-MM-dd HH:mm") : "-")}, H4PassRT15Px={Format(maxSeenH4PassRealtime15Price)}, H4PassRT15Band={Format(maxSeenH4PassRealtime15Band)}, MaxPrev15CloseBr={Format(maxSeenPrev15CloseBreak)}, MaxLowerForceReq={Format(maxSeenLowerForceRequired)}, Rejects=H4Filter:{h4FilterMiss}/H4Entry:{h4EntryMiss}/H4Rsi:{h4RsiReject}/H4Elapsed:{h4ElapsedReject}/H4Recent15:{h4RecentFifteenBreakCountReject}/15ReHigh:{fifteenHighReapproachReject}/15RsiWeak:{fifteenRsiWeakeningReject}/H4LowRsiPattern:{h4LowRsiReboundPatternReject}/5mBr:{fiveMinuteBreakReject}/3mBr:{threeMinuteBreakReject}/15mBr:{fifteenMinuteBreakReject}/H1Br:{h1BreakReject}/15Gap:{fifteenGapReject}/Avg:{averageIndicatorReject}/15Data:{fifteenDataMiss}/15Band:{fifteenBandMiss}/15Entry:{fifteenEntryMiss}/1m:{oneMinPassReject}/Body15:{fifteenBodyReject}/BodyH1:{h1BodyReject}/BodyH4:{h4BodyReject}/D1Body:{d1BodyReject}/D1High:{d1HighBreakReject}/D1Near:{d1HighNearReject}/Chg24h:{rolling24hChangeReject}/Rank24h:{rolling24hRankReject}/FinalTouch:{finalTouchReject}, MaxFinalReq={Format(maxSeenFinalTouchRequired)}@{(maxSeenFinalTouchTimeUtc.HasValue ? maxSeenFinalTouchTimeUtc.Value.AddHours(9).ToString("yyyy-MM-dd HH:mm") : "-")}, FinalLowHigh={Format(maxSeenFinalTouchLow)}/{Format(maxSeenFinalTouchHigh)}, CustomSeen={customSeen}, H4Pass={customH4Pass}, C15Pass={custom15Pass}, C1Pass={custom1Pass}, H4MaxReject={h4MaxReject}, H4RsiReject={h4RsiReject}, D1Reject={d1BreakReject}, D1BodyReject={d1BodyReject}, D1HighReject={d1HighBreakReject}, D1NearReject={d1HighNearReject}, Chg24hReject={rolling24hChangeReject}, Rank24hReject={rolling24hRankReject}, H4MidReject={currentH4MiddleReject}, H4ElapsedReject={h4ElapsedReject}, H4Recent15Reject={h4RecentFifteenBreakCountReject}, FifteenReHighReject={fifteenHighReapproachReject}, FifteenRsiWeakReject={fifteenRsiWeakeningReject}, FiveMinuteBreakReject={fiveMinuteBreakReject}, ThreeMinuteBreakReject={threeMinuteBreakReject}, FifteenMinuteBreakReject={fifteenMinuteBreakReject}, H1BreakReject={h1BreakReject}, H4LowRsiPatternReject={h4LowRsiReboundPatternReject}, FifteenGapReject={fifteenGapReject}, AverageIndicatorReject={averageIndicatorReject}, BodyReject={fifteenBodyReject}, H1BodyReject={h1BodyReject}, H4BodyReject={h4BodyReject}, MaxD1Br={Format(maxSeenD1Break)}, LowerDataMiss={customLowerForceMissing}, FillFail={customFillFail}");
+            noEntryDebugInfo);
+    }
+
+    private static bool PassPreviousFifteenRsiFilter(
+        IReadOnlyDictionary<DateTime, decimal> rsi15m,
+        DateTime currentFifteenStartUtc,
+        decimal minimum,
+        out decimal? previousRsi)
+    {
+        // The prior closed bar is fixed throughout this 15-minute frame.
+        previousRsi = rsi15m.TryGetValue(currentFifteenStartUtc.AddMinutes(-15), out var value)
+            ? value
+            : null;
+        return minimum <= 0m || (previousRsi.HasValue && previousRsi.Value >= minimum);
     }
 
     private static string BuildNoEntryDiagnosis(
@@ -4429,6 +6802,7 @@ public sealed class ResultExtractionWindow : Window
         int oneMinPassReject,
         int finalTouchReject,
         int h4MaxReject,
+        int h4UpperExtraReject,
         int d1BreakReject,
         int d1BodyReject,
         int h4MidReject,
@@ -4441,6 +6815,7 @@ public sealed class ResultExtractionWindow : Window
         int fifteenMinuteBreakReject,
         int h1BreakReject,
         int fifteenGapReject,
+        int fifteenCposReject,
         int fifteenBodyReject,
         int averageIndicatorReject,
         int h1BodyReject,
@@ -4463,6 +6838,9 @@ public sealed class ResultExtractionWindow : Window
 
         if (h4MaxReject > 0)
             return "H4_MAX_REJECT";
+
+        if (h4UpperExtraReject > 0)
+            return "H4_UPPER_EXTRA_REJECT";
 
         if (h4MidReject > 0)
             return "H4_MIDDLE_REJECT";
@@ -4493,6 +6871,9 @@ public sealed class ResultExtractionWindow : Window
 
         if (fifteenGapReject > 0)
             return "FIFTEEN_GAP_REJECT";
+
+        if (fifteenCposReject > 0)
+            return "FIFTEEN_CPOS_REJECT";
 
         if (averageIndicatorReject > 0)
             return "AVG_INDICATOR_REJECT";
@@ -4532,16 +6913,87 @@ public sealed class ResultExtractionWindow : Window
         DateTime entryTimeUtc,
         decimal maxH4Break,
         Action<DateTime>? progress,
-        CancellationToken ct)
+        CancellationToken ct, decimal? minH4Break = null)
     {
-        if (maxH4Break <= 0m || entryPrice <= 0m)
+        if (!minH4Break.HasValue && maxH4Break <= 0m)
             return true;
 
+        if (entryPrice <= 0m)
+            return false;
+
         var h4Break = await GetRealtimeFrameBreakPctAsync(api, symbol, Granularity.H4, entryPrice, entryTimeUtc, candles1m, progress, ct);
-        return h4Break.HasValue && h4Break.Value < maxH4Break;
+        return PassEntryH4BreakRange(h4Break, minH4Break, maxH4Break);
+    }
+
+    private static bool PassEntryH4BreakRange(decimal? value, decimal? minimum, decimal maximum) =>
+        value.HasValue && (!minimum.HasValue || value.Value >= minimum.Value) &&
+        (maximum <= 0m || value.Value < maximum);
+
+    // Non-H4 scan rows may have no stored 15m metric; defer to entry-time validation.
+    private static bool PassStoredPrimaryBreakFilter(int frameMinutes, decimal? storedFifteenBreak, decimal minimum) =>
+        frameMinutes != 15 || !storedFifteenBreak.HasValue || storedFifteenBreak.Value >= minimum;
+
+    private async Task<H4UpperExtraFilterResult> PassH4UpperExtraFilterAsync(
+        BinanceApi api,
+        string symbol,
+        IReadOnlyList<Candle> candles1m,
+        IReadOnlyDictionary<DateTime, Candle> candles15mByTime,
+        IReadOnlyDictionary<DateTime, BollingerPoint> bb15m,
+        IReadOnlyList<Candle> candles15m,
+        DateTime time15m,
+        DateTime entryTimeUtc,
+        decimal entryPrice,
+        BollingerPoint currentBb15,
+        bool useH4UpperExtraFilter,
+        decimal h4UpperMinFifteenBreak,
+        decimal h4UpperMaxH4Break,
+        decimal h4UpperMaxFifteenGap,
+        decimal h4UpperMaxFifteenBody,
+        Action<DateTime>? progress,
+        CancellationToken ct)
+    {
+        if (!useH4UpperExtraFilter || entryPrice <= 0m)
+            return new H4UpperExtraFilterResult(true, string.Empty, null);
+
+        if (h4UpperMinFifteenBreak <= 0m &&
+            h4UpperMaxH4Break <= 0m &&
+            h4UpperMaxFifteenGap <= 0m &&
+            h4UpperMaxFifteenBody <= 0m)
+        {
+            return new H4UpperExtraFilterResult(true, string.Empty, null);
+        }
+
+        var h4Break = await GetRealtimeFrameBreakPctAsync(api, symbol, Granularity.H4, entryPrice, entryTimeUtc, candles1m, progress, ct);
+        if (!h4Break.HasValue)
+            return new H4UpperExtraFilterResult(false, ", H4UpperExtra=NoH4", null);
+
+        if (h4Break.Value <= 0m)
+            return new H4UpperExtraFilterResult(true, $", H4UpperExtra=Off(H4Br={Format(h4Break)})", h4Break);
+
+        decimal current15Break = CalcBreakPct(currentBb15, entryPrice, _isLong);
+        if (h4UpperMinFifteenBreak > 0m && current15Break < h4UpperMinFifteenBreak)
+            return new H4UpperExtraFilterResult(false, $", H4UpperExtra=Reject15({Format(current15Break)}<{Format(h4UpperMinFifteenBreak)},H4Br={Format(h4Break)})", h4Break);
+
+        if (h4UpperMaxH4Break > 0m && h4Break.Value >= h4UpperMaxH4Break)
+            return new H4UpperExtraFilterResult(false, $", H4UpperExtra=RejectH4({Format(h4Break)}>={Format(h4UpperMaxH4Break)})", h4Break);
+
+        var stats = BuildFifteenBreakStats(candles15mByTime, bb15m, currentBb15, time15m, entryPrice, _isLong);
+        if (h4UpperMaxFifteenGap > 0m && (!stats.Gap.HasValue || stats.Gap.Value > h4UpperMaxFifteenGap))
+            return new H4UpperExtraFilterResult(false, $", H4UpperExtra=RejectGap({Format(stats.Gap)}>{Format(h4UpperMaxFifteenGap)},H4Br={Format(h4Break)})", h4Break);
+
+        decimal? bodyPct = CalculateCurrentFifteenBodyPctAtPrice(candles1m, time15m, entryTimeUtc, entryPrice);
+        if (h4UpperMaxFifteenBody > 0m && (!bodyPct.HasValue || bodyPct.Value > h4UpperMaxFifteenBody))
+            return new H4UpperExtraFilterResult(false, $", H4UpperExtra=RejectBody({Format(bodyPct)}>{Format(h4UpperMaxFifteenBody)},H4Br={Format(h4Break)})", h4Break);
+
+        return new H4UpperExtraFilterResult(
+            true,
+            $", H4UpperExtra=OK(H4Br={Format(h4Break)},15Br={Format(current15Break)},Gap={Format(stats.Gap)},Body={Format(bodyPct)})",
+            h4Break);
     }
 
     private readonly record struct FifteenBreakStats(string Debug, decimal? Gap);
+
+    private readonly record struct H4UpperExtraFilterResult(bool Pass, string Debug, decimal? H4Break);
 
     private static FifteenBreakStats BuildFifteenBreakStats(
         IReadOnlyDictionary<DateTime, Candle> candles15mByTime,
@@ -4622,23 +7074,11 @@ public sealed class ResultExtractionWindow : Window
         if (frames.Count < 19)
             return null;
 
-        var partial1m = candles1m
-            .Where(c => c.TimeUtc >= frameTimeUtc && c.TimeUtc <= current1mTimeUtc)
-            .OrderBy(c => c.TimeUtc)
-            .ToList();
-
-        if (partial1m.Count == 0)
+        var partialFrame = BuildRealtimeMinuteFrameCandleFromOneMinuteAtPrice(candles1m, frameTimeUtc, current1mTimeUtc, candidatePrice);
+        if (partialFrame is null)
             return null;
 
-        frames.Add(new Candle
-        {
-            TimeUtc = frameTimeUtc,
-            Open = partial1m[0].Open,
-            High = Math.Max(partial1m.Max(c => c.High), candidatePrice),
-            Low = Math.Min(partial1m.Min(c => c.Low), candidatePrice),
-            Close = candidatePrice,
-            Volume = partial1m.Sum(c => c.Volume)
-        });
+        frames.Add(partialFrame);
 
         return Bollinger.Compute(frames, 20, 2m).LastOrDefault();
     }
@@ -4653,25 +7093,45 @@ public sealed class ResultExtractionWindow : Window
             return null;
 
         DateTime frameTimeUtc = FloorToMinutes(current1mTimeUtc, frameMinutes);
-        var partial1m = candles1m
-            .Where(c => c.TimeUtc >= frameTimeUtc && c.TimeUtc <= current1mTimeUtc)
+        return BuildRealtimeMinuteFrameCandleFromOneMinuteAtPrice(candles1m, frameTimeUtc, current1mTimeUtc, candidatePrice);
+    }
+
+    private static Candle? BuildRealtimeMinuteFrameCandleFromOneMinuteAtPrice(
+        IReadOnlyList<Candle> candles1m,
+        DateTime frameTimeUtc,
+        DateTime current1mTimeUtc,
+        decimal candidatePrice)
+    {
+        if (candidatePrice <= 0m)
+            return null;
+
+        var closedBeforeCurrent = candles1m
+            .Where(c => c.TimeUtc >= frameTimeUtc && c.TimeUtc < current1mTimeUtc)
             .OrderBy(c => c.TimeUtc)
             .ToList();
 
-        if (partial1m.Count == 0)
+        var current1m = candles1m.FirstOrDefault(c => c.TimeUtc == current1mTimeUtc);
+        if (current1m is null)
             return null;
+
+        decimal open = closedBeforeCurrent.Count > 0 ? closedBeforeCurrent[0].Open : current1m.Open;
+        decimal high = closedBeforeCurrent.Count > 0 ? closedBeforeCurrent.Max(c => c.High) : current1m.Open;
+        decimal low = closedBeforeCurrent.Count > 0 ? closedBeforeCurrent.Min(c => c.Low) : current1m.Open;
+        decimal volume = closedBeforeCurrent.Sum(c => c.Volume) + current1m.Volume;
+
+        high = Math.Max(high, Math.Max(current1m.Open, candidatePrice));
+        low = Math.Min(low, Math.Min(current1m.Open, candidatePrice));
 
         return new Candle
         {
             TimeUtc = frameTimeUtc,
-            Open = partial1m[0].Open,
-            High = Math.Max(partial1m.Max(c => c.High), candidatePrice),
-            Low = Math.Min(partial1m.Min(c => c.Low), candidatePrice),
+            Open = open,
+            High = high,
+            Low = low,
             Close = candidatePrice,
-            Volume = partial1m.Sum(c => c.Volume)
+            Volume = volume
         };
     }
-
     private static List<Candle> BuildMinuteFramesFromOneMinute(
         IReadOnlyList<Candle> candles1m,
         int frameMinutes,
@@ -4720,6 +7180,112 @@ public sealed class ResultExtractionWindow : Window
         return true;
     }
 
+    private CloseMa20Filter CaptureCloseMa20Filter()
+    {
+        if (_useCloseMa20DistanceCheck.IsChecked != true)
+            return new CloseMa20Filter(false, Granularity.m15, -10m, 10m);
+        var frames = new[] { Granularity.m1, Granularity.m3, Granularity.m5,
+            Granularity.m15, Granularity.H1, Granularity.H4, Granularity.D1 };
+        int index = _closeMa20FrameCombo.SelectedIndex;
+        if (index < 0 || index >= frames.Length ||
+            !decimal.TryParse(_closeMa20MinText.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var min) ||
+            !decimal.TryParse(_closeMa20MaxText.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var max) ||
+            min > max)
+            throw new InvalidOperationException("Ï¢ÖÍ∞Ä-MA20 ÌïÑÌÑ∞Ïùò ÏãúÍ∞ÑÎ¥âÍ≥º ÏµúÏÜå¬∑ÏµúÎåÄ Ïà´ÏûêÎ•º ÌôïÏù∏ÌïòÏÑ∏Ïöî. ÏµúÏÜåÍ∞íÏùÄ ÏµúÎåÄÍ∞í Ïù¥ÌïòÏó¨Ïïº Ìï©ÎãàÎã§.");
+        return new CloseMa20Filter(true, frames[index], min, max);
+    }
+
+    // API timestamps define the session, including each exchange's D1 boundary.
+    // Only completed closes are read; candidate is the twentieth close.
+    private static decimal? CalculateCloseMa20Distance(
+        IReadOnlyList<Candle> candles, DateTime candidateTime, TimeSpan duration, decimal candidate)
+    {
+        if (candidate <= 0m || duration <= TimeSpan.Zero) return null;
+        var current = candles.Where(c => c.TimeUtc <= candidateTime && candidateTime < c.TimeUtc.Add(duration))
+            .OrderByDescending(c => c.TimeUtc).FirstOrDefault();
+        if (current is null) return null;
+        var previous = candles.Where(c => c.TimeUtc < current.TimeUtc)
+            .OrderByDescending(c => c.TimeUtc).Take(19).ToList();
+        if (previous.Count != 19) return null;
+        decimal sum = candidate;
+        for (int i = 0; i < 19; i++)
+        {
+            if (previous[i].TimeUtc != current.TimeUtc.Add(-duration * (i + 1)) ||
+                previous[i].Close <= 0m) return null;
+            sum += previous[i].Close;
+        }
+        decimal ma20 = sum / 20m;
+        return (candidate / ma20 - 1m) * 100m;
+    }
+
+    private static bool PassCloseMa20Distance(IReadOnlyList<Candle> candles, DateTime time,
+        TimeSpan duration, decimal candidate, decimal min, decimal max)
+    {
+        var distance = CalculateCloseMa20Distance(candles, time, duration, candidate);
+        return min <= max && distance.HasValue && distance.Value >= min && distance.Value <= max;
+    }
+
+    private static bool PassLowLineDistance(decimal low, decimal line, decimal percent)
+    {
+        if (low <= 0m || line <= 0m || percent < 0m) return false;
+        return percent == 0m ? low > line : low >= line * (1m + percent / 100m);
+    }
+
+    private bool PassFifteenLowLineFilter(
+        IReadOnlyList<Candle> candles15m, IReadOnlyList<Candle> candles1m,
+        DateTime frameUtc, DateTime entryUtc, decimal price, int mask, (decimal Ma5, decimal Ma10, decimal Upper) distances)
+    {
+        if (mask == 0) return true;
+        var current = BuildRealtimeFifteenCandleAtPrice(candles1m, frameUtc, entryUtc, price);
+        if (current is null || current.Low <= 0m) return false;
+        int count = (mask & 2) != 0 ? 9 : (mask & 1) != 0 ? 4 : 0;
+        var previous = candles15m.Where(c => c.TimeUtc < frameUtc)
+            .OrderByDescending(c => c.TimeUtc).Take(count).ToList();
+        if (previous.Count != count) return false;
+        for (int i = 0; i < count; i++)
+            if (previous[i].TimeUtc != frameUtc.AddMinutes(-15 * (i + 1)) || previous[i].Close <= 0m)
+                return false;
+        if ((mask & 1) != 0 && !PassLowLineDistance(current.Low, (previous.Take(4).Sum(c => c.Close) + price) / 5m, distances.Ma5))
+            return false;
+        if ((mask & 2) != 0 && !PassLowLineDistance(current.Low, (previous.Sum(c => c.Close) + price) / 10m, distances.Ma10))
+            return false;
+        if ((mask & 4) != 0)
+        {
+            var band = BuildRealtimeFifteenBollingerAtPrice(candles15m, candles1m, frameUtc, entryUtc, price);
+            if (band is null || band.Upper <= 0m || !PassLowLineDistance(current.Low, band.Upper, distances.Upper)) return false;
+        }
+        return true;
+    }
+
+    private static bool PassFifteenCposFilter(
+        IReadOnlyList<Candle> candles1m,
+        DateTime current15TimeUtc,
+        DateTime entryTimeUtc,
+        decimal entryPrice,
+        bool useFifteenCposFilter,
+        decimal minFifteenCpos,
+        bool useFifteenCposMaxFilter,
+        decimal maxFifteenCpos)
+    {
+        if (!useFifteenCposFilter && !useFifteenCposMaxFilter)
+            return true;
+
+        decimal? cpos = CalculateCurrentFrameClosePositionAtPrice(candles1m, current15TimeUtc, entryTimeUtc, entryPrice);
+        if (!cpos.HasValue)
+            return false;
+
+        if (useFifteenCposFilter && cpos.Value < minFifteenCpos)
+            return false;
+
+        if (useFifteenCposMaxFilter && cpos.Value > maxFifteenCpos)
+            return false;
+
+        return true;
+    }
+
+    private static bool PassPreviousFifteenBreakFilter(decimal? actual, decimal? minimum) =>
+        !minimum.HasValue || (actual.HasValue && actual.Value >= minimum.Value);
+
     private static decimal? GetClosedFifteenBreak(
         IReadOnlyDictionary<DateTime, Candle> candles15mByTime,
         IReadOnlyDictionary<DateTime, BollingerPoint> bb15m,
@@ -4746,8 +7312,8 @@ public sealed class ResultExtractionWindow : Window
         if (granularity != Granularity.D1)
             return FloorToMinutes(entryTimeUtc, (int)GetGranularityDuration(granularity).TotalMinutes);
 
-        // Bot/backtest D1 session is KST 09:00 to next-day 09:00, i.e. UTC 00:00.
-        return entryTimeUtc.Date;
+        // Binance daily candles start at UTC 00:00 (KST 09:00).
+        return FloorToBinanceDailyUtc(entryTimeUtc);
     }
 
     private static DateTime ResolveApiFrameStart(
@@ -4773,7 +7339,7 @@ public sealed class ResultExtractionWindow : Window
         }
 
         return granularity == Granularity.D1
-            ? entryTimeUtc.Date
+            ? FloorToBinanceDailyUtc(entryTimeUtc)
             : FloorToMinutes(entryTimeUtc, (int)duration.TotalMinutes);
     }
 
@@ -4824,7 +7390,8 @@ public sealed class ResultExtractionWindow : Window
             .OrderBy(c => c.TimeUtc)
             .ToList();
 
-        decimal? currentClosePos = null;
+        decimal? currentClosePos = CalculateCurrentFrameClosePositionAtPrice(
+            candles1m, current15TimeUtc, entryTimeUtc, entryPrice);
         decimal? currentBodyPct = null;
         decimal? previousVolume = null;
         decimal? currentVolume = null;
@@ -4833,14 +7400,8 @@ public sealed class ResultExtractionWindow : Window
         if (currentPartial15m.Count > 0)
         {
             decimal open = currentPartial15m[0].Open;
-            decimal high = currentPartial15m.Max(c => c.High);
-            decimal low = currentPartial15m.Min(c => c.Low);
-            decimal close = entryPrice > 0m ? entryPrice : currentPartial15m[^1].Close;
             decimal volume = currentPartial15m.Sum(c => c.Volume);
             currentVolume = volume;
-
-            if (high > low)
-                currentClosePos = (close - low) / (high - low);
 
             if (open > 0m && entryPrice > 0m)
                 currentBodyPct = Math.Abs(entryPrice - open) / open * 100m;
@@ -4862,8 +7423,48 @@ public sealed class ResultExtractionWindow : Window
             }
         }
 
-        return $" Trend15=BandCnt={bandCloseCount}/{bandCloseTotal}, ExtMA5={extremeMa5Count}/{extremeMa5Total}, CPos={Format(currentClosePos)}, Body={Format(currentBodyPct)}%, PrevVol={Format(previousVolume)}, CurVol={Format(currentVolume)}, VolX={Format(currentVolumeRatio)}";
+        return $" Trend15=BandCnt={bandCloseCount}/{bandCloseTotal}, ExtMA5={extremeMa5Count}/{extremeMa5Total}, CPos={Format(currentClosePos)}, Body={Format(currentBodyPct)}%, PrevVol={Format(previousVolume)}, CurVol={Format(currentVolume)}, VolX={Format(currentVolumeRatio)}, VolScope=CompletedEntryMinute" +
+            BuildPriorFifteenRangeDebug(candles15mByTime, current15TimeUtc, entryPrice);
     }
+
+    private static string BuildPriorFifteenRangeDebug(
+        IReadOnlyDictionary<DateTime, Candle> candlesByTime,
+        DateTime current15TimeUtc, decimal entryPrice)
+    {
+        var parts = new List<string>();
+        foreach (int count in new[] { 4, 8 })
+        {
+            decimal high = decimal.MinValue;
+            decimal low = decimal.MaxValue;
+            int validCount = 0;
+            for (int i = 1; i <= count; i++)
+            {
+                // Exact preceding slots only: never substitute older bars for missing data.
+                DateTime time = current15TimeUtc.AddMinutes(-15 * i);
+                if (!candlesByTime.TryGetValue(time, out var candle) ||
+                    candle.Low <= 0m || candle.High < candle.Low)
+                    continue;
+                high = Math.Max(high, candle.High);
+                low = Math.Min(low, candle.Low);
+                validCount++;
+            }
+
+            if (validCount != count || entryPrice <= 0m)
+            {
+                parts.Add($"N{count}(Bars={validCount}/{count},RangePct=-,Pos=-,HighBreakPct=-)");
+                continue;
+            }
+
+            decimal rangePct = (high / low - 1m) * 100m;
+            decimal? position = high > low ? (entryPrice - low) / (high - low) : null;
+            decimal highBreakPct = (entryPrice / high - 1m) * 100m;
+            parts.Add($"N{count}(Bars={validCount}/{count},RangePct={Format(rangePct)},Pos={Format(position)},HighBreakPct={Format(highBreakPct)})");
+        }
+        return " Prior15Range[Scope=ClosedBeforeCurrent15,Price=EntryCandidate] " + string.Join(" ", parts);
+    }
+
+    private static bool PassH4MiddleDistanceRange(decimal distance, bool useMin, decimal min, bool useMax, decimal max)
+        => (!useMin || distance >= min) && (!useMax || distance <= max);
 
     private static bool PassFifteenBodyFilter(
         IReadOnlyList<Candle> candles1m,
@@ -5277,12 +7878,35 @@ public sealed class ResultExtractionWindow : Window
         if (currentPartial.Count == 0)
             return null;
 
+        decimal close = currentPartial[^1].Close;
+        return CalculateCurrentFrameClosePosition(currentPartial, close);
+    }
+
+    private static decimal? CalculateCurrentFrameClosePositionAtPrice(
+        IReadOnlyList<Candle> candles1m,
+        DateTime frameStartUtc,
+        DateTime current1mTimeUtc,
+        decimal entryPrice)
+    {
+        var partialFrame = BuildRealtimeMinuteFrameCandleFromOneMinuteAtPrice(candles1m, frameStartUtc, current1mTimeUtc, entryPrice);
+        if (partialFrame is null)
+            return null;
+
+        return CalculateCurrentFrameClosePosition(new[] { partialFrame }, entryPrice);
+    }
+
+    private static decimal? CalculateCurrentFrameClosePosition(
+        IReadOnlyList<Candle> currentPartial,
+        decimal close)
+    {
+        if (close <= 0m)
+            return null;
+
         decimal low = currentPartial.Min(c => c.Low);
         decimal high = currentPartial.Max(c => c.High);
         if (high <= low)
             return null;
 
-        decimal close = currentPartial[^1].Close;
         return (close - low) / (high - low);
     }
 
@@ -5396,7 +8020,17 @@ public sealed class ResultExtractionWindow : Window
         string avg = useAverageIndicatorLog
             ? BuildAverageIndicatorDebug(candles1m, candlesH4, entryTimeUtc, entryPrice, averageIndicatorLookback, _isLong)
             : string.Empty;
-        return band + wick + p15 + avg;
+        var previousH4Time = FloorToMinutes(entryTimeUtc, 240).AddHours(-4);
+        var previousH4 = candlesH4.FirstOrDefault(c => c.TimeUtc == previousH4Time);
+        string previousH4Info = previousH4 is null ? " PrevH4=Missing" :
+            $" PrevH4={(previousH4.Close > previousH4.Open ? "Bull" : previousH4.Close < previousH4.Open ? "Bear" : "Flat")}@{previousH4Time.AddHours(9):yyyy-MM-dd HH:mm},PrevH4Open={Format(previousH4.Open)},PrevH4Close={Format(previousH4.Close)}";
+        return band + wick + p15 + avg + previousH4Info;
+    }
+
+    internal static bool PassPreviousH4Direction(decimal open, decimal close, int mode)
+    {
+        return mode == 0 || (open > 0m && close > 0m &&
+            (mode == 1 ? close > open : mode == 2 && close < open));
     }
 
     private static string BuildAverageIndicatorDebug(
@@ -5646,15 +8280,11 @@ public sealed class ResultExtractionWindow : Window
 
         var higherCandles = await LoadCandlesAsync(api, symbol, granularity, startUtc, endUtc, progress, ct);
         var bb = BuildRealtimeHigherBollingerAtPrice(higherCandles, candles1m, frameTimeUtc, current1mTimeUtc, entryPrice);
-        var rsiSeries = BuildRealtimeHigherCandleSeries(higherCandles, candles1m, frameTimeUtc, current1mTimeUtc.AddMinutes(-1), 14);
+        var rsi = BuildRealtimeHigherRsiAtPrice(higherCandles, candles1m, frameTimeUtc, current1mTimeUtc, entryPrice, 14);
 
         decimal? breakPct = null;
         if (bb is not null && GetBreakBand(bb, _isLong) > 0m)
             breakPct = CalcBreakPct(bb, entryPrice, _isLong);
-
-        decimal? rsi = null;
-        if (rsiSeries.Count >= 15)
-            rsi = ComputeRsi(rsiSeries, 14).LastOrDefault().Value;
 
         return $"{label}(Rsi={Format(rsi)},Br={Format(breakPct)})";
     }
@@ -5716,7 +8346,6 @@ public sealed class ResultExtractionWindow : Window
         var previous = higherCandles
             .Where(c => c.TimeUtc < higherTimeUtc)
             .OrderBy(c => c.TimeUtc)
-            .TakeLast(period)
             .ToList();
 
         if (previous.Count < period)
@@ -6063,8 +8692,8 @@ public sealed class ResultExtractionWindow : Window
         {
             TimeUtc = current1mTimeUtc,
             Open = current1m.Open,
-            High = Math.Max(current1m.High, candidatePrice),
-            Low = Math.Min(current1m.Low, candidatePrice),
+            High = Math.Max(current1m.Open, candidatePrice),
+            Low = Math.Min(current1m.Open, candidatePrice),
             Close = candidatePrice,
             Volume = current1m.Volume
         });
@@ -6097,8 +8726,8 @@ public sealed class ResultExtractionWindow : Window
         {
             TimeUtc = current1mTimeUtc,
             Open = current1m.Open,
-            High = Math.Max(current1m.High, candidatePrice),
-            Low = Math.Min(current1m.Low, candidatePrice),
+            High = Math.Max(current1m.Open, candidatePrice),
+            Low = Math.Min(current1m.Open, candidatePrice),
             Close = candidatePrice,
             Volume = current1m.Volume
         });
@@ -6123,23 +8752,9 @@ public sealed class ResultExtractionWindow : Window
         if (previous15m.Count < 19)
             return null;
 
-        var partial1m = candles1m
-            .Where(c => c.TimeUtc >= time15m && c.TimeUtc <= current1mTimeUtc)
-            .OrderBy(c => c.TimeUtc)
-            .ToList();
-
-        if (partial1m.Count == 0)
+        var partial15m = BuildRealtimeMinuteFrameCandleFromOneMinuteAtPrice(candles1m, time15m, current1mTimeUtc, candidatePrice);
+        if (partial15m is null)
             return null;
-
-        var partial15m = new Candle
-        {
-            TimeUtc = time15m,
-            Open = partial1m[0].Open,
-            High = Math.Max(partial1m.Max(c => c.High), candidatePrice),
-            Low = Math.Min(partial1m.Min(c => c.Low), candidatePrice),
-            Close = candidatePrice,
-            Volume = partial1m.Sum(c => c.Volume)
-        };
 
         previous15m.Add(partial15m);
         return Bollinger.Compute(previous15m, 20, 2m).LastOrDefault();
@@ -6154,23 +8769,7 @@ public sealed class ResultExtractionWindow : Window
         if (candidatePrice <= 0m)
             return null;
 
-        var partial1m = candles1m
-            .Where(c => c.TimeUtc >= time15m && c.TimeUtc <= current1mTimeUtc)
-            .OrderBy(c => c.TimeUtc)
-            .ToList();
-
-        if (partial1m.Count == 0)
-            return null;
-
-        return new Candle
-        {
-            TimeUtc = time15m,
-            Open = partial1m[0].Open,
-            High = Math.Max(partial1m.Max(c => c.High), candidatePrice),
-            Low = Math.Min(partial1m.Min(c => c.Low), candidatePrice),
-            Close = candidatePrice,
-            Volume = partial1m.Sum(c => c.Volume)
-        };
+        return BuildRealtimeMinuteFrameCandleFromOneMinuteAtPrice(candles1m, time15m, current1mTimeUtc, candidatePrice);
     }
 
     private static decimal? BuildRealtimeFifteenRsiAtPrice(
@@ -6297,6 +8896,84 @@ public sealed class ResultExtractionWindow : Window
         return Bollinger.Compute(previous, 20, 2m).LastOrDefault();
     }
 
+    private async Task<List<ScanResultRow>> FilterLongH4CandidatesAsync(
+        BinanceApi api, List<ScanResultRow> rows, bool lower, bool close,
+        decimal minimum, CancellationToken ct)
+    {
+        var rejected = new HashSet<ScanResultRow>();
+        var groups = rows.GroupBy(r => r.Symbol).ToList();
+        for (int g = 0; g < groups.Count; g++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var group = groups[g];
+            _resultText.Text = $"Î°± H4 ÌõÑÎ≥¥ ÏÇ¨Ï†ÑÍ≤ÄÏÇ¨ {g + 1}/{groups.Count} {group.Key}, Ï†úÏô∏ {rejected.Count}/{rows.Count}";
+            var start = FloorToMinutes(group.Min(r => r.WorstTimeUtc), 240).AddHours(-80);
+            var end = FloorToMinutes(group.Max(r => r.WorstTimeUtc), 240).AddHours(4);
+            IReadOnlyList<Candle> candles;
+            try
+            {
+                candles = await LoadCandlesAsync(api, group.Key, Granularity.H4, start, end, null, ct);
+            }
+            catch (OperationCanceledException) { throw; }
+            catch { continue; } // Missing data must not remove candidates.
+            var sorted = candles.OrderBy(c => c.TimeUtc).ToList();
+            var indices = sorted.Select((c, i) => (c.TimeUtc, i))
+                .GroupBy(x => x.TimeUtc).ToDictionary(x => x.Key, x => x.First().i);
+            foreach (var row in group)
+            {
+                if (!indices.TryGetValue(FloorToMinutes(row.WorstTimeUtc, 240), out int index) || index < 19)
+                    continue;
+                var prior = sorted.Skip(index - 19).Take(19).ToList();
+                if (prior.Where((c, i) => c.TimeUtc != sorted[index].TimeUtc.AddHours(-4 * (19 - i))).Any())
+                    continue;
+                if (!CanLongH4BreakOccur(prior, sorted[index], minimum, lower, close))
+                    rejected.Add(row);
+            }
+        }
+        return rows.Where(r => !rejected.Contains(r)).ToList();
+    }
+
+    private static bool CanLongH4BreakOccur(
+        IReadOnlyList<Candle> prior, Candle current, decimal minimum, bool lower, bool close)
+    {
+        if (prior.Count != 19 || prior.Any(c => c.Close <= 0m) ||
+            current.Low <= 0m || current.High < current.Low ||
+            current.Open < current.Low || current.Open > current.High)
+            return true;
+        decimal mean = prior.Average(c => c.Close);
+        // For BB(20,2), Upper(x) >= prior mean and Lower(x) <= prior mean
+        // for every possible current close x. Full H4 extrema only bound
+        // possibilities; they never establish an entry or use the final close.
+        if (!lower)
+            return current.High >= mean * (1m + minimum / 100m);
+        decimal lowestReference = close ? current.Low : current.Open;
+        return lowestReference <= mean * (1m - minimum / 100m);
+    }
+
+    private static (bool Pass, string Debug) CheckLongH4Break(
+        IReadOnlyList<Candle> candlesH4,
+        IReadOnlyList<Candle> candles1m,
+        DateTime candidateTimeUtc,
+        decimal candidatePrice,
+        decimal minimumBreakPct,
+        bool useLowerBand,
+        bool useClose)
+    {
+        DateTime h4TimeUtc = FloorToMinutes(candidateTimeUtc, 240);
+        var currentH4 = BuildRealtimeMinuteFrameCandleAtPrice(candles1m, 240, candidateTimeUtc, candidatePrice);
+        var currentBb = BuildRealtimeHigherBollingerAtPrice(candlesH4, candles1m, h4TimeUtc, candidateTimeUtc, candidatePrice);
+        string priceLabel = useClose ? "Close" : "High";
+        string bandLabel = useLowerBand ? "Lower" : "Upper";
+        if (currentH4 is null || currentBb is null || GetBreakBand(currentBb, useLowerBand) <= 0m)
+            return (false, $"H4{priceLabel}{bandLabel}BreakNA");
+
+        decimal referencePrice = useClose ? currentH4.Close : currentH4.High;
+        decimal bandPrice = GetBreakBand(currentBb, useLowerBand);
+        decimal breakPct = CalcBreakPct(currentBb, referencePrice, useLowerBand);
+        string debug = $"H4{priceLabel}{bandLabel}Br={Format(breakPct)}%,H4{priceLabel}={Format(referencePrice)},H4{bandLabel}={Format(bandPrice)},H4BreakMin={Format(minimumBreakPct)}%";
+        return (breakPct >= minimumBreakPct, debug);
+    }
+
     private static Candle? BuildRealtimeHigherCandleAtPrice(
         IReadOnlyList<Candle> candles1m,
         DateTime higherTimeUtc,
@@ -6319,13 +8996,13 @@ public sealed class ResultExtractionWindow : Window
         decimal high = partialBeforeCurrent.Count > 0 ? partialBeforeCurrent.Max(c => c.High) : current1m.Open;
         decimal low = partialBeforeCurrent.Count > 0 ? partialBeforeCurrent.Min(c => c.Low) : current1m.Open;
         decimal volume = partialBeforeCurrent.Sum(c => c.Volume) + current1m.Volume;
-
+         
         return new Candle
         {
             TimeUtc = higherTimeUtc,
             Open = open,
-            High = Math.Max(high, candidatePrice),
-            Low = Math.Min(low, candidatePrice),
+            High = Math.Max(Math.Max(high, current1m.Open), candidatePrice),
+            Low = Math.Min(Math.Min(low, current1m.Open), candidatePrice),
             Close = candidatePrice,
             Volume = volume
         };
@@ -6608,7 +9285,7 @@ public sealed class ResultExtractionWindow : Window
         Granularity checkGranularity = skipEntryCandle ? Granularity.m1 : _granularity;
         if (useEarlyFifteenStop)
             checkGranularity = Granularity.m1;
-        bool entered = skipEntryCandle;
+        // Entry was resolved by the caller; do not wait for a second price touch.
         DateTime fifteenFetchStartUtc = FloorToMinutes(entryTimeUtc, 15).AddMinutes(-15 * 25);
         var fifteenCandles = useEarlyFifteenStop
             ? await LoadCandlesAsync(api, row.Symbol, Granularity.m15, fifteenFetchStartUtc, endUtc, progress, ct)
@@ -6618,7 +9295,7 @@ public sealed class ResultExtractionWindow : Window
             ? await LoadCandlesAsync(api, row.Symbol, Granularity.H4, h4FetchStartUtc, endUtc, progress, ct)
             : new List<Candle>();
         bool useEarlyD1StopFilter = useEarlyFifteenStop && (earlyFifteenStopD1BreakPct > 0m || earlyFifteenStopD1BodyPct > 0m);
-        DateTime d1TimeUtc = entryTimeUtc.Date;
+        DateTime d1TimeUtc = FloorToBinanceDailyUtc(entryTimeUtc);
         DateTime currentH4TimeUtc = FloorToMinutes(entryTimeUtc, 240);
         var d1Candles = useEarlyD1StopFilter
             ? await LoadCandlesAsync(api, row.Symbol, Granularity.D1, d1TimeUtc.AddDays(-90), endUtc, progress, ct)
@@ -6650,7 +9327,7 @@ public sealed class ResultExtractionWindow : Window
         decimal? bestPrice = null;
         DateTime? bestTimeKst = null;
 
-        await foreach (var candle in ReadCandlesForwardAsync(api, row.Symbol, checkGranularity, entryTimeUtc, endUtc, progress, ct))
+        await foreach (var candle in ReadCandlesForwardAsync(api, row.Symbol, checkGranularity, FloorToMinutes(entryTimeUtc, 1), endUtc, progress, ct))
         {
             if (checkGranularity == Granularity.m1)
             {
@@ -6658,18 +9335,18 @@ public sealed class ResultExtractionWindow : Window
                 higherFrameOneMinuteHistory.Add(candle);
             }
 
-            if (skipEntryCandle && candle.TimeUtc <= entryTimeUtc)
+            if (candle.TimeUtc < FloorToMinutes(entryTimeUtc, 1))
                 continue;
 
-            if (!skipEntryCandle && candle.TimeUtc < entryTimeUtc)
-                continue;
-
-            if (!entered)
+            if (candle.TimeUtc <= entryTimeUtc)
             {
-                if (!IsPriceTouched(candle.Low, candle.High, entryPrice.Value, _isLong))
-                    continue;
-
-                entered = true;
+                // OHLC cannot order entry and extremes: assume adverse touches occurred after
+                // entry, but never credit favorable entry-minute moves. Time is a bar label, not a tick.
+                adverseExtreme = _isLong ? Math.Min(adverseExtreme, candle.Low) : Math.Max(adverseExtreme, candle.High);
+                var entryStop = CheckRecheckEntryStop(candle, entryPrice.Value, stopLossPrice, stopLossPct, diePrice, _isLong);
+                if (entryStop is not null)
+                    return entryStop;
+                continue;
             }
 
             if (_isLong)
@@ -6677,18 +9354,18 @@ public sealed class ResultExtractionWindow : Window
             else
                 adverseExtreme = Math.Max(adverseExtreme, candle.High);
 
-            if (stopLossPrice.HasValue && IsStopTouched(candle, stopLossPrice.Value, _isLong))
-                return new TradeCheckResult(
-                    TradeOutcome.Loss,
-                    CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
-                    bestProfitPct,
-                    candle.TimeUtc.AddHours(9),
-                    null,
-                    stopLossPct,
-                    DebugBestLowPrice: bestPrice,
-                    DebugBestLowTimeKst: bestTimeKst);
+            var fixedStop = CheckRecheckFixedStop(candle, entryPrice.Value, stopLossPrice, diePrice, _isLong, true);
+            if (fixedStop is not null)
+                return fixedStop with
+                {
+                    MaePct = CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
+                    MaxProfitPct = bestProfitPct,
+                    DebugBestLowPrice = bestPrice,
+                    DebugBestLowTimeKst = bestTimeKst
+                };
 
-            if (TryGetEarlyFifteenStopLossPct(
+            DateTime? closeTimeUtc = GetAvailableRecheckCloseTime(candle, checkGranularity, endUtc);
+            if (closeTimeUtc.HasValue && TryGetEarlyFifteenStopLossPct(
                     fifteenCandles,
                     h4Candles,
                     oneMinuteHistory,
@@ -6717,7 +9394,7 @@ public sealed class ResultExtractionWindow : Window
                     TradeOutcome.Loss,
                     CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
                     bestProfitPct,
-                    candle.TimeUtc.AddHours(9),
+                    closeTimeUtc.Value.AddHours(9),
                     null,
                     earlyLossPct,
                     DebugBestLowPrice: bestPrice,
@@ -6748,17 +9425,7 @@ public sealed class ResultExtractionWindow : Window
                 }
             }
 
-            // ∞∞¿∫ ƒµµÈ æ»ø°º≠ TPøÕ Die∞° ∏µŒ ¥Í¿∏∏È ∫∏ºˆ¿˚¿∏∑Œ Die∏¶ ∏’¿˙ ∫ª¥Ÿ.
-            if (IsStopTouched(candle, diePrice, _isLong))
-                return new TradeCheckResult(
-                    TradeOutcome.Die,
-                    CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
-                    bestProfitPct,
-                    candle.TimeUtc.AddHours(9),
-                    null,
-                    DebugBestLowPrice: bestPrice,
-                    DebugBestLowTimeKst: bestTimeKst);
-
+            // Í∞ôÏùÄ Ï∫îÎì§ ÏïàÏóêÏÑú TPÏôÄ DieÍ∞Ä Î™®Îëê ÎãøÏúºÎ©¥ Î≥¥ÏàòÏ†ÅÏúºÎ°ú DieÎ•º Î®ºÏ†Ä Î≥∏Îã§.
             if (IsTargetTouched(candle, targetPrice, _isLong))
                 return new TradeCheckResult(
                     TradeOutcome.Win,
@@ -6774,13 +9441,14 @@ public sealed class ResultExtractionWindow : Window
                     DebugExitLow: candle.Low,
                     DebugExitClose: candle.Close);
 
-            if (holdingStopUtc.HasValue && candle.TimeUtc >= holdingStopUtc.Value)
+            if (holdingStopUtc.HasValue && closeTimeUtc.HasValue && candle.TimeUtc >= holdingStopUtc.Value)
                 return new TradeCheckResult(
                     TradeOutcome.TimeStop,
                     CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
                     bestProfitPct,
-                    candle.TimeUtc.AddHours(9),
+                    closeTimeUtc.Value.AddHours(9),
                     CalcProfitPct(entryPrice.Value, candle.Close, _isLong),
+                    DebugExitPrice: candle.Close,
                     DebugBestLowPrice: bestPrice,
                     DebugBestLowTimeKst: bestTimeKst);
         }
@@ -6826,7 +9494,7 @@ public sealed class ResultExtractionWindow : Window
         DateTime endUtc = DateTime.UtcNow;
         DateTime? holdingStopUtc = maxHoldingDays > 0m ? entryTimeUtc.AddDays((double)maxHoldingDays) : null;
         DateTime fetchStartUtc = entryTimeUtc.AddMinutes(-Math.Max(maPeriod * 2, maPeriod + 10));
-        bool entered = skipEntryCandle;
+        // Entry was resolved by the caller; all subsequent candles must be scanned.
 
         decimal diePrice = _isLong
             ? entryPrice.Value * (1m - dieMaePct / 100m)
@@ -6851,7 +9519,7 @@ public sealed class ResultExtractionWindow : Window
             : new List<Candle>();
         var oneMinuteHistory = new List<Candle>();
         bool useEarlyD1StopFilter = useEarlyFifteenStop && (earlyFifteenStopD1BreakPct > 0m || earlyFifteenStopD1BodyPct > 0m);
-        DateTime d1TimeUtc = entryTimeUtc.Date;
+        DateTime d1TimeUtc = FloorToBinanceDailyUtc(entryTimeUtc);
         DateTime currentH4TimeUtc = FloorToMinutes(entryTimeUtc, 240);
         var d1Candles = useEarlyD1StopFilter
             ? await LoadCandlesAsync(api, row.Symbol, Granularity.D1, d1TimeUtc.AddDays(-90), endUtc, progress, ct)
@@ -6877,18 +9545,18 @@ public sealed class ResultExtractionWindow : Window
 
             decimal? ma = closes.Count == maPeriod ? closes.Sum() / maPeriod : null;
 
-            if (skipEntryCandle && candle.TimeUtc <= entryTimeUtc)
+            if (candle.TimeUtc < FloorToMinutes(entryTimeUtc, 1))
                 continue;
 
-            if (!skipEntryCandle && candle.TimeUtc < entryTimeUtc)
-                continue;
-
-            if (!entered)
+            if (candle.TimeUtc <= entryTimeUtc)
             {
-                if (!IsPriceTouched(candle.Low, candle.High, entryPrice.Value, _isLong))
-                    continue;
-
-                entered = true;
+                // OHLC cannot order entry and extremes: assume adverse touches occurred after
+                // entry, but never credit favorable entry-minute moves. Time is a bar label, not a tick.
+                adverseExtreme = _isLong ? Math.Min(adverseExtreme, candle.Low) : Math.Max(adverseExtreme, candle.High);
+                var entryStop = CheckRecheckEntryStop(candle, entryPrice.Value, stopLossPrice, stopLossPct, diePrice, _isLong);
+                if (entryStop is not null)
+                    return entryStop;
+                continue;
             }
 
             if (_isLong)
@@ -6896,18 +9564,18 @@ public sealed class ResultExtractionWindow : Window
             else
                 adverseExtreme = Math.Max(adverseExtreme, candle.High);
 
-            if (stopLossPrice.HasValue && IsStopTouched(candle, stopLossPrice.Value, _isLong))
-                return new TradeCheckResult(
-                    TradeOutcome.Loss,
-                    CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
-                    bestProfitPct,
-                    candle.TimeUtc.AddHours(9),
-                    null,
-                    stopLossPct,
-                    DebugBestLowPrice: bestPrice,
-                    DebugBestLowTimeKst: bestLowTimeKst);
+            var fixedStop = CheckRecheckFixedStop(candle, entryPrice.Value, stopLossPrice, diePrice, _isLong, true);
+            if (fixedStop is not null)
+                return fixedStop with
+                {
+                    MaePct = CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
+                    MaxProfitPct = bestProfitPct,
+                    DebugBestLowPrice = bestPrice,
+                    DebugBestLowTimeKst = bestLowTimeKst
+                };
 
-            if (TryGetEarlyFifteenStopLossPct(
+            DateTime? closeTimeUtc = GetAvailableRecheckCloseTime(candle, Granularity.m1, endUtc);
+            if (closeTimeUtc.HasValue && TryGetEarlyFifteenStopLossPct(
                     fifteenCandles,
                     h4Candles,
                     oneMinuteHistory,
@@ -6936,7 +9604,7 @@ public sealed class ResultExtractionWindow : Window
                     TradeOutcome.Loss,
                     CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
                     bestProfitPct,
-                    candle.TimeUtc.AddHours(9),
+                    closeTimeUtc.Value.AddHours(9),
                     null,
                     earlyLossPct,
                     DebugBestLowPrice: bestPrice,
@@ -6955,17 +9623,7 @@ public sealed class ResultExtractionWindow : Window
                     IsEarlyStop: true);
             }
 
-            if (IsStopTouched(candle, diePrice, _isLong))
-                return new TradeCheckResult(
-                    TradeOutcome.Die,
-                    CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
-                    bestProfitPct,
-                    candle.TimeUtc.AddHours(9),
-                    null,
-                    DebugBestLowPrice: bestPrice,
-                    DebugBestLowTimeKst: bestLowTimeKst);
-
-            bool bestProfitUpdatedThisCandle = false;
+            decimal? previousBestProfitPct = bestProfitPct;
             decimal favorable = _isLong ? candle.High : candle.Low;
             if ((_isLong && favorable > entryPrice.Value) || (!_isLong && favorable < entryPrice.Value))
             {
@@ -6975,50 +9633,26 @@ public sealed class ResultExtractionWindow : Window
                     bestProfitPct = profitPct;
                     bestPrice = favorable;
                     bestLowTimeKst = candle.TimeUtc.AddHours(9);
-                    bestProfitUpdatedThisCandle = true;
                 }
             }
 
-            decimal activationPct = minProfitPct + trailingStopPct;
-            if (!bestProfitUpdatedThisCandle && (maCondition == 0 || ma.HasValue) && bestProfitPct.HasValue && bestProfitPct.Value >= activationPct)
+            // Only the pre-candle best can arm/tighten this candle's stop; intrabar order is unknown.
+            if ((maCondition == 0 || candle.TimeUtc.AddMinutes(1) <= endUtc) &&
+                TryGetRecheckTrailingExit(candle, entryPrice.Value, previousBestProfitPct,
+                    minProfitPct, trailingStopPct, ma, maCondition, _isLong,
+                    out var trailingStopPrice, out var exitPrice, out var exitTimeUtc))
             {
-                decimal exitProfitPct = bestProfitPct.Value - trailingStopPct;
-                decimal trailingStopPrice = _isLong
-                    ? entryPrice.Value * (1m + exitProfitPct / 100m)
-                    : entryPrice.Value * (1m - exitProfitPct / 100m);
-                decimal exitPrice = trailingStopPrice;
-                bool maPass = maCondition switch
-                {
-                    0 => true,
-                    1 => _isLong ? candle.Close < ma!.Value : candle.Close > ma!.Value,
-                    2 => _isLong ? candle.Close > ma!.Value : candle.Close < ma!.Value,
-                    _ => true
-                };
-
-                bool exitPriceTouched;
-                if (maCondition == 0)
-                {
-                    exitPriceTouched = candle.Low <= trailingStopPrice && candle.High >= trailingStopPrice;
-                }
-                else
-                {
-                    exitPrice = ma!.Value;
-                    exitPriceTouched =
-                        (_isLong ? candle.Low <= trailingStopPrice : candle.High >= trailingStopPrice) &&
-                        candle.Low <= exitPrice &&
-                        candle.High >= exitPrice;
-                    exitProfitPct = CalcProfitPct(entryPrice.Value, exitPrice, _isLong);
-                }
-
-                if (exitPriceTouched && maPass && exitProfitPct > 0m)
+                decimal exitProfitPct = CalcProfitPct(entryPrice.Value, exitPrice, _isLong);
                 {
                     return new TradeCheckResult(
-                        TradeOutcome.Win,
+                        exitProfitPct >= 0m ? TradeOutcome.Win : TradeOutcome.Loss,
                         CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
                         bestProfitPct,
-                        candle.TimeUtc.AddHours(9),
+                        exitTimeUtc.AddHours(9),
                         exitProfitPct,
+                        StopLossPct: exitProfitPct < 0m ? -exitProfitPct : null,
                         DebugExitPrice: exitPrice,
+                        IsTrailingExit: true,
                         DebugTrailPrice: trailingStopPrice,
                         DebugBestLowPrice: bestPrice,
                         DebugBestLowTimeKst: bestLowTimeKst,
@@ -7030,13 +9664,14 @@ public sealed class ResultExtractionWindow : Window
                 }
             }
 
-            if (holdingStopUtc.HasValue && candle.TimeUtc >= holdingStopUtc.Value)
+            if (holdingStopUtc.HasValue && closeTimeUtc.HasValue && candle.TimeUtc >= holdingStopUtc.Value)
                 return new TradeCheckResult(
                     TradeOutcome.TimeStop,
                     CalcMaePct(entryPrice.Value, adverseExtreme, _isLong),
                     bestProfitPct,
-                    candle.TimeUtc.AddHours(9),
+                    closeTimeUtc.Value.AddHours(9),
                     CalcProfitPct(entryPrice.Value, candle.Close, _isLong),
+                    DebugExitPrice: candle.Close,
                     DebugBestLowPrice: bestPrice,
                     DebugBestLowTimeKst: bestLowTimeKst);
         }
@@ -7049,6 +9684,75 @@ public sealed class ResultExtractionWindow : Window
             null,
             DebugBestLowPrice: bestPrice,
             DebugBestLowTimeKst: bestLowTimeKst);
+    }
+
+    private static TradeCheckResult? CheckRecheckEntryStop(
+        Candle candle, decimal entryPrice, decimal? stopLossPrice, decimal stopLossPct, decimal diePrice, bool isLong)
+    {
+        // The entry-minute open can precede the fill; only adverse high/low touches are usable.
+        return CheckRecheckFixedStop(candle, entryPrice, stopLossPrice, diePrice, isLong, false);
+    }
+
+    private static DateTime? GetAvailableRecheckCloseTime(Candle candle, Granularity granularity, DateTime endUtc)
+    {
+        DateTime closeTimeUtc = candle.TimeUtc + GetGranularityDuration(granularity);
+        return closeTimeUtc <= endUtc ? closeTimeUtc : null;
+    }
+
+    private static TradeCheckResult? CheckRecheckFixedStop(
+        Candle candle, decimal entryPrice, decimal? stopLossPrice, decimal diePrice, bool isLong, bool allowOpenGap)
+    {
+        decimal adverse = isLong ? Math.Min(entryPrice, candle.Low) : Math.Max(entryPrice, candle.High);
+        bool slTouched = stopLossPrice.HasValue && IsStopTouched(candle, stopLossPrice.Value, isLong);
+        bool dieTouched = IsStopTouched(candle, diePrice, isLong);
+        if (!slTouched && !dieTouched)
+            return null;
+        // The nearer adverse barrier wins, including gaps crossing both; ties retain SL priority.
+        bool dieFirst = dieTouched && (!slTouched ||
+            (isLong ? diePrice > stopLossPrice!.Value : diePrice < stopLossPrice!.Value));
+        decimal threshold = dieFirst ? diePrice : stopLossPrice!.Value;
+        decimal fill = allowOpenGap
+            ? (isLong ? Math.Min(candle.Open, threshold) : Math.Max(candle.Open, threshold))
+            : threshold;
+        decimal profitPct = CalcProfitPct(entryPrice, fill, isLong);
+        return new TradeCheckResult(dieFirst ? TradeOutcome.Die : TradeOutcome.Loss,
+            CalcMaePct(entryPrice, adverse, isLong), null, candle.TimeUtc.AddHours(9),
+            profitPct, StopLossPct: dieFirst ? null : -profitPct,
+            DebugExitPrice: fill, DebugExitOpen: candle.Open, DebugExitHigh: candle.High,
+            DebugExitLow: candle.Low, DebugExitClose: candle.Close);
+    }
+
+    private static bool TryGetRecheckTrailingExit(
+        Candle candle, decimal entryPrice, decimal? previousBestProfitPct,
+        decimal minProfitPct, decimal trailingStopPct, decimal? ma, int maCondition, bool isLong,
+        out decimal trailingStopPrice, out decimal exitPrice, out DateTime exitTimeUtc)
+    {
+        trailingStopPrice = exitPrice = 0m;
+        exitTimeUtc = candle.TimeUtc;
+        if (!previousBestProfitPct.HasValue || previousBestProfitPct.Value < minProfitPct + trailingStopPct)
+            return false;
+        decimal stopProfitPct = previousBestProfitPct.Value - trailingStopPct;
+        trailingStopPrice = entryPrice * (1m + (isLong ? stopProfitPct : -stopProfitPct) / 100m);
+        if (!IsStopTouched(candle, trailingStopPrice, isLong))
+            return false;
+        if (maCondition == 0)
+        {
+            // A resting stop fills at the adverse open when price gaps through its prior threshold.
+            exitPrice = isLong ? Math.Min(candle.Open, trailingStopPrice) : Math.Max(candle.Open, trailingStopPrice);
+            return true;
+        }
+        if (!ma.HasValue)
+            return false;
+        bool maPass = maCondition switch
+        {
+            1 => isLong ? candle.Close < ma.Value : candle.Close > ma.Value,
+            2 => isLong ? candle.Close > ma.Value : candle.Close < ma.Value,
+            _ => true
+        };
+        // The final-close MA is known only at minute end, so never backfill at the MA.
+        exitPrice = candle.Close;
+        exitTimeUtc = candle.TimeUtc.AddMinutes(1);
+        return maPass;
     }
 
     private async Task<PostExitAnalysis?> AnalyzePostExitAsync(
@@ -7179,7 +9883,8 @@ public sealed class ResultExtractionWindow : Window
                     return new CandleCacheResult(cached.ToList(), true);
             }
 
-            if (System.IO.File.Exists(path))
+            if (System.IO.File.Exists(path) && BinanceCandleCachePolicy.IsFinalSnapshot(
+                System.IO.File.GetLastWriteTimeUtc(path), endMs, GetGranularityDuration(granularity)))
             {
                 try
                 {
@@ -7205,12 +9910,15 @@ public sealed class ResultExtractionWindow : Window
         {
             fresh = await api.GetHistoryCandlesAsync(_productType, symbol, granularity, startMs, endMs, limit, ct);
         }
-        catch (BinanceApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.BadRequest)
+        catch (BinanceApiException ex) when (ex.IsInvalidSymbol)
         {
             return new CandleCacheResult(new List<Candle>(), false);
         }
 
         fresh.Sort((a, b) => a.TimeUtc.CompareTo(b.TimeUtc));
+
+        if (!allowCache || !BinanceCandleCachePolicy.IsFinalSnapshot(DateTime.UtcNow, endMs, GetGranularityDuration(granularity)))
+            return new CandleCacheResult(fresh.ToList(), false);
 
         lock (CandleCacheLock)
             CandleMemoryCache[key] = fresh;
@@ -7416,6 +10124,8 @@ public sealed class ResultExtractionWindow : Window
     private static TimeSpan GetGranularityDuration(Granularity granularity) => granularity switch
     {
         Granularity.m1 => TimeSpan.FromMinutes(1),
+        Granularity.m3 => TimeSpan.FromMinutes(3),
+        Granularity.m5 => TimeSpan.FromMinutes(5),
         Granularity.m15 => TimeSpan.FromMinutes(15),
         Granularity.H1 => TimeSpan.FromHours(1),
         Granularity.H4 => TimeSpan.FromHours(4),
@@ -7481,6 +10191,11 @@ public sealed class ResultExtractionWindow : Window
         var date = time.Date;
         int daysFromMonday = ((int)date.DayOfWeek + 6) % 7;
         return date.AddDays(-daysFromMonday);
+    }
+
+    private static DateTime FloorToBinanceDailyUtc(DateTime time)
+    {
+        return time.Date;
     }
 
     private static decimal? CalcShortMaePct(decimal entryPrice, decimal? maxHigh)
@@ -7549,6 +10264,49 @@ public sealed class ResultExtractionWindow : Window
             return 0m;
 
         return (lower - price) / lower * 100m;
+    }
+
+    private static BollingerPoint? BuildPrimaryEntryBollingerAtPrice(
+        IReadOnlyList<Candle> candles15m, IReadOnlyList<Candle> candles1m,
+        int frameMinutes, DateTime timeUtc, decimal price) =>
+        frameMinutes == 15
+            ? BuildRealtimeFifteenBollingerAtPrice(candles15m, candles1m, FloorToMinutes(timeUtc, 15), timeUtc, price)
+            : frameMinutes == 1
+                ? BuildRealtimeOneMinuteBollingerAtPrice(candles1m, timeUtc, price)
+                : BuildRealtimeMinuteFrameBollingerAtPrice(candles1m, frameMinutes, timeUtc, price);
+
+    private static bool PassPrimaryEntryAtPrice(
+        IReadOnlyList<Candle> candles15m, IReadOnlyList<Candle> candles1m,
+        int frameMinutes, DateTime timeUtc, decimal price, decimal minimum, bool lower)
+    {
+        var bb = BuildPrimaryEntryBollingerAtPrice(candles15m, candles1m, frameMinutes, timeUtc, price);
+        return bb is not null && GetBreakBand(bb, lower) > 0m && CalcBreakPct(bb, price, lower) >= minimum;
+    }
+
+    private static void ValidatePrimaryEntryTiming(bool alternateBand, int timingMode, int entryPriceMode)
+    {
+        if (alternateBand && entryPriceMode != 0)
+            throw new InvalidOperationException("Î∞òÎåÄ Ï£º ÏßÑÏûÖ Î∞¥ÎìúÎäî Ï†ÄÏû• ÏßÑÏûÖÍ∞ÄÍ≤©ÏùÑ ÏÇ¨Ïö©Ìï† Ïàò ÏóÜÏäµÎãàÎã§. ÏßÑÏûÖÍ∞ÄÍ≤© Ïû¨Í≥ÑÏÇ∞ÏùÑ ÏÑ†ÌÉùÌïòÏÑ∏Ïöî.");
+        if (alternateBand && timingMode != 0)
+            throw new InvalidOperationException("Î∞òÎåÄ Ï£º ÏßÑÏûÖ Î∞¥ÎìúÎäî Í∏∞Ï°¥ MAX ÌÉÄÏ†êÏóêÏÑúÎßå ÏßÄÏõêÎê©ÎãàÎã§. Ïª§Ïä§ÌÖÄ/ÏßÅÏ†ÑÎ¥â ÌÉÄÏ†ê ÎåÄÏã† Í∏∞Ï°¥ MAXÎ•º ÏÑ†ÌÉùÌïòÏÑ∏Ïöî.");
+    }
+
+    private static (decimal Min, decimal Max) GetPrimaryEntryBounds(
+        decimal low, decimal high, decimal tradeRequired, bool isLong,
+        decimal primaryRequired, bool primaryLower)
+    {
+        // Each condition contributes its own ceiling or floor; opposite bands intersect.
+        if (tradeRequired > 0m)
+        {
+            if (isLong) high = Math.Min(high, tradeRequired);
+            else low = Math.Max(low, tradeRequired);
+        }
+        if (primaryRequired > 0m)
+        {
+            if (primaryLower) high = Math.Min(high, primaryRequired);
+            else low = Math.Max(low, primaryRequired);
+        }
+        return (low, high);
     }
 
     private static decimal GetBreakBand(BollingerPoint bb, bool isLong) =>
@@ -7700,7 +10458,7 @@ public sealed class ResultExtractionWindow : Window
 
     private static void AppendTopHold(StringBuilder sb, IReadOnlyList<TradeSummary> summaries)
     {
-        sb.AppendLine("√÷¥Î∫∏¿Ø±‚∞£ TOP 5");
+        sb.AppendLine("ÏµúÎåÄÎ≥¥Ïú†Í∏∞Í∞Ñ TOP 5");
         var rows = summaries
             .Where(s => s.HoldDuration.HasValue)
             .OrderByDescending(s => s.HoldDuration!.Value)
@@ -7771,9 +10529,25 @@ public sealed class ResultExtractionWindow : Window
         decimal? DebugEarlyStopD1Break = null,
         decimal? DebugEarlyStopD1Body = null,
         decimal? DebugEarlyStopCpos = null,
-        bool IsEarlyStop = false);
+        bool IsEarlyStop = false,
+        bool IsTrailingExit = false);
 
     private sealed record PostExitAnalysis(decimal MaxProfitPct, decimal? MissedProfitPct, DateTime LowTimeKst);
+
+    private readonly record struct NormalEntryProbe(
+        decimal Price,
+        decimal? Current15Rsi,
+        decimal? Current1Rsi,
+        bool OneMinBreakPass,
+        bool RsiPass,
+        FifteenBreakStats FifteenBreakStats,
+        string H4RsiInfo,
+        string H4MiddleDistanceInfo,
+        string H4LowRsiPatternInfo,
+        string H4UpperExtraInfo,
+        string LongTrendInfo,
+        string Rolling24hChangeDebug,
+        string Rolling24hRankDebug);
 
     private sealed record EntryDecision(decimal? Price, DateTime TimeUtc, bool SkipEntryCandle, string DebugInfo);
 
@@ -7823,8 +10597,8 @@ public sealed class ResultExtractionWindow : Window
 
     private static string FormatDateRange(DateTime? startKst, DateTime? endExclusiveKst)
     {
-        string start = startKst.HasValue ? startKst.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "¿¸√º";
-        string end = endExclusiveKst.HasValue ? endExclusiveKst.Value.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "¿¸√º";
+        string start = startKst.HasValue ? startKst.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "Ï†ÑÏ≤¥";
+        string end = endExclusiveKst.HasValue ? endExclusiveKst.Value.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "Ï†ÑÏ≤¥";
         return $"{start} ~ {end}";
     }
 
@@ -7858,6 +10632,9 @@ public sealed class ResultExtractionWindow : Window
     private static decimal? GetFilterOneMinRsi(ScanResultRow row) =>
         row.EntrySignalOneMinRsi ?? row.OneMinRsiMinAtFifteenMinBreak;
 
+    private static bool CanUseStoredBand(int storedBand, bool useLower) =>
+        storedBand == (useLower ? 2 : 1);
+
     private static bool PassBandBreakFilter(ScanResultRow row, decimal minBandBreak, bool isLong)
     {
         return row.BandBreakPct >= minBandBreak;
@@ -7880,19 +10657,22 @@ public sealed class ResultExtractionWindow : Window
         };
 
     private static string FormatDisabledMax(decimal threshold) =>
-        threshold > 0m ? threshold.ToString("0.####", CultureInfo.InvariantCulture) : "πÃªÁøÎ";
+        threshold > 0m ? threshold.ToString("0.####", CultureInfo.InvariantCulture) : "ÎØ∏ÏÇ¨Ïö©";
+
+    private static string FormatDisabledMin(decimal threshold) =>
+        threshold > 0m ? threshold.ToString("0.####", CultureInfo.InvariantCulture) : "ÎØ∏ÏÇ¨Ïö©";
 
     private static string FormatD1CalculationMode() =>
-        "API 1D 19∞≥ + «ˆ¿Á D1 H4/1m ¿Á±∏º∫";
+        "API 1D ÏÑ∏ÏÖò + ÌòÑÏû¨ D1 H4/1m Ïû¨Íµ¨ÏÑ±";
 
-    private static bool PassOneMinuteFilter(ScanResultRow row, decimal minOneMinBreak, decimal maxRsi, decimal upperRsi, int mode, int rsiDirection)
+    private bool PassOneMinuteFilter(ScanResultRow row, decimal minOneMinBreak, decimal maxRsi, decimal upperRsi, int mode, int rsiDirection)
     {
         var oneMinBreak = GetFilterOneMinBreakPct(row);
         var oneMinRsi = GetFilterOneMinRsi(row);
 
         bool breakPass =
-            oneMinBreak.HasValue &&
-            oneMinBreak.Value >= minOneMinBreak;
+            !CanUseStoredBand(row.ScanOneMinuteBand, _isLong) ||
+            (oneMinBreak.HasValue && oneMinBreak.Value >= minOneMinBreak);
 
         int effectiveRsiDirection = mode is 4 or 5 or 6 ? 2 : rsiDirection;
 
@@ -7956,11 +10736,10 @@ public sealed class ResultExtractionWindow : Window
         public string FinalAmount { get; set; } = string.Empty;
         public string Wins { get; set; } = string.Empty;
         public string Losses { get; set; } = string.Empty;
+        public string TrailingLosses { get; set; } = string.Empty;
         public string TimeStops { get; set; } = string.Empty;
         public string NetProfit { get; set; } = string.Empty;
         public string ResultPath { get; set; } = string.Empty;
         public Dictionary<string, string?> Settings { get; init; } = new(StringComparer.Ordinal);
     }
 }
-
-
