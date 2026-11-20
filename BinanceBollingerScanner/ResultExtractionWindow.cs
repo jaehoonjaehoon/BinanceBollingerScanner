@@ -24,6 +24,7 @@ public sealed class ResultExtractionWindow : Window
     private readonly ProductType _productType;
     private readonly bool _isLong;
     private readonly ComboBox _primaryEntryBandCombo = new() { Width = 150 };
+    private readonly Button _quickThreeMinuteDownButton = new() { Content = "3m down", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _quickVer7ShortButton = new() { Content = "15m ver7", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _temporarySaveButton = new() { Content = "임시저장", Height = 26, Margin = new Thickness(8, 0, 0, 0) };
     private readonly Button _temporaryLoadButton = new() { Content = "임시저장 불러오기", Height = 26, Margin = new Thickness(8, 0, 0, 0) };
@@ -463,6 +464,7 @@ public sealed class ResultExtractionWindow : Window
         _quickSixthShortButton.Click += (_, _) => ApplyQuickSixthShortPreset();
         _quickBeforeShortButton.Click += (_, _) => ApplyQuickBeforeShortPreset();
         _quickVer6ShortButton.Click += (_, _) => ApplyQuickVer6ShortPreset();
+        _quickThreeMinuteDownButton.Click += (_, _) => ApplyQuickThreeMinuteDownPreset();
         _quickVer7ShortButton.Click += (_, _) => ApplyQuickVer7ShortPreset();
         _clearEntryFiltersButton.Click += (_, _) => ClearEntryFilters();
         _temporarySaveButton.Click += (_, _) => SaveTemporarySettings();
@@ -505,6 +507,7 @@ public sealed class ResultExtractionWindow : Window
             _quickBeforeShortButton.Visibility = Visibility.Collapsed;
             _quickVer6ShortButton.Visibility = Visibility.Collapsed;
             _quickVer7ShortButton.Visibility = Visibility.Collapsed;
+            _quickThreeMinuteDownButton.Visibility = Visibility.Collapsed;
             _quickLongTrendButton.Visibility = Visibility.Visible;
             _quickBtcEthLong1Button.Visibility = Visibility.Visible;
         }
@@ -541,7 +544,8 @@ public sealed class ResultExtractionWindow : Window
             Row(
             _quickOneMinuteShortButton,
             _quickOneHourShortButton,
-            _quickFourteenBreakShortButton),
+            _quickFourteenBreakShortButton,
+            _quickThreeMinuteDownButton),
             Row(_quickBtcEthLong1Button, _quickBtcEth1Button, _quickBtcEth2Button, _quickBtcEth3Button, _quickBtcEth4Button, _quickBtcEth5Button, _quickBtcEth6Button, _quickBtcEth7Button),
             Row(_quickBtcEthBtm1Button)));
 
@@ -827,6 +831,7 @@ public sealed class ResultExtractionWindow : Window
         _oneMinFilterModeCombo.SelectedIndex = 1;
         _minOneMinBreakText.Text = "0";
         _maxCurrentFifteenRsiText.Text = "93";
+        _minPrevFifteenRsiText.Text = "75";
         _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = false;
         _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = true;
         _maxCurrentH4LowMiddleDistancePctText.Text = "25";
@@ -834,7 +839,7 @@ public sealed class ResultExtractionWindow : Window
         _fifteenLowMa10DistanceText.Text = "1";
         _useFifteenBodyMinFilterCheck.IsChecked = true;
         _minFifteenBodyText.Text = "8";
-        _maxFifteenBodyText.Text = "17";
+        _maxFifteenBodyText.Text = "12";
         _useFifteenGapFilterCheck.IsChecked = true;
         _minFifteenGapText.Text = "0";
         _useFifteenGapMaxFilterCheck.IsChecked = true;
@@ -947,8 +952,8 @@ public sealed class ResultExtractionWindow : Window
         _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
         _minCurrentH4LowMiddleDistancePctText.Text = "0.5";
         _minD1BreakText.Text = "12";
-        _useFifteenBodyMinFilterCheck.IsChecked = false;
-        _minFifteenBodyText.Text = "0";
+        _useFifteenBodyMinFilterCheck.IsChecked = true;
+        _minFifteenBodyText.Text = "8";
         _useFifteenBodyFilterCheck.IsChecked = true;
         _maxFifteenBodyText.Text = "17";
         _useFifteenGapFilterCheck.IsChecked = true;
@@ -1300,6 +1305,8 @@ public sealed class ResultExtractionWindow : Window
         _maxCurrentH4LowMiddleDistancePctText.Text = "25";
         _minD1BreakText.Text = "3";
         _maxFifteenBodyText.Text = "5";
+        _useFifteenBodyMinFilterCheck.IsChecked = false;
+        _minFifteenBodyText.Text = "0";
         _minFifteenGapText.Text = "2";
         _useFifteenGapMaxFilterCheck.IsChecked = false;
         _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
@@ -1319,6 +1326,9 @@ public sealed class ResultExtractionWindow : Window
         _maxH4BreakText.Text = "9";
         _minFifteenBreakText.Text = "5.5";
         _minH4RsiText.Text = "80";
+        _maxH4RsiText.Text = "85";
+        _useFifteenBodyMinFilterCheck.IsChecked = true;
+        _minFifteenBodyText.Text = "5";
         _minCurrentH4LowMiddleDistancePctText.Text = "10";
         _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = false;
         _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = true;
@@ -2086,6 +2096,39 @@ public sealed class ResultExtractionWindow : Window
             ApplyQuickVer7ShortPreset();
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "설정 불러오기 실패"); }
+    }
+
+    private void ApplyQuickThreeMinuteDownPreset()
+    {
+        ClearEntryFilters();
+        _primaryEntryFrameCombo.SelectedIndex = 2;
+        _primaryEntryBandCombo.SelectedIndex = 0;
+        _minFifteenBreakText.Text = "1";
+        _minBandBreakText.Text = "5";
+        _entryBreakText.Text = "5";
+        _maxH4BreakText.Text = "13";
+        _minPrevFifteenRsiText.Text = "60";
+        _skipStoredBreakPrefilterCheck.IsChecked = false;
+        _ignoreH4InMaxCheck.IsChecked = false;
+        _initialCapitalText.Text = "10000000";
+        _interestModeCombo.SelectedIndex = 0;
+        _entryDivisorText.Text = "20";
+        _leverageText.Text = "10";
+        _maxConcurrentPositionsText.Text = "3";
+        _duplicateModeCombo.SelectedIndex = 0;
+        _targetTpText.Text = "0";
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "1";
+        _trailStopText.Text = "3";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _useStopLossCheck.IsChecked = true;
+        _stopLossPctText.Text = "75";
+        _maxHoldingDaysText.Text = "2";
+        _useEarlyFifteenStopCheck.IsChecked = false;
+        _useAverageIndicatorLogCheck.IsChecked = false;
+        _allowMaxReEntryCheck.IsChecked = true;
+        _stopOnDieCheck.IsChecked = true;
     }
 
     private void ApplyQuickVer7ShortPreset()

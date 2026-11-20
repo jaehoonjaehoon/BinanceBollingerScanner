@@ -159,6 +159,76 @@ public sealed partial class MainVm : INotifyPropertyChanged
     private static bool ShouldSaveCheckpoint(int pendingSymbols, TimeSpan elapsed, bool force) =>
         pendingSymbols > 0 && (force || pendingSymbols >= 10 || elapsed >= TimeSpan.FromSeconds(30));
 
+    private void ReportScanStartup(string message)
+    {
+        StatusText = message;
+        try
+        {
+            lock (ScanFailureLogLock)
+            {
+                string directory = System.IO.Path.Combine(AppContext.BaseDirectory, "logs");
+                System.IO.Directory.CreateDirectory(directory);
+                System.IO.File.AppendAllText(System.IO.Path.Combine(directory, "scan-startup.log"),
+                    $"{DateTimeOffset.Now:O} {message}{Environment.NewLine}");
+            }
+        }
+        catch { }
+    }
+
+    private async Task<T> RunScanStartupStageAsync<T>(string stage, Func<Task<T>> operation, CancellationToken ct)
+    {
+        ReportScanStartup(stage + " 시작");
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        var task = Task.Run(operation, ct);
+        int lastLogSecond = 0;
+        try
+        {
+            while (!task.IsCompleted)
+            {
+                await Task.WhenAny(task, Task.Delay(1000));
+                int seconds = (int)timer.Elapsed.TotalSeconds;
+                StatusText = $"{stage} · {seconds}초 경과" + (ct.IsCancellationRequested ? " · 취소 처리 중" : "");
+                if (seconds - lastLogSecond >= 30)
+                {
+                    lastLogSecond = seconds;
+                    ReportScanStartup(StatusText);
+                }
+            }
+            T result = await task;
+            ReportScanStartup($"{stage} 완료 ({timer.Elapsed.TotalSeconds:F1}초)");
+            return result;
+        }
+        catch (Exception ex)
+        {
+            ReportScanStartup($"{stage} 중단: {ex.Message}");
+            throw;
+        }
+    }
+
+    private static async Task<List<string>> GetScanSymbolsWithTimeoutAsync(
+        BinanceApi api, ProductType product, CancellationToken ct, int timeoutMs = 120000)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(timeoutMs);
+        try { return await api.GetAllSymbolsAsync(product, timeout.Token).ConfigureAwait(false); }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested && timeout.IsCancellationRequested)
+        {
+            throw new TimeoutException("종목 목록 조회 제한시간 초과: 네트워크 또는 API 제한 대기를 확인하세요. logs/scan-startup.log", ex);
+        }
+    }
+
+    private string DescribeScanCache(string key)
+    {
+        string path = GetScanResultCachePath(key);
+        try
+        {
+            return System.IO.File.Exists(path)
+                ? $"스캔 캐시 읽기 ({new System.IO.FileInfo(path).Length / 1048576.0:F1} MB, {key})"
+                : $"스캔 캐시 확인 ({key})";
+        }
+        catch { return $"스캔 캐시 확인 ({key})"; }
+    }
+
     private static bool UsesUpper(int selection, ScanMode mode) =>
         selection == 1 || selection == 3 || (selection == 0 && mode == ScanMode.UpperSell_CloseBuy);
     private static bool UsesLower(int selection, ScanMode mode) =>
@@ -381,8 +451,10 @@ public sealed partial class MainVm : INotifyPropertyChanged
             StatusText = $"종목 목록 불러오는 중... ({SelectedProductType})";
 
             using var api = new BinanceApi();
-            var symbols = await api.GetAllSymbolsAsync(SelectedProductType, ct);
+            var symbols = await RunScanStartupStageAsync("종목 목록 조회",
+                () => GetScanSymbolsWithTimeoutAsync(api, SelectedProductType, ct), ct);
 
+            ReportScanStartup($"종목 목록 수신: {symbols.Count}개 · 대상 선택 및 이전 화면 정리");
             symbols = ResolveScanSymbols(symbols, selectedSymbols, symbolLimit);
 
             int maxCandlesPerSymbol = tab.Granularity switch
@@ -425,7 +497,8 @@ public sealed partial class MainVm : INotifyPropertyChanged
                     symbols, bands);
 
                 scanCacheKey = ScopeScanCacheKey(scanCacheKey, selectedSymbols);
-                scanResultCache = await LoadScanResultCacheAsync(scanCacheKey, ct);
+                scanResultCache = await RunScanStartupStageAsync(DescribeScanCache(scanCacheKey),
+                    () => LoadScanResultCacheAsync(scanCacheKey, ct), ct);
                 if (scanResultCache is null && selectedSymbols is null)
                 {
                     string legacyScanCacheKey = BuildLegacyScanResultCacheKey(
@@ -445,10 +518,12 @@ public sealed partial class MainVm : INotifyPropertyChanged
                         liveRsi15Min,
                         liveRsi1Max,
                         symbols, bands);
-                    scanResultCache = await LoadScanResultCacheAsync(legacyScanCacheKey, ct);
+                    scanResultCache = await RunScanStartupStageAsync(DescribeScanCache(legacyScanCacheKey),
+                        () => LoadScanResultCacheAsync(legacyScanCacheKey, ct), ct);
                 }
                 if (scanResultCache is not null)
                 {
+                    ReportScanStartup($"스캔 캐시 검증: {scanResultCache.Rows?.Count ?? 0}행");
                     cachedScanRows = scanResultCache.Rows ?? new List<ScanResultRow>();
                     cachedScanRanges = MergeScanRanges(scanResultCache.Ranges ?? new List<CachedScanRange>());
                     cachedCompletedSymbols = new HashSet<string>(
@@ -522,6 +597,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
 
             StatusText = $"스캔 시작: {symbols.Count}개 종목, {tab.Granularity}, mode={mode}, 최소이탈={minBandBreakPct}%, Upper진입={upperEntryPct}%, 15mFirst={useFifteenFirstH4Scan}, 기간={rangeText}";
 
+            ReportScanStartup(StatusText);
             int maxConcurrency = 2;
             using var gate = new SemaphoreSlim(maxConcurrency);
 
@@ -634,7 +710,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
                     for (int i = 0; i < candles.Count; i++)
                         indexByTime[candles[i].TimeUtc] = i;
 
-                    var bb = Bollinger.Compute(candles, bbPeriod, bbK);
+                    var bb = ComputeScanBollinger(candles, bbPeriod, bbK);
                     if (bb.Count == 0) return;
 
                     var bbIndexByTime = new Dictionary<DateTime, int>(bb.Count);
@@ -1267,10 +1343,11 @@ public sealed partial class MainVm : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            StatusText = $"오류: {ex.Message}";
+            ReportScanStartup($"오류: {ex.Message}");
         }
         finally
         {
+            ScanTiming.Flush();
             _cts?.Dispose();
             _cts = null;
             RaiseCanExecChanged();
@@ -1329,8 +1406,10 @@ public sealed partial class MainVm : INotifyPropertyChanged
             StatusText = $"종목 목록 불러오는 중... ({SelectedProductType})";
 
             using var api = new BinanceApi();
-            var symbols = await api.GetAllSymbolsAsync(SelectedProductType, ct);
+            var symbols = await RunScanStartupStageAsync("종목 목록 조회",
+                () => GetScanSymbolsWithTimeoutAsync(api, SelectedProductType, ct), ct);
 
+            ReportScanStartup($"종목 목록 수신: {symbols.Count}개 · 대상 선택 및 이전 화면 정리");
             symbols = ResolveScanSymbols(symbols, selectedSymbols, symbolLimit);
 
             int maxCandlesPerSymbol = tab.Granularity switch
@@ -1373,7 +1452,8 @@ public sealed partial class MainVm : INotifyPropertyChanged
                     symbols, bands);
 
                 scanCacheKey = ScopeScanCacheKey(scanCacheKey, selectedSymbols);
-                scanResultCache = await LoadScanResultCacheAsync(scanCacheKey, ct);
+                scanResultCache = await RunScanStartupStageAsync(DescribeScanCache(scanCacheKey),
+                    () => LoadScanResultCacheAsync(scanCacheKey, ct), ct);
                 if (scanResultCache is null && selectedSymbols is null)
                 {
                     string legacyScanCacheKey = BuildLegacyScanResultCacheKey(
@@ -1393,10 +1473,12 @@ public sealed partial class MainVm : INotifyPropertyChanged
                         liveRsi15Min,
                         liveRsi1Max,
                         symbols, bands);
-                    scanResultCache = await LoadScanResultCacheAsync(legacyScanCacheKey, ct);
+                    scanResultCache = await RunScanStartupStageAsync(DescribeScanCache(legacyScanCacheKey),
+                        () => LoadScanResultCacheAsync(legacyScanCacheKey, ct), ct);
                 }
                 if (scanResultCache is not null)
                 {
+                    ReportScanStartup($"스캔 캐시 검증: {scanResultCache.Rows?.Count ?? 0}행");
                     cachedScanRows = scanResultCache.Rows ?? new List<ScanResultRow>();
                     cachedScanRanges = MergeScanRanges(scanResultCache.Ranges ?? new List<CachedScanRange>());
                     cachedCompletedSymbols = new HashSet<string>(
@@ -1470,6 +1552,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
 
             StatusText = $"스캔 시작: {symbols.Count}개 종목, {tab.Granularity}, mode={mode}, 최소이탈={minBandBreakPct}%, Upper진입={upperEntryPct}%, 15mFirst={useFifteenFirstH4Scan}, 기간={rangeText}";
 
+            ReportScanStartup(StatusText);
             int maxConcurrency = 2;
             using var gate = new SemaphoreSlim(maxConcurrency);
 
@@ -1582,7 +1665,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
                     for (int i = 0; i < candles.Count; i++)
                         indexByTime[candles[i].TimeUtc] = i;
 
-                    var bb = Bollinger.Compute(candles, bbPeriod, bbK);
+                    var bb = ComputeScanBollinger(candles, bbPeriod, bbK);
                     if (bb.Count == 0) return;
 
                     var bbIndexByTime = new Dictionary<DateTime, int>(bb.Count);
@@ -2215,10 +2298,11 @@ public sealed partial class MainVm : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            StatusText = $"오류: {ex.Message}";
+            ReportScanStartup($"오류: {ex.Message}");
         }
         finally
         {
+            ScanTiming.Flush();
             _cts?.Dispose();
             _cts = null;
             RaiseCanExecChanged();
@@ -2376,6 +2460,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
 
     private static async Task<ScanResultCacheFile?> LoadScanResultCacheAsync(string key, CancellationToken ct)
     {
+        using var timing = ScanTiming.Start("result-cache.read");
         string path = GetScanResultCachePath(key);
         if (!System.IO.File.Exists(path))
             return null;
@@ -2395,14 +2480,17 @@ public sealed partial class MainVm : INotifyPropertyChanged
             cache.SymbolLatestCandleUtc ??= new Dictionary<string, DateTime>(StringComparer.Ordinal);
             return cache;
         }
-        catch
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
         {
+            LogScanFailure(key, "cache-load", ex);
             return null;
         }
     }
 
     private static async Task SaveScanResultCacheAsync(ScanResultCacheFile cache, CancellationToken ct)
     {
+        using var timing = ScanTiming.Start("result-cache.save-including-gate");
         await ScanResultCacheLock.WaitAsync(ct);
         try
         {
@@ -2935,7 +3023,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
 
         var h4BbByTime = h4Bollinger.ToDictionary(p => p.TimeUtc);
         var rsi15m = ComputeRsi(candles15m, 14).ToDictionary(p => p.TimeUtc, p => p.Value);
-        var bb15m = Bollinger.Compute(candles15m, bbPeriod, bbK);
+        var bb15m = ComputeScanBollinger(candles15m, bbPeriod, bbK);
         var candle15ByTime = candles15m.ToDictionary(c => c.TimeUtc);
         var bestByH4Time = new Dictionary<DateTime, (DateTime Time15m, decimal BreakPct)>();
 
@@ -3079,7 +3167,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
         if (candles15m.Count < bbPeriod)
             return (null, null, null, null, null);
 
-        var bb15m = Bollinger.Compute(candles15m, bbPeriod, bbK);
+        var bb15m = ComputeScanBollinger(candles15m, bbPeriod, bbK);
         var candle15ByTime = candles15m.ToDictionary(c => c.TimeUtc);
         var rsi15m = ComputeRsi(candles15m, 14).ToDictionary(p => p.TimeUtc, p => p.Value);
         decimal? maxBreakPct = null;
@@ -3184,8 +3272,8 @@ public sealed partial class MainVm : INotifyPropertyChanged
         if (candles1m.Count <= rsiPeriod || candles15m.Count <= rsiPeriod)
             return null;
 
-        var bb1m = Bollinger.Compute(candles1m, bbPeriod, bbK).ToDictionary(p => p.TimeUtc);
-        var bb15m = Bollinger.Compute(candles15m, bbPeriod, bbK).ToDictionary(p => p.TimeUtc);
+        var bb1m = ComputeScanBollinger(candles1m, bbPeriod, bbK).ToDictionary(p => p.TimeUtc);
+        var bb15m = ComputeScanBollinger(candles15m, bbPeriod, bbK).ToDictionary(p => p.TimeUtc);
         var rsi1m = ComputeRsi(candles1m, rsiPeriod).ToDictionary(p => p.TimeUtc, p => p.Value);
         var rsi15m = ComputeRsi(candles15m, rsiPeriod).ToDictionary(p => p.TimeUtc, p => p.Value);
         var candle15ByTime = candles15m.ToDictionary(c => c.TimeUtc);
@@ -3399,12 +3487,19 @@ public sealed partial class MainVm : INotifyPropertyChanged
             long startMs = new DateTimeOffset(DateTime.SpecifyKind(cursor, DateTimeKind.Utc)).ToUnixTimeMilliseconds();
             long endMs = new DateTimeOffset(DateTime.SpecifyKind(next, DateTimeKind.Utc)).ToUnixTimeMilliseconds();
 
-            var batch = await GetHistoryCandlesCachedAsync(api, productType, symbol, granularity, startMs, endMs, limit, ct);
-            foreach (var candle in batch)
+            var batch = await GetHistoryCandlesCachedResultAsync(api, productType, symbol, granularity, startMs, endMs, limit, ct);
+            foreach (var candle in batch.Candles)
                 map[candle.TimeUtc] = candle;
 
             cursor = next;
-            await Task.Delay(30, ct);
+            if (batch.FromCache)
+            {
+                ct.ThrowIfCancellationRequested();
+                await Task.Yield();
+                ct.ThrowIfCancellationRequested();
+            }
+            else
+                await Task.Delay(30, ct);
         }
 
         return map.Values.OrderBy(c => c.TimeUtc).ToList();
@@ -3498,7 +3593,10 @@ public sealed partial class MainVm : INotifyPropertyChanged
             lock (CandleCacheLock)
             {
                 if (CandleMemoryCache.TryGetValue(key, out var cached))
+                {
+                    using var timing = ScanTiming.Start("candle-cache.memory-copy");
                     return new CandleCacheResult(cached.ToList(), true);
+                }
             }
 
             if (System.IO.File.Exists(path) && BinanceCandleCachePolicy.IsFinalSnapshot(
@@ -3506,6 +3604,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
             {
                 try
                 {
+                    using var timing = ScanTiming.Start("candle-cache.disk-read");
                     await using var readStream = System.IO.File.OpenRead(path);
                     var fileCached = await JsonSerializer.DeserializeAsync<List<Candle>>(readStream, CandleCacheJsonOptions, ct);
                     if (fileCached is not null)
@@ -3524,7 +3623,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
             }
         }
 
-        var fresh = await api.GetHistoryCandlesAsync(productType, symbol, granularity, startMs, endMs, limit, ct);
+        var fresh = await ScanTiming.MeasureAsync("candle-api.including-rate-limit-retries", () => api.GetHistoryCandlesAsync(productType, symbol, granularity, startMs, endMs, limit, ct));
         fresh.Sort((a, b) => a.TimeUtc.CompareTo(b.TimeUtc));
 
         if (!allowCache || !BinanceCandleCachePolicy.IsFinalSnapshot(DateTime.UtcNow, endMs, GetGranularityDuration(granularity)))
@@ -3538,6 +3637,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
 
         try
         {
+            using var timing = ScanTiming.Start("candle-cache.disk-write");
             System.IO.Directory.CreateDirectory(CandleCacheDirectory);
             await using var writeStream = System.IO.File.Create(path);
             await JsonSerializer.SerializeAsync(writeStream, fresh, CandleCacheJsonOptions, ct);
@@ -3621,7 +3721,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
             return (null, null);
 
         var rsi = ComputeRsi(candles1m, rsiPeriod);
-        var bb1m = Bollinger.Compute(candles1m, bbPeriod, bbK);
+        var bb1m = ComputeScanBollinger(candles1m, bbPeriod, bbK);
         var candle1mByTime = candles1m.ToDictionary(c => c.TimeUtc);
         DateTime targetEndUtc = fifteenMinCandleTimeUtc.AddMinutes(15);
         decimal? rsiMin = null;
@@ -3734,7 +3834,7 @@ public sealed partial class MainVm : INotifyPropertyChanged
             };
 
             h4Window.Add(currentPartial);
-            var bb = Bollinger.Compute(h4Window, bbPeriod, bbK).LastOrDefault();
+            var bb = ComputeScanBollinger(h4Window, bbPeriod, bbK).LastOrDefault();
             h4Window.RemoveAt(h4Window.Count - 1);
 
             if (bb is null || bb.Upper <= 0m)
@@ -3751,8 +3851,15 @@ public sealed partial class MainVm : INotifyPropertyChanged
         return found;
     }
 
+    private static List<BollingerPoint> ComputeScanBollinger(IReadOnlyList<Candle> candles, int period, decimal k)
+    {
+        using var timing = ScanTiming.Start("indicator.bollinger");
+        return Bollinger.Compute(candles, period, k);
+    }
+
     private static List<(DateTime TimeUtc, decimal Value)> ComputeRsi(IReadOnlyList<Candle> candles, int period)
     {
+        using var timing = ScanTiming.Start("indicator.rsi");
         var result = new List<(DateTime TimeUtc, decimal Value)>();
         if (candles.Count <= period)
             return result;
