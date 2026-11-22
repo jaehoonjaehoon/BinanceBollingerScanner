@@ -856,7 +856,7 @@ public sealed class ResultExtractionWindow : Window
         _minBandBreakText.Text = "-2";
         _maxH4BreakText.Text = "20";
         _minH4RsiText.Text = "0";
-        _maxH4RsiText.Text = "95";
+        _maxH4RsiText.Text = "90";
         _entryBreakText.Text = "-2";
         _minH4ElapsedMinutesText.Text = "0";
         _minH4RecentFifteenBreakCountText.Text = "0";
@@ -865,6 +865,7 @@ public sealed class ResultExtractionWindow : Window
         _oneMinFilterModeCombo.SelectedIndex = 0;
         _minOneMinBreakText.Text = "5";
         _minCurrentFifteenRsiText.Text = "75";
+        _minPrevFifteenRsiText.Text = "60";
         _useFifteenGapFilterCheck.IsChecked = true;
         _minFifteenGapText.Text = "6";
         _useFifteenGapMaxFilterCheck.IsChecked = true;
@@ -1062,7 +1063,9 @@ public sealed class ResultExtractionWindow : Window
         _useFifteenBodyMinFilterCheck.IsChecked = true;
         _minFifteenBodyText.Text = "1";
         _useFifteenBodyFilterCheck.IsChecked = true;
-        _maxFifteenBodyText.Text = "20";
+        _maxFifteenBodyText.Text = "6";
+        _useFifteenGapFilterCheck.IsChecked = true;
+        _minFifteenGapText.Text = "0";
         _initialCapitalText.Text = "10000000";
         _targetTpText.Text = "0";
         _stopLossPctText.Text = "75";
@@ -1291,7 +1294,7 @@ public sealed class ResultExtractionWindow : Window
 
         ApplyQuickFifthShortPreset();
         _minBandBreakText.Text = "4";
-        _maxH4BreakText.Text = "9";
+        _maxH4BreakText.Text = "8.5";
         _minH4RsiText.Text = "75";
         _minFifteenBreakText.Text = "3";
         _usePrevFifteenBreakCheck.IsChecked = true;
@@ -1305,8 +1308,8 @@ public sealed class ResultExtractionWindow : Window
         _maxCurrentH4LowMiddleDistancePctText.Text = "25";
         _minD1BreakText.Text = "3";
         _maxFifteenBodyText.Text = "5";
-        _useFifteenBodyMinFilterCheck.IsChecked = false;
-        _minFifteenBodyText.Text = "0";
+        _useFifteenBodyMinFilterCheck.IsChecked = true;
+        _minFifteenBodyText.Text = "0.3";
         _minFifteenGapText.Text = "2";
         _useFifteenGapMaxFilterCheck.IsChecked = false;
         _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
@@ -1320,7 +1323,7 @@ public sealed class ResultExtractionWindow : Window
             return;
 
         ApplyQuickFifthShortPreset();
-        _maxCurrentFifteenRsiText.Text = "94";
+        _maxCurrentFifteenRsiText.Text = "92";
         _minBandBreakText.Text = "-1";
         _entryBreakText.Text = "-1";
         _maxH4BreakText.Text = "9";
@@ -2134,6 +2137,7 @@ public sealed class ResultExtractionWindow : Window
     private void ApplyQuickVer7ShortPreset()
     {
         ClearEntryFilters();
+        _minPrevFifteenRsiText.Text = "70";
         _primaryEntryFrameCombo.SelectedIndex = 0;
         _primaryEntryBandCombo.SelectedIndex = 1;
         _minFifteenBreakText.Text = "3";
