@@ -24,7 +24,8 @@ public sealed class ResultExtractionWindow : Window
     private readonly ProductType _productType;
     private readonly bool _isLong;
     private readonly ComboBox _primaryEntryBandCombo = new() { Width = 150 };
-    private readonly Button _quickThreeMinuteDownButton = new() { Content = "3m down", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickThreeMinuteDownButton = new() { Content = "15_40", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickFifteen40LcButton = new() { Content = "15_40_lc", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _quickVer7ShortButton = new() { Content = "15m ver7", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _temporarySaveButton = new() { Content = "임시저장", Height = 26, Margin = new Thickness(8, 0, 0, 0) };
     private readonly Button _temporaryLoadButton = new() { Content = "임시저장 불러오기", Height = 26, Margin = new Thickness(8, 0, 0, 0) };
@@ -465,6 +466,7 @@ public sealed class ResultExtractionWindow : Window
         _quickBeforeShortButton.Click += (_, _) => ApplyQuickBeforeShortPreset();
         _quickVer6ShortButton.Click += (_, _) => ApplyQuickVer6ShortPreset();
         _quickThreeMinuteDownButton.Click += (_, _) => ApplyQuickThreeMinuteDownPreset();
+        _quickFifteen40LcButton.Click += (_, _) => ApplyQuickFifteen40LcPreset();
         _quickVer7ShortButton.Click += (_, _) => ApplyQuickVer7ShortPreset();
         _clearEntryFiltersButton.Click += (_, _) => ClearEntryFilters();
         _temporarySaveButton.Click += (_, _) => SaveTemporarySettings();
@@ -508,6 +510,7 @@ public sealed class ResultExtractionWindow : Window
             _quickVer6ShortButton.Visibility = Visibility.Collapsed;
             _quickVer7ShortButton.Visibility = Visibility.Collapsed;
             _quickThreeMinuteDownButton.Visibility = Visibility.Collapsed;
+            _quickFifteen40LcButton.Visibility = Visibility.Collapsed;
             _quickLongTrendButton.Visibility = Visibility.Visible;
             _quickBtcEthLong1Button.Visibility = Visibility.Visible;
         }
@@ -545,7 +548,8 @@ public sealed class ResultExtractionWindow : Window
             _quickOneMinuteShortButton,
             _quickOneHourShortButton,
             _quickFourteenBreakShortButton,
-            _quickThreeMinuteDownButton),
+            _quickThreeMinuteDownButton,
+            _quickFifteen40LcButton),
             Row(_quickBtcEthLong1Button, _quickBtcEth1Button, _quickBtcEth2Button, _quickBtcEth3Button, _quickBtcEth4Button, _quickBtcEth5Button, _quickBtcEth6Button, _quickBtcEth7Button),
             Row(_quickBtcEthBtm1Button)));
 
@@ -883,7 +887,9 @@ public sealed class ResultExtractionWindow : Window
         ApplyQuickH4ExtremeShortChecks();
         _minBandBreakText.Text = "4";
         _minH4RsiText.Text = "78";
-        _maxH4BreakText.Text = "13";
+        _maxH4RsiText.Text = "88";
+        _minCurrentFifteenRsiText.Text = "0";
+        _maxH4BreakText.Text = "10";
         _entryBreakText.Text = "-2";
         _minH4ElapsedMinutesText.Text = "0";
         _minH4RecentFifteenBreakCountText.Text = "0";
@@ -1049,7 +1055,9 @@ public sealed class ResultExtractionWindow : Window
         _fifteenHighReapproachPctText.Text = "0";
         _useFifteenRsiWeakeningCheck.IsChecked = false;
         _useD1BreakFilterCheck.IsChecked = false;
-        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = true;
+        _weeklyNoBollingerFifteenBreakText.Text = "9";
+        _weeklyLowerBreakFifteenBreakText.Text = "8";
         _useAverageIndicatorLogCheck.IsChecked = false;
         _useAverageIndicatorFilterCheck.IsChecked = false;
         _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
@@ -1282,7 +1290,9 @@ public sealed class ResultExtractionWindow : Window
         _minFifteenGapText.Text = "4";
         _useFifteenGapMaxFilterCheck.IsChecked = true;
         _maxFifteenGapText.Text = "7";
-        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = true;
+        _weeklyNoBollingerFifteenBreakText.Text = "9";
+        _weeklyLowerBreakFifteenBreakText.Text = "8";
         _useAverageIndicatorLogCheck.IsChecked = false;
         _useAverageIndicatorFilterCheck.IsChecked = false;
     }
@@ -1312,7 +1322,9 @@ public sealed class ResultExtractionWindow : Window
         _minFifteenBodyText.Text = "0.3";
         _minFifteenGapText.Text = "2";
         _useFifteenGapMaxFilterCheck.IsChecked = false;
-        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = true;
+        _weeklyNoBollingerFifteenBreakText.Text = "9";
+        _weeklyLowerBreakFifteenBreakText.Text = "8";
         _useAverageIndicatorLogCheck.IsChecked = false;
         _useAverageIndicatorFilterCheck.IsChecked = false;
     }
@@ -2104,13 +2116,25 @@ public sealed class ResultExtractionWindow : Window
     private void ApplyQuickThreeMinuteDownPreset()
     {
         ClearEntryFilters();
-        _primaryEntryFrameCombo.SelectedIndex = 2;
-        _primaryEntryBandCombo.SelectedIndex = 0;
-        _minFifteenBreakText.Text = "1";
-        _minBandBreakText.Text = "5";
-        _entryBreakText.Text = "5";
-        _maxH4BreakText.Text = "13";
-        _minPrevFifteenRsiText.Text = "60";
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = true;
+        _weeklyNoBollingerFifteenBreakText.Text = "9";
+        _weeklyLowerBreakFifteenBreakText.Text = "8";
+        _primaryEntryFrameCombo.SelectedIndex = 0;
+        _primaryEntryBandCombo.SelectedIndex = 1;
+        _minFifteenBreakText.Text = "6";
+        _minBandBreakText.Text = "-20";
+        _entryBreakText.Text = "-20";
+        _maxH4BreakText.Text = "8";
+        _minPrevFifteenRsiText.Text = "72";
+        _maxCurrentFifteenRsiText.Text = "87";
+        _minH4RsiText.Text = "75";
+        _maxH4RsiText.Text = "85";
+        _useFifteenBodyFilterCheck.IsChecked = true;
+        _maxFifteenBodyText.Text = "8.5";
+        _useFifteenGapFilterCheck.IsChecked = true;
+        _minFifteenGapText.Text = "5.5";
+        _useFifteenGapMaxFilterCheck.IsChecked = true;
+        _maxFifteenGapText.Text = "7";
         _skipStoredBreakPrefilterCheck.IsChecked = false;
         _ignoreH4InMaxCheck.IsChecked = false;
         _initialCapitalText.Text = "10000000";
@@ -2126,7 +2150,7 @@ public sealed class ResultExtractionWindow : Window
         _trailMaPeriodText.Text = "20";
         _trailMaConditionCombo.SelectedIndex = 1;
         _useStopLossCheck.IsChecked = true;
-        _stopLossPctText.Text = "75";
+        _stopLossPctText.Text = "40";
         _maxHoldingDaysText.Text = "2";
         _useEarlyFifteenStopCheck.IsChecked = false;
         _useAverageIndicatorLogCheck.IsChecked = false;
@@ -2134,9 +2158,42 @@ public sealed class ResultExtractionWindow : Window
         _stopOnDieCheck.IsChecked = true;
     }
 
+    private void ApplyQuickFifteen40LcPreset()
+    {
+        ApplyQuickThreeMinuteDownPreset();
+        _minBandBreakText.Text = "4";
+        _entryBreakText.Text = "4";
+        _maxH4BreakText.Text = "13";
+        _minPrevFifteenRsiText.Text = "0";
+        _minCurrentFifteenRsiText.Text = "86";
+        _maxCurrentFifteenRsiText.Text = "100";
+        _minH4RsiText.Text = "84";
+        _maxH4RsiText.Text = "0";
+        _maxRsiText.Text = "0";
+        _oneMinRsiDirectionCombo.SelectedIndex = 1;
+        _upperRsiText.Text = "0";
+        _useFifteenMinuteBreakMaxFilterCheck.IsChecked = true;
+        _maxFifteenMinuteBreakFilterText.Text = "12";
+        _useCurrentH4LowMiddleDistanceFilterCheck.IsChecked = true;
+        _minCurrentH4LowMiddleDistancePctText.Text = "5";
+        _useCurrentH4LowMiddleDistanceMaxFilterCheck.IsChecked = true;
+        _maxCurrentH4LowMiddleDistancePctText.Text = "25";
+        _useD1BreakFilterCheck.IsChecked = true;
+        _minD1BreakText.Text = "2";
+        _maxFifteenBodyText.Text = "9";
+        _minFifteenGapText.Text = "3.5";
+        _maxFifteenGapText.Text = "5.5";
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = true;
+        _weeklyNoBollingerFifteenBreakText.Text = "9";
+        _weeklyLowerBreakFifteenBreakText.Text = "8";
+    }
+
     private void ApplyQuickVer7ShortPreset()
     {
         ClearEntryFilters();
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = true;
+        _weeklyNoBollingerFifteenBreakText.Text = "9";
+        _weeklyLowerBreakFifteenBreakText.Text = "8";
         _minPrevFifteenRsiText.Text = "70";
         _primaryEntryFrameCombo.SelectedIndex = 0;
         _primaryEntryBandCombo.SelectedIndex = 1;
@@ -3772,6 +3829,8 @@ public sealed class ResultExtractionWindow : Window
             sb.AppendLine($"1시간 Body 필터: {(useH1BodyFilter && maxH1BodyPct > 0m ? $"{maxH1BodyPct:0.####}% 이하" : "사용 안 함")}");
             sb.AppendLine($"4시간 Body 필터: {(useH4BodyFilter && maxH4BodyPct > 0m ? $"{maxH4BodyPct:0.####}% 이하" : "사용 안 함")}");
             sb.AppendLine($"주봉 15m 보정: {(useWeeklyRiskFifteenAdjust ? $"사용, 주봉없음 {weeklyNoBollingerFifteenBreak:0.####}%, 주봉하단 {weeklyLowerBreakFifteenBreak:0.####}%" : "사용 안 함")}");
+            if (useWeeklyRiskFifteenAdjust)
+                sb.AppendLine("W1 model: candidate-price-v1 (completed minutes + current open + candidate; no current-minute final H/L/C)");
             sb.AppendLine($"H4미돌파 15m 보정: {(useH4NotCrossedFifteenAdjust ? $"사용, {h4NotCrossedFifteenBreak:0.####}%" : "사용 안 함")}");
             sb.AppendLine($"H4중단 15m 보정: {(useH4MiddleFifteenAdjust ? $"사용, 중단아래 {h4MiddleBelowFifteenBreak:0.####}%" : "사용 안 함")}");
             sb.AppendLine($"현재H4 중단근처 15m RSI 보정: {(useH4CurrentMiddleBelowFifteenRsiAdjust && h4CurrentMiddleBelowMaxFifteenRsi > 0m ? $"사용, 근접 {h4MiddleNearFifteenRsiPct:0.####}%, RSI최대 {h4CurrentMiddleBelowMaxFifteenRsi:0.####}" : "사용 안 함")}");
@@ -4596,7 +4655,7 @@ public sealed class ResultExtractionWindow : Window
         return string.Join("/", values);
     }
 
-    private async Task<WeeklyRiskState> GetWeeklyRiskStateAsync(
+    private async Task<Func<decimal, WeeklyRiskState>> GetWeeklyRiskEvaluatorAsync(
         BinanceApi api,
         string symbol,
         DateTime entryTimeUtc,
@@ -4606,7 +4665,6 @@ public sealed class ResultExtractionWindow : Window
         CancellationToken ct)
     {
         DateTime weekStartUtc = FloorToWeekUtc(entryTimeUtc);
-        DateTime current1mTimeUtc = entryTimeUtc.AddMinutes(-1);
         string cacheKey = $"{symbol}_{weekStartUtc:yyyyMMddHHmm}";
 
         if (!weeklyCandlesCache.TryGetValue(cacheKey, out var weeklyCandles))
@@ -4617,46 +4675,57 @@ public sealed class ResultExtractionWindow : Window
             weeklyCandlesCache[cacheKey] = weeklyCandles;
         }
 
-        var weeklyBbByTime = Bollinger.Compute(weeklyCandles, 20, 2m).ToDictionary(p => p.TimeUtc);
+        if (!weeklyOneMinuteCache.TryGetValue(cacheKey, out var weekOneMinutes))
+        {
+            weekOneMinutes = await LoadCandlesAsync(api, symbol, Granularity.m1,
+                weekStartUtc, weekStartUtc.AddDays(7).AddMinutes(1), progress, ct);
+            weeklyOneMinuteCache[cacheKey] = weekOneMinutes;
+        }
+
+        return BuildWeeklyRiskEvaluator(weeklyCandles, weekOneMinutes, weekStartUtc, entryTimeUtc, _isLong);
+    }
+
+    private static Func<decimal, WeeklyRiskState> BuildWeeklyRiskEvaluator(
+        IReadOnlyList<Candle> weeklyCandles, IReadOnlyList<Candle> weekOneMinutes,
+        DateTime weekStartUtc, DateTime entryTimeUtc, bool isLong)
+    {
+        // Freeze completed history once per minute; only the candidate close varies during probing.
+        var completed = weeklyCandles.Where(c => c.TimeUtc < weekStartUtc).OrderBy(c => c.TimeUtc).ToList();
+        var weeklyBbByTime = Bollinger.Compute(completed, 20, 2m).ToDictionary(p => p.TimeUtc);
         var prevWeek = weeklyCandles
             .Where(c => c.TimeUtc < weekStartUtc)
             .OrderByDescending(c => c.TimeUtc)
             .FirstOrDefault();
 
         if (prevWeek is null || !weeklyBbByTime.TryGetValue(prevWeek.TimeUtc, out var prevWeekBb))
-            return new WeeklyRiskState(false, false, false);
+            return _ => new WeeklyRiskState(false, false, false);
 
-        if (!weeklyOneMinuteCache.TryGetValue(cacheKey, out var weekOneMinutes))
+        var currentMinute = weekOneMinutes.FirstOrDefault(c => c.TimeUtc == entryTimeUtc);
+        if (currentMinute is null)
+            return _ => new WeeklyRiskState(false, false, false);
+        decimal high = currentMinute.Open, low = currentMinute.Open;
+        foreach (var minute in weekOneMinutes)
         {
-            weekOneMinutes = await LoadCandlesAsync(
-                api,
-                symbol,
-                Granularity.m1,
-                weekStartUtc,
-                weekStartUtc.AddDays(7).AddMinutes(1),
-                progress,
-                ct);
-            weeklyOneMinuteCache[cacheKey] = weekOneMinutes;
+            if (minute.TimeUtc < weekStartUtc || minute.TimeUtc >= entryTimeUtc)
+                continue;
+            high = Math.Max(high, minute.High);
+            low = Math.Min(low, minute.Low);
         }
-
-        var currentWeekBb = BuildRealtimeHigherBollinger(weeklyCandles, weekOneMinutes, weekStartUtc, current1mTimeUtc);
-        if (currentWeekBb is null || GetBreakBand(currentWeekBb, _isLong) <= 0m)
-            return new WeeklyRiskState(false, false, false);
-
-        var currentWeekOneMinutes = weekOneMinutes
-            .Where(c => c.TimeUtc >= weekStartUtc && c.TimeUtc <= current1mTimeUtc)
-            .ToList();
-
-        if (currentWeekOneMinutes.Count == 0)
-            return new WeeklyRiskState(false, false, false);
-
-        bool prevRiskSideBand = _isLong
+        var previous = completed.TakeLast(19).ToArray();
+        bool prevRiskSideBand = isLong
             ? prevWeek.High > prevWeekBb.Upper
             : prevWeek.Low < prevWeekBb.Lower;
-        bool currentRiskSideBand = _isLong
-            ? currentWeekOneMinutes.Max(c => c.High) > currentWeekBb.Upper
-            : currentWeekOneMinutes.Min(c => c.Low) < currentWeekBb.Lower;
-        return new WeeklyRiskState(true, prevRiskSideBand, currentRiskSideBand);
+        return price =>
+        {
+            if (price <= 0m)
+                return new WeeklyRiskState(false, false, false);
+            var partial = new Candle { TimeUtc = weekStartUtc, Close = price };
+            var bb = Bollinger.Compute(previous.Append(partial).ToList(), 20, 2m).LastOrDefault();
+            if (bb is null || GetBreakBand(bb, isLong) <= 0m)
+                return new WeeklyRiskState(false, false, false);
+            bool currentRisk = isLong ? Math.Max(high, price) > bb.Upper : Math.Min(low, price) < bb.Lower;
+            return new WeeklyRiskState(true, prevRiskSideBand, currentRisk);
+        };
     }
 
     private async Task<decimal?> GetCustom2LowerBandForceRequiredAsync(
@@ -4897,7 +4966,7 @@ public sealed class ResultExtractionWindow : Window
             bool hasSignal = row.EntrySignalTimeUtc.HasValue && row.EntrySignalPrice.HasValue;
             if (!hasSignal || signalPrice is null || signalPrice <= 0m)
                 return new EntryDecision(signalPrice, signalTime, false, "Missing saved 1m signal");
-            if (!closeMa20Filter.Enabled && fifteenLowLineMask == 0 &&
+            if (!useWeeklyRiskFifteenAdjust && !closeMa20Filter.Enabled && fifteenLowLineMask == 0 &&
                 !useCurrentH4LowMiddleDistanceFilter && !useCurrentH4LowMiddleDistanceMaxFilter &&
                 !useCurrentH4Ma10MiddleDistanceFilter && !useCurrentH4Ma10MiddleDistanceMaxFilter)
                 return new EntryDecision(signalPrice, signalTime, true, "Saved 1m signal");
@@ -5444,6 +5513,18 @@ public sealed class ResultExtractionWindow : Window
         {
             decimal signalPrice = row.EntrySignalPrice!.Value;
             DateTime signalTime = row.EntrySignalTimeUtc!.Value;
+            if (useWeeklyRiskFifteenAdjust)
+            {
+                var evaluate = await GetWeeklyRiskEvaluatorAsync(api, row.Symbol, signalTime,
+                    weeklyRiskCandlesCache, weeklyRiskOneMinuteCache, progress, ct);
+                var risk = evaluate(signalPrice);
+                decimal minimum = !risk.HasBollinger ? Math.Max(minFifteenBreak, weeklyNoBollingerFifteenBreak)
+                    : risk.PrevBelowLower || risk.CurrentBelowLower ? Math.Max(minFifteenBreak, weeklyLowerBreakFifteenBreak)
+                    : minFifteenBreak;
+                if (!PassPrimaryEntryAtPrice(candles15m, candles1m, primaryEntryFrameMinutes,
+                    signalTime, signalPrice, minimum, primaryEntryUsesLowerBand))
+                    return new EntryDecision(signalPrice, signalTime, false, "Saved 1m signal: weekly candidate-price filter rejected");
+            }
             if (!PassCloseMa20(signalPrice, signalTime))
                 return new EntryDecision(null, signalTime, false, "Saved 1m signal: CloseMA20 rejected (range/history)");
             if (!PassFifteenLowLineFilter(candles15m, candles1m, FloorToMinutes(signalTime, 15),
@@ -5652,9 +5733,10 @@ public sealed class ResultExtractionWindow : Window
 
             decimal effectiveMinFifteenBreak = minFifteenBreak;
             string weeklyAdjustInfo = string.Empty;
+            Func<decimal, WeeklyRiskState>? weeklyRiskAtPrice = null;
             if (useWeeklyRiskFifteenAdjust)
             {
-                var weeklyRisk = await GetWeeklyRiskStateAsync(
+                weeklyRiskAtPrice = await GetWeeklyRiskEvaluatorAsync(
                     api,
                     row.Symbol,
                     candle.TimeUtc,
@@ -5663,20 +5745,30 @@ public sealed class ResultExtractionWindow : Window
                     progress,
                     ct);
 
+            }
+
+            decimal WeeklyMinBreakAtPrice(decimal price, out string debug)
+            {
+                debug = string.Empty;
+                if (weeklyRiskAtPrice is null)
+                    return effectiveMinFifteenBreak;
+                var weeklyRisk = weeklyRiskAtPrice(price);
+                decimal minimum = effectiveMinFifteenBreak;
                 if (!weeklyRisk.HasBollinger)
                 {
-                    effectiveMinFifteenBreak = Math.Max(effectiveMinFifteenBreak, weeklyNoBollingerFifteenBreak);
-                    weeklyAdjustInfo = $", W15Adj=NoBB->{Format(effectiveMinFifteenBreak)}";
+                    minimum = Math.Max(minimum, weeklyNoBollingerFifteenBreak);
+                    debug = $", W15Adj=NoBB->{Format(minimum)}";
                 }
                 else if (weeklyRisk.PrevBelowLower || weeklyRisk.CurrentBelowLower)
                 {
-                    effectiveMinFifteenBreak = Math.Max(effectiveMinFifteenBreak, weeklyLowerBreakFifteenBreak);
-                    weeklyAdjustInfo = $", W15Adj=Lower({weeklyRisk.PrevBelowLower}/{weeklyRisk.CurrentBelowLower})->{Format(effectiveMinFifteenBreak)}";
+                    minimum = Math.Max(minimum, weeklyLowerBreakFifteenBreak);
+                    debug = $", W15Adj=Lower({weeklyRisk.PrevBelowLower}/{weeklyRisk.CurrentBelowLower})->{Format(minimum)}";
                 }
                 else
                 {
-                    weeklyAdjustInfo = $", W15Adj=OK->{Format(effectiveMinFifteenBreak)}";
+                    debug = $", W15Adj=OK->{Format(minimum)}";
                 }
+                return minimum;
             }
             string h4NotCrossedAdjustInfo = string.Empty;
             if (h4NotCrossedThisMinute && useH4NotCrossedFifteenAdjust)
@@ -5931,7 +6023,7 @@ public sealed class ResultExtractionWindow : Window
             (decimal MinBreak, decimal MaxRsi) H4MiddleLimitsAtPrice(decimal price)
             {
                 var state = GetH4MiddleState(candlesH4, candles1m, candle.TimeUtc, _isLong, price);
-                return GetH4MiddleAdjustedLimits(state, effectiveMinFifteenBreak, maxCurrentFifteenRsi,
+return GetH4MiddleAdjustedLimits(state, WeeklyMinBreakAtPrice(price, out _), maxCurrentFifteenRsi,
                     useH4MiddleFifteenAdjust, h4MiddleBelowFifteenBreak,
                     useH4CurrentMiddleBelowFifteenRsiAdjust, h4CurrentMiddleBelowMaxFifteenRsi,
                     h4MiddleNearFifteenRsiPct, _isLong);
@@ -5939,7 +6031,7 @@ public sealed class ResultExtractionWindow : Window
 
             bool PassH4MiddleBreakAtPrice(decimal price, decimal minBreak, BollingerPoint current15Bb)
             {
-                if (!useH4MiddleFifteenAdjust || minBreak <= effectiveMinFifteenBreak)
+if ((!useH4MiddleFifteenAdjust && !useWeeklyRiskFifteenAdjust) || minBreak <= effectiveMinFifteenBreak)
                     return true;
                 if (entryTimingMode is 1 or 2)
                 {
@@ -6492,6 +6584,7 @@ public sealed class ResultExtractionWindow : Window
                 string custom15Info = $"{customLabel}15=({cond15_0})";
                 if (!PassCurrentH4LowMiddleDistanceForEntry(customRequired, candle.TimeUtc, out h4MiddleDistanceInfo))
                     continue;
+                WeeklyMinBreakAtPrice(customRequired, out weeklyAdjustInfo);
                 return new EntryDecision(
                     customRequired,
                     candle.TimeUtc,
@@ -6554,6 +6647,7 @@ public sealed class ResultExtractionWindow : Window
             if (searchedNormalEntry is not null)
             {
                 decimal searchedPrice = searchedNormalEntry.Value.Price;
+                WeeklyMinBreakAtPrice(searchedPrice, out weeklyAdjustInfo);
                 if (!PassCloseMa20(searchedPrice, candle.TimeUtc))
                     continue;
                 if (hasAlternatePrimaryBand)
@@ -6745,6 +6839,7 @@ public sealed class ResultExtractionWindow : Window
 
                 if (!PassCurrentH4LowMiddleDistanceForEntry(requiredPrice, candle.TimeUtc, out h4MiddleDistanceInfo))
                     continue;
+                WeeklyMinBreakAtPrice(requiredPrice, out weeklyAdjustInfo);
                 string trend15Info = BuildFifteenTrendDebug(candles15m, candles15mByTime, bb15m, candles1m, time15m, candle.TimeUtc, requiredPrice, _isLong);
                 string framesInfo = await BuildFramesDebugAsync(api, row.Symbol, candles1m, requiredPrice, candle.TimeUtc, d1CalculationMode, progress, ct);
                 string extraDebugInfo = await BuildEntryExtraDebugAsync(api, row.Symbol, candles1m, candles15m, bb15m, candlesH4, time15m, requiredPrice, candle.TimeUtc, useAverageIndicatorLog, averageIndicatorLookback, progress, ct);
