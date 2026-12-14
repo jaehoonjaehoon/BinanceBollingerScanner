@@ -26,6 +26,8 @@ public sealed class ResultExtractionWindow : Window
     private readonly ComboBox _primaryEntryBandCombo = new() { Width = 150 };
     private readonly Button _quickThreeMinuteDownButton = new() { Content = "15_40", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _quickFifteen40LcButton = new() { Content = "15_40_lc", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickFifteen60Button = new() { Content = "1560", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _quickDoubleFifteenButton = new() { Content = "15101510", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _quickVer7ShortButton = new() { Content = "15m ver7", Width = 120, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _temporarySaveButton = new() { Content = "임시저장", Height = 26, Margin = new Thickness(8, 0, 0, 0) };
     private readonly Button _temporaryLoadButton = new() { Content = "임시저장 불러오기", Height = 26, Margin = new Thickness(8, 0, 0, 0) };
@@ -467,6 +469,8 @@ public sealed class ResultExtractionWindow : Window
         _quickVer6ShortButton.Click += (_, _) => ApplyQuickVer6ShortPreset();
         _quickThreeMinuteDownButton.Click += (_, _) => ApplyQuickThreeMinuteDownPreset();
         _quickFifteen40LcButton.Click += (_, _) => ApplyQuickFifteen40LcPreset();
+        _quickFifteen60Button.Click += (_, _) => ApplyQuickFifteen60Preset();
+        _quickDoubleFifteenButton.Click += (_, _) => ApplyQuickDoubleFifteenPreset();
         _quickVer7ShortButton.Click += (_, _) => ApplyQuickVer7ShortPreset();
         _clearEntryFiltersButton.Click += (_, _) => ClearEntryFilters();
         _temporarySaveButton.Click += (_, _) => SaveTemporarySettings();
@@ -511,6 +515,8 @@ public sealed class ResultExtractionWindow : Window
             _quickVer7ShortButton.Visibility = Visibility.Collapsed;
             _quickThreeMinuteDownButton.Visibility = Visibility.Collapsed;
             _quickFifteen40LcButton.Visibility = Visibility.Collapsed;
+            _quickFifteen60Button.Visibility = Visibility.Collapsed;
+            _quickDoubleFifteenButton.Visibility = Visibility.Collapsed;
             _quickLongTrendButton.Visibility = Visibility.Visible;
             _quickBtcEthLong1Button.Visibility = Visibility.Visible;
         }
@@ -549,7 +555,9 @@ public sealed class ResultExtractionWindow : Window
             _quickOneHourShortButton,
             _quickFourteenBreakShortButton,
             _quickThreeMinuteDownButton,
-            _quickFifteen40LcButton),
+            _quickFifteen40LcButton,
+            _quickFifteen60Button,
+            _quickDoubleFifteenButton),
             Row(_quickBtcEthLong1Button, _quickBtcEth1Button, _quickBtcEth2Button, _quickBtcEth3Button, _quickBtcEth4Button, _quickBtcEth5Button, _quickBtcEth6Button, _quickBtcEth7Button),
             Row(_quickBtcEthBtm1Button)));
 
@@ -2156,6 +2164,68 @@ public sealed class ResultExtractionWindow : Window
         _useAverageIndicatorLogCheck.IsChecked = false;
         _allowMaxReEntryCheck.IsChecked = true;
         _stopOnDieCheck.IsChecked = true;
+    }
+
+    private void ApplyQuickDoubleFifteenPreset()
+    {
+        ClearEntryFilters();
+        _primaryEntryFrameCombo.SelectedIndex = 0;
+        _primaryEntryBandCombo.SelectedIndex = 1;
+        _minFifteenBreakText.Text = "10";
+        _usePrevFifteenBreakCheck.IsChecked = true;
+        _minPrevFifteenBreakText.Text = "10";
+        _maxCurrentFifteenRsiText.Text = "93.5";
+        _useH1BreakFilterCheck.IsChecked = true;
+        _minH1BreakText.Text = "11";
+        _minBandBreakText.Text = "-200";
+        _entryBreakText.Text = "-200";
+        _maxH4BreakText.Text = "23";
+        _minH4RsiText.Text = "80";
+        _maxH4RsiText.Text = "94";
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _skipStoredBreakPrefilterCheck.IsChecked = false;
+        _ignoreH4InMaxCheck.IsChecked = false;
+        _initialCapitalText.Text = "10000000";
+        _interestModeCombo.SelectedIndex = 0;
+        _entryDivisorText.Text = "20";
+        _leverageText.Text = "10";
+        _maxConcurrentPositionsText.Text = "3";
+        _duplicateModeCombo.SelectedIndex = 0;
+        _targetTpText.Text = "0";
+        _exitModeCombo.SelectedIndex = 1;
+        _trailMinProfitText.Text = "1";
+        _trailStopText.Text = "3";
+        _trailMaPeriodText.Text = "20";
+        _trailMaConditionCombo.SelectedIndex = 1;
+        _useStopLossCheck.IsChecked = true;
+        _stopLossPctText.Text = "75";
+        _maxHoldingDaysText.Text = "2";
+        _useEarlyFifteenStopCheck.IsChecked = false;
+        _allowMaxReEntryCheck.IsChecked = true;
+        _stopOnDieCheck.IsChecked = true;
+    }
+
+    private void ApplyQuickFifteen60Preset()
+    {
+        ApplyQuickThreeMinuteDownPreset();
+        _useWeeklyRiskFifteenAdjustCheck.IsChecked = false;
+        _minFifteenBreakText.Text = "9.7";
+        _minBandBreakText.Text = "7";
+        _entryBreakText.Text = "7";
+        _maxH4BreakText.Text = "13.5";
+        _minPrevFifteenRsiText.Text = "63";
+        _minCurrentFifteenRsiText.Text = "84";
+        _maxCurrentFifteenRsiText.Text = "95";
+        _minH4RsiText.Text = "80";
+        _maxH4RsiText.Text = "0";
+        _oneMinRsiDirectionCombo.SelectedIndex = 0;
+        _maxRsiText.Text = "100";
+        _useFifteenBodyMinFilterCheck.IsChecked = true;
+        _minFifteenBodyText.Text = "15";
+        _maxFifteenBodyText.Text = "25";
+        _useFifteenGapFilterCheck.IsChecked = false;
+        _useFifteenGapMaxFilterCheck.IsChecked = false;
+        _stopLossPctText.Text = "60";
     }
 
     private void ApplyQuickFifteen40LcPreset()
@@ -9367,14 +9437,25 @@ if ((!useH4MiddleFifteenAdjust && !useWeeklyRiskFifteenAdjust) || minBreak <= ef
         if (partial1m.Count == 0)
             return null;
 
+        decimal high = partial1m[0].High;
+        decimal low = partial1m[0].Low;
+        decimal volume = 0m;
+        for (int i = 0; i < partial1m.Count; i++)
+        {
+            var candle = partial1m[i];
+            high = Math.Max(high, candle.High);
+            low = Math.Min(low, candle.Low);
+            volume += candle.Volume;
+        }
+
         var partial = new Candle
         {
             TimeUtc = higherTimeUtc,
             Open = partial1m[0].Open,
-            High = partial1m.Max(c => c.High),
-            Low = partial1m.Min(c => c.Low),
+            High = high,
+            Low = low,
             Close = partial1m[^1].Close,
-            Volume = partial1m.Sum(c => c.Volume)
+            Volume = volume
         };
 
         previous.Add(partial);
